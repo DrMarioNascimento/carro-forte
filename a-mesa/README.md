@@ -1,5 +1,9 @@
 # MOSAICO — A Manhã do Carro-Forte · A MESA
 
+## Identidade — 14/12/2026
+
+**Studio Dragon Games · Universo MOSAICO** — identidade criativa da família MOSAICO. **Criação e Desenvolvimento:** Prof. Mário César Nascimento, PhD e Osana Melo Nascimento.
+
 ## Manutenção e origem — 19 de outubro de 2026
 
 Esta versão é mantida no repositório próprio `carro-forte`. As cópias antigas no Dragon preservam a organização anterior. Consulte a entrada principal para os modos disponíveis, os endereços e a configuração de salas; a execução permanece limitada aos testes internos autorizados.
