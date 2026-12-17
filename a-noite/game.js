@@ -12,7 +12,7 @@
   carregar('opening-flow.js?v=20260915-audio-cta', () => {
     /* 11/10/2026 (Tarefa 4): as variações da solução, antes do núcleo */
     carregar('../a-mesa/variacoes-carro-dados.js?v=20261012-v2', () => carregar('../a-mesa/variacoes-carro.js?v=20261217-ata', () => {
-    carregar('game-fixed.js?v=20261217-r6', () => {
+    carregar('game-fixed.js?v=20261217-r8', () => {
       carregar('layout-compacto.js?v=20261217-r6', () => {
         carregar('touch-router.js?v=20261217-ata', () => {
           carregar('telemetria-teste.js?v=20261011-sdk12', () => {

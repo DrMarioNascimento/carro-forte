@@ -173,6 +173,37 @@ function conferirFim(){
   state.parecerFinal=window.MosaicoCaso?.fecharPartida();
   mostrarFim(p,q);
 }
+// As propostas e o placar coletivos ficam na ata. O balanço usa apenas as
+// ações desta pessoa e as assinaturas que a sala efetivamente lhe atribuiu.
+function passosDaNoite(p,q){
+  const passos=[];
+  if(state.continuidade?.ata?.procedimento){
+    const a=state.retomada;
+    passos.push({titulo:'Despacho da manhã',texto:a.concluida?procedimentos[a.passos.at(-1)]:'Você deixou a revisão do despacho em aberto.'});
+    if(a.adendo)passos.push({titulo:'Conferência da tarde',texto:a.adendo});
+  }
+  const tentativas=Object.entries(state.tentativas).flatMap(([i,lista])=>lista.map(t=>({...t,i:Number(i)})));
+  // Tentativas de versões anteriores não tinham uma posição na sequência.
+  tentativas.sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+  for(const {i,id,valor,ok} of tentativas){
+    const doc=q.docs[id];
+    if(!doc||!q.fields[i])continue;
+    passos.push({titulo:q.fields[i]+(ok?' · proposta fundamentada':' · leitura a rever'),
+      texto:valor+' · '+doc.titulo+'. '+(ok?'O registro sustenta essa escolha.':'A fonte e a resposta não sustentaram o trecho em conjunto.')});
+  }
+  for(const [i,rodada] of Object.entries(state.coletivas)){
+    const minha=rodada.find(item=>item.uid===state.uid);
+    if(!minha||!q.docs[minha.fonte]||!q.docs[minha.segunda])continue;
+    passos.push({titulo:'Minha proposta coletiva · '+q.fields[i],
+      texto:minha.valor+' · '+q.docs[minha.fonte].titulo+' e '+q.docs[minha.segunda].titulo+'.'});
+  }
+  const revistas=q.fields.filter((_,i)=>state.autores.get(i)===state.uid&&state.tentativas[i]?.some(t=>!t.ok));
+  const ponto=revistas.length?'Você reviu e fundamentou sua assinatura em '+revistas.join(', ')+'. Qual detalhe mudou sua leitura?':
+    tentativas.some(t=>!t.ok)?'Reveja a primeira proposta sem sustentação. Faltava mudar a fonte ou a interpretação?':
+    p.fechados?'Qual outra origem permitiria conferir uma das suas assinaturas?':'Que documento você escolheria para sustentar a primeira assinatura?';
+  passos.push({titulo:'Fechamento da ata',texto:'Trechos assinados por você · '+p.fechados+' de '+q.fields.length+'. '+ponto,reflexao:true});
+  return passos;
+}
 function mostrarFim(p,q){
   const pendentes=state.ressalvas.size;
   const c=state.parecerFinal;
@@ -180,6 +211,8 @@ function mostrarFim(p,q){
   const reconstituicao=window.CarroVariacoes?.dados()?.variacoes[state.variacao]?.partidas[state.question]?.answer;
   modal('PARECER DA AGÊNCIA · '+q.data,pendentes?'Ata com ressalvas':'Minuta retificada',
     '<p><b>'+origemDaPartida()+'</b> · '+PT(q.title)+'</p>'+
+    (typeof window.MosaicoCaso?.abrirBalanco==='function'&&(!window.MOSAICO_ROOM?.role||['master','guest','player','local'].includes(window.MOSAICO_ROOM.role))?
+      '<button type="button" id="balancoNoite" class="btn primary">Minha investigação</button>':'')+
     '<p>'+PT(pendentes?'As questões abertas seguem para conferência. Suspender a imputação até a verificação.':q.parecer)+'</p>'+
     q.fields.map((f,i)=>{
       const doc=q.docs[state.citados[i]],outra=q.docs[state.segundas[i]];
@@ -196,6 +229,8 @@ function mostrarFim(p,q){
     (reconstituicao?'<details class="ata-doc"><summary>Reconstituição completa do caso</summary><p>O arquivo final inclui dados que ainda não estavam disponíveis na reunião.</p><p>'+PT(reconstituicao)+'</p></details>':'')+
     '<div id="fimPlacar">'+(state.naMesa?'Aguardando a revisão dos outros dossiês…':'')+'</div>'+
     (!state.naMesa?'<div class="choice-list"><button id="outraLeitura" class="choice-item">Reabrir esta ocorrência</button><button id="outraNoite" class="choice-item">Investigar outro caso</button></div>':''));
+  const balanco=document.getElementById('balancoNoite');
+  if(balanco)balanco.onclick=()=>window.MosaicoCaso.abrirBalanco(passosDaNoite(p,q));
   if(!state.naMesa){
     document.getElementById('outraLeitura').onclick=()=>recomecar(true);
     document.getElementById('outraNoite').onclick=()=>recomecar(false);
@@ -742,7 +777,7 @@ function entregar(i,d,valor){
   if(state.locked.has(i)){close();avisar('Outra pessoa fechou este trecho. Escolha o próximo.');return;}
   const q=consulta(),ok=AtaNoite.julgar(q,i,d.id,valor);
   delete state.espera[i];
-  const tentativa={id:d.id,valor,ok};
+  const tentativa={id:d.id,valor,ok,ordem:Object.values(state.tentativas).flat().length+1};
   (state.tentativas[i]??=[]).push(tentativa);
   if(ok){
     if(state.burned.has(i))state.revisoes[i]=true;

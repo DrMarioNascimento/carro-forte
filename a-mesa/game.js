@@ -241,6 +241,11 @@ function go(name){
   barra.id='ataAcoes';barra.className='ata-acoes';
   barra.innerHTML='<button type="button">Caderno de provas</button>';
   barra.firstElementChild.onclick=()=>window.MosaicoCaso?.abrir();
+  if(name==='score'&&state.ata&&window.MosaicoCaso?.abrirBalanco&&window.MOSAICO_ROOM?.role!=='telao'){
+   const balanco=document.createElement('button');
+   balanco.type='button';balanco.textContent='Minha investigação';balanco.onclick=balancoDoDespacho;
+   barra.prepend(balanco);
+  }
   if(window.MosaicoCaso)tela.prepend(barra);
   if(['hypothesis','mosaic','final'].includes(name)){
    const consulta=$('ataConsulta')||document.createElement('details');
@@ -989,6 +994,28 @@ function renderTarde(){
   ata.tarde={texto:'A agência recebeu o termo. A comparação ficou pendente.',confirmado:false,ato:'adiar',saldo:''};
   renderTarde();
  };
+}
+// Reúne as escolhas do próprio aparelho ao abrir. Um adendo feito depois
+// do placar entra na sequência sem substituir o despacho da manhã.
+function balancoDoDespacho(){
+ const a=state.ata;
+ if(state.screen!=='score'||!a||window.MOSAICO_ROOM?.role==='telao')return;
+ const s=pontuar(),eventos=[];
+ if(a.provisoria)eventos.push({titulo:'Hipótese provisória',texto:a.provisoria});
+ eventos.push({titulo:'Dossiê · fontes citadas',texto:a.origens.length?listar(a.origens.map(tituloF)):'Você não citou fragmentos na ata.'});
+ if(a.teste)eventos.push({titulo:'Verificação escolhida',texto:a.teste+' '+(s.confrontou?'Essa verificação distingue as explicações.':'Outra explicação ainda é possível.')});
+ const mudou=a.provisoria&&a.hipotese&&a.provisoria!==a.hipotese;
+ eventos.push({titulo:mudou?'Hipótese revista':a.hipotese&&a.provisoria?'Hipótese mantida':'Despacho da manhã',
+   texto:a.declaracao+(a.confianca?' · Confiança '+a.confianca.toLowerCase():'')});
+ const apoio=s.sustentada?'Você sustentou a hipótese e os campos da ata com as fontes citadas.':
+   s.justificada?'Sua hipótese tem apoio. Reveja os campos da ata e as fontes que faltaram.':
+   s.faltam.length?(state.hipoteseFinal===s.alvo?'Você reconheceu a lacuna no dossiê. ':'Seu dossiê estava incompleto. ')+(s.faltam.length===1?'Ficou de fora ':'Ficaram de fora ')+listar(s.faltam.map(tituloF))+'.':
+   state.hipoteseFinal===s.alvo?'Você escolheu a hipótese compatível com a pauta, mas faltou justificar a conclusão. Confira as fontes citadas, a relação e a verificação.':
+   'Confira o que os documentos desta pauta permitem afirmar antes de assinar a conclusão.';
+ eventos.push({titulo:'Alcance do despacho · '+s.acertos+' de '+s.detalhes.length+' campos corretos',reflexao:true,
+   texto:(a.confianca==='Alta'&&!s.justificada&&!s.faltam.length?'Você registrou confiança alta. ':'')+apoio});
+ if(a.tarde)eventos.push({titulo:a.tarde.ato==='adiar'?'Adendo adiado':'Adendo da tarde',texto:a.tarde.texto});
+ window.MosaicoCaso?.abrirBalanco?.(eventos);
 }
 function renderScore(){
  const g=PARTIDAS[state.game],s=pontuar(),hFinal=HIPOTESES.find(h=>h.id===state.hipoteseFinal);

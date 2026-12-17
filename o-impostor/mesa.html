@@ -869,7 +869,7 @@ button:active,.caixa:active,.redondo:active,.chip:active{
 /* o ícone das peças da RA fica no canto de cima: o título longo (três linhas) subia por baixo dele */
 .peca{padding-top:48px}
 </style>
-<script src="../investigar.js?v=20261217-r6"></script>
+<script src="../investigar.js?v=20261217-r8"></script>
 <script src="parecer0688.js?v=20261217-r4"></script>
 <script src="../assistencia-telas.js?v=assistencia-20261103"></script><meta name="author" content="Prof. Mário César Nascimento, PhD e Osana Melo Nascimento"><meta name="application-name" content="Studio Dragon Games · Universo MOSAICO"></head>
 <body>
@@ -2056,7 +2056,7 @@ function comecarCapitulo(n){var C=CAPS[n];if(!C){janela('CAPÍTULO '+n,'O Capít
   $('#capNum').textContent=n;$('#capNome').textContent=C.nome;
   TOTAL=TESTE?90:8*60;resta=TOTAL;relogio();
   ROT=C.rot;tRot=0;iRot=0;RESP_GRUPO=null;RESP_PRIV=null;
-  guardarTrabalho();grupo.push({dia:'CAPÍTULO '+n+' · '+C.nome});pintarGrupo();irPara('grupo');
+  if(!MP||!repondo0688)guardarTrabalho();grupo.push({dia:'CAPÍTULO '+n+' · '+C.nome});pintarGrupo();irPara('grupo');
   if(!rotLigado)iniciarRoteiro();
   janela('CAPÍTULO '+n,'O relógio do capítulo começou: '+(TOTAL/60)+' minutos. Quando ele acaba, o capítulo fecha e vêm as perguntas. A aba Nota abre o Caderno de provas. Cada mensagem ou anexo gasta 1 envio. Você tem '+envios+'. Toque e segure uma fala para marcá-la (até '+MAX_MARCAS+' neste capítulo).',function(){
     janela('PARA ACHAR NESTE CAPÍTULO','Dica para quem está começando: '+C.achar+' Na aba Nota fica o seu caderno e o botão "Concluí este capítulo".')})}
@@ -3497,6 +3497,79 @@ function cartaoFaro(R,codigo){
   tx('Código de faro',90,H-170,'600 28px sans-serif','#9fc9b3');tx(codigo,90,H-110,'800 54px monospace','#efc878');
   return cv.toDataURL('image/png')}
 
+/* Somente no placar pessoal, depois da revelação. O diálogo recebe um
+   resumo novo das escolhas locais, sem consultar o chat nem a lista da sala. */
+function balancoImpostor(R){
+  const eventos=[], certo=IMP;
+  let anterior=null, mudancas=0, primeiroAcerto=0, firmes=0, confirmadas=0;
+  for(let n=1;n<=7;n++){
+    const a=apostas[n], linhas=[], rs=(respostas[n]||[]).filter(Boolean);
+    const quem=a && a.confianca!=='naosei' ? (a.personagem) : null;
+    const nome=quem && (P[quem]?.n);
+    if(nome){
+      const mudou=anterior && anterior!==quem;
+      const acerto=quem===certo;
+      if(mudou)mudancas++;
+      if(acerto&&!primeiroAcerto)primeiroAcerto=n;
+      if(a.confianca==='certeza'){firmes++;if(acerto)confirmadas++}
+      const grau=a.confianca==='certeza'?'com certeza':a.confianca==='sem'?'com ressalva':'sem indicar o grau de certeza';
+      linhas.push((!anterior?'Primeira suspeita':mudou?'Você mudou de suspeita':'Você manteve a suspeita')+
+        ' · '+nome+', '+grau+'. '+(acerto?'A revelação confirmou esse nome.':'A revelação descartou esse nome.'));
+      anterior=quem;
+    }else if(a?.confianca==='naosei')linhas.push('Você deixou a autoria em aberto.');
+    if(rs.length){
+      const marcadas=rs.filter(r=>r.confianca==='certeza'||r.confianca==='sem');
+      const certas=marcadas.filter(r=>r.certa).length;
+      const erros=marcadas.filter(r=>!r.certa&&r.confianca==='certeza').length;
+      if(marcadas.length)linhas.push('Acertos nas respostas dadas · '+certas+' de '+marcadas.length+'.');
+      if(erros)linhas.push(erros===1?'Uma resposta dada com certeza estava errada.':erros+' respostas dadas com certeza estavam erradas.');
+      if(rs.length>marcadas.length)linhas.push('Em aberto · '+(rs.length-marcadas.length)+'.');
+    }
+    const argumento=R.args.find(x=>x.cap===n);
+    if(argumento)linhas.push(argumento.p>0?'Seu argumento excluiu uma possibilidade.':argumento.p<0?'Você tentou excluir quem cometeu o ato.':'O argumento não eliminou uma nova possibilidade.');
+    if(n===7&&rs[0]?.semProva&&rs[0].confianca!=='naosei')linhas.push('Faltou confrontar a versão com o registro da gaveta correspondente.');
+    if(linhas.length)eventos.push({titulo:'Capítulo '+n,texto:linhas.join(' ')});
+  }
+  const autoria=respostas[8]?.[0], primeira=vistoria.anterior?.respostas?.[0];
+  if(primeira){
+    const trocou=primeira.opcao!==autoria?.opcao;
+    eventos.push({titulo:'Revisão do parecer',texto:trocou?'Ao rever os laudos, você alterou a resposta sobre a autoria.':'Você reviu os laudos e manteve a resposta sobre a autoria.'});
+  }
+  if(autoria||vistoria.citados.length){
+    const citados=laudos.filter(x=>vistoria.citados.includes(x.id));
+    const situacao=!autoria||autoria.confianca==='naosei'?'Você deixou a autoria em aberto.':!autoria.certa?'A acusação não se confirmou.':
+      R.autoria?'Você sustentou a autoria com dois laudos e a contestação do álibi.':'Você acertou o nome, mas faltou ligar dois laudos independentes ao confronto do álibi.';
+    const provas=citados.length?' Você citou '+citados.map(x=>'“'+x.nome+'”').join(' e ')+'.':' Nenhum laudo citado.';
+    const copia=citados.length===2&&citados[0].fonte===citados[1].fonte;
+    eventos.push({titulo:'Ata da agência',texto:situacao+provas+(copia?' Os dois documentos vieram da mesma compra.':'')});
+  }
+  if(anterior){
+    const resumo=[];
+    if(primeiroAcerto)resumo.push('Você apontou o nome certo pela primeira vez no capítulo '+primeiroAcerto+'.');
+    else resumo.push('Nenhuma das suspeitas registradas antes da acusação coincidiu com a revelação.');
+    if(autoria&&autoria.confianca!=='naosei'){
+      if(autoria.certa&&anterior!==certo)resumo.push('Você reviu a última suspeita e acertou o nome na acusação.');
+      if(!autoria.certa&&anterior===certo)resumo.push('Na acusação, você trocou o nome correto por outro.');
+      if(autoria.certa&&!R.autoria)resumo.push('O nome certo ainda precisava de sustentação na ata.');
+    }
+    if(mudancas)resumo.push(mudancas===1?'Você mudou de suspeita uma vez antes da acusação.':'Você mudou de suspeita '+mudancas+' vezes antes da acusação.');
+    if(firmes)resumo.push('Acertos nas apostas feitas com certeza · '+confirmadas+' de '+firmes+'.');
+    resumo.push(firmes>confirmadas?'Que indício teria colocado sua certeza à prova?':mudancas?'Qual pista fez você mudar de ideia?':'Que outra explicação você poderia testar?');
+    eventos.push({titulo:'Como você avaliou suas suspeitas',texto:resumo.join(' '),reflexao:true});
+  }else if(R.certezas){
+    const pergunta=R.certezasCertas<R.certezas?'Qual dessas respostas merecia uma segunda verificação?':'O que justificou sua confiança nessas respostas?';
+    eventos.push({titulo:'Confiança nas respostas',texto:'Acertos nas respostas dadas com certeza · '+R.certezasCertas+' de '+R.certezas+'. '+pergunta,reflexao:true});
+  }
+  return eventos;
+}
+function oferecerBalancoImpostor(R){
+  if(!window.MosaicoCaso?.abrirBalanco||$('#balancoImpostor'))return;
+  const bloco=document.createElement('div');
+  bloco.className='acoes';
+  bloco.innerHTML='<button type="button" id="balancoImpostor" aria-haspopup="dialog">Minha investigação</button>';
+  bloco.querySelector('button').onclick=()=>window.MosaicoCaso.abrirBalanco(balancoImpostor(R));
+  $('#fechoTitulo').after(bloco);
+}
 /* ── O placar com o fechamento ── */
 var _mostrarPlacarF=mostrarPlacar;mostrarPlacar=function(){_mostrarPlacarF();
   $('#fecho').scrollTop=0;
@@ -3518,13 +3591,14 @@ var _mostrarPlacarF=mostrarPlacar;mostrarPlacar=function(){_mostrarPlacarF();
   var ac=$('#fechoCorpo .acoes:last-child')||$('#fechoCorpo .acoes');ac.insertAdjacentHTML('beforebegin',html);
   var pdn=$('#placarDeNovo');if(pdn&&EPILOGO.length){pdn.insertAdjacentHTML('beforebegin','<button type="button" id="irEpilogo">Epílogo</button>');$('#irEpilogo').onclick=pintarEpilogo}
   try{var url=cartaoFaro(R,codigo);$('#cartaoImg').src=url;$('#baixarCartao').onclick=function(){var a=document.createElement('a');a.href=url;a.download='cartao-de-faro-'+PARTIDA+'.png';document.body.appendChild(a);a.click();a.remove()}}catch(e){$('#cartaoImg').remove();$('#baixarCartao').remove()}
+  oferecerBalancoImpostor(R);
   try{sessionStorage.setItem('cfi:respostas:'+PARTIDA,JSON.stringify({vistoria:vistoria,respostas:respostas,apostas:apostas,argumentos:argumentos,estilo:ESTILO,final:R.final,codigo:codigo}))}catch(e){}};
 
 /* ── No grupo: o resumo vai para a mesa; títulos comparativos e pódio ── */
 function ordemMesa(r){return Math.round(r.final*10)*10+Number(r.caderno||0)}
 function pontosMesa(v){return fmt(Math.floor(v/10)/10)}
 
-mpFimDaPartida=function(){if(mpFinalizado)return;mpFinalizado=true;var R=resumoPartida();
+mpFimDaPartida=function(){if(mpFinalizado)return;mpFinalizado=true;fimRetomadaOI();var R=resumoPartida();
   mpMeuResumo={autoria:R.autoria,caderno:Number(resumirCaderno().pontos||0),papel:EU_PAPEL,final:R.final,primeiro:R.primeiro,argVal:R.argVal,ac5:R.ac5,coracao:R.coracao,sob:R.sob};
   mpSala().atualizarEu({resumo:mpMeuResumo,etapa:8});mpPintarPlacar()};
 mpPintarPlacar=function(){var el=$('#mpPlacar');if(!el)return;var S=mpSala(),room=S.sala,hum=mpHumanos(room,S.jogadores);
@@ -3798,7 +3872,7 @@ var mpCapAplicado=0,mpEsperando=null,mpAvancando={},mpInicio=Date.now(),mpUid=''
 var processoEncerrado=false;
 function guardarTrabalho(){
  if(processoEncerrado||capitulo===0||!chaveContexto)return;
- try{sessionStorage.setItem(chaveContexto,JSON.stringify({
+ var registro={
   cap:capitulo,notas:notas,argumentos:argumentos,apostas:apostas,respostas:respostas,estilo:ESTILO,
   ritmo:{t:tRot,pos:iRot,resta:resta,fase:faseFinal,fechado:!!capituloFechado[capitulo],hora:relogioJogo,
     envios:envios,gastos:enviosNoCap,extras:enviosExtras,marcas:PECA_ENVIO,borda:maloteEnvio,
@@ -3807,11 +3881,15 @@ function guardarTrabalho(){
   abertas:PECAS.filter(function(p){return p.aberta&&p.id!=='maquete'}).map(function(p){return p.id}),
   inventario:INVENTARIO.map(function(x){return {ico:x.ico,nome:x.nome,desc:x.desc}}),
   anotacoes:marcasPublicas(marcas)
- }))}catch(e){}
+ };
+ if(MP)retomadaOI?.gravar(registro);
+ else try{sessionStorage.setItem(chaveContexto,JSON.stringify(registro))}catch(e){}
 }
-var retomada0688=null;
-function restaurarTrabalho(){
- var r;try{r=JSON.parse(sessionStorage.getItem(chaveContexto))}catch(e){}
+var retomada0688=null,repondo0688=false;
+function restaurarTrabalho(n){
+ var r;
+ if(MP)r=retomadaOI?.ler(n||mpSala().sala.cap?.n||8);
+ else try{r=JSON.parse(sessionStorage.getItem(chaveContexto))}catch(e){}
  if(!r||!r.cap||r.cap>8||r.cap<1)return 0;
  r.anotacoes=marcasPublicas(r.anotacoes).map(function(x,i){return {...x,id:-(i+1)}});
  retomada0688=r;
@@ -3831,7 +3909,8 @@ function restaurarTrabalho(){
 function retomarCapitulo0688(n){
  var r=retomada0688;retomada0688=null;
  var dados=r&&r.cap===n&&r.ritmo;
- estiloVisto=true;comecarCapitulo(n);
+ estiloVisto=true;repondo0688=!!dados;
+ try{comecarCapitulo(n)}finally{repondo0688=false}
  if(!dados)return;
  $('#janela').hidden=true;filaJanelas=[];
  tRot=dados.t;iRot=dados.pos;resta=dados.resta;relogioJogo=dados.hora;
@@ -3861,6 +3940,150 @@ function retomarCapitulo0688(n){
 }
 window.addEventListener('pagehide',guardarTrabalho);
 document.addEventListener('visibilitychange',function(){if(document.hidden)guardarTrabalho()});
+
+/* Retomada do Impostor. Só a identidade confirmada pela sala escolhe a cópia.
+   Marcas públicas continuam na aba. A cópia entre abas não inclui conversas. */
+var retomadaOI;
+function fimRetomadaOI(){if(retomadaOI)retomadaOI.fim()}
+function prepararRetomadaOI(aba,salvar,validar) {
+  var raiz='oi:retomar:1:carro:', preferencia=raiz+'soAba', prazo=2*60*60*1000;
+  var ativa=true, restrita=false, falhou='', aviso='', ultimo=0;
+  function chaveAtual(){
+    var r=mpSala()?.sala;
+    if(!MP || !ativa || mpFinalizado || !mesmaMesa(r) || r.ativa===false ||
+      r.oi.partida!==PARTIDA || r.oi.papeis[mpUid]!==EU_PAPEL)return '';
+    return raiz+JSON.stringify([SALA,PARTIDA,r.criadaEmMs,r.iniciadaEmMs,mpUid,EU_PAPEL]);
+  }
+  var chave=chaveAtual(), emCurso=!!mpSala().sala?.cap?.n;
+  var painel=document.createElement('section');
+  painel.className='how-box';
+  painel.innerHTML='<h2>Voltar à partida</h2><p>Use o QR no mesmo navegador e aparelho. A cópia local inclui notas e respostas, sem mensagens nem imagens. Vale até o fim da partida ou por duas horas após o último salvamento.</p>'+
+    '<label style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input id="soAbaOI" type="checkbox" style="width:22px;height:22px;flex:none">Salvar a partida só nesta aba (aparelho compartilhado)</label><small>Esta opção vale para a retomada. O histórico do Caderno continua salvo neste navegador. Se dividir o aparelho, use um perfil separado.</small>'+
+    '<p id="estadoCopiaOI" role="status"></p>';
+  document.querySelector('#comoJogar .how-steps')?.before(painel);
+  var escolha=painel.querySelector('input'), estado=painel.querySelector('[role=status]');
+  function alertar(texto){
+    estado.textContent=texto;
+    if(falhou!==texto){falhou=texto;toast(texto)}
+  }
+  function valido(d){
+    return d && d.escopoOI===chave && Number.isSafeInteger(d.salvoOI) &&
+      d.salvoOI<=Date.now() && Date.now()-d.salvoOI<prazo;
+  }
+  function limpar(){
+    var agora=Date.now();
+    Object.keys(localStorage).forEach(function(k){
+      if(!k.startsWith(raiz)||k===preferencia)return;
+      var d;
+      try{d=JSON.parse(localStorage.getItem(k))}catch(_){}
+      if(!d||d.escopoOI!==k||!Number.isSafeInteger(d.salvoOI)||agora-d.salvoOI>=prazo||agora<d.salvoOI)localStorage.removeItem(k);
+    });
+  }
+  function soAba(){
+    try{return restrita||localStorage.getItem(preferencia)==='1'}catch(_){return restrita}
+  }
+  function ler(n){
+    if(!chave||chaveAtual()!==chave)return null;
+    var escolhido=null, daAba=false;
+    function considerar(sessao){
+      try{
+        var banco=sessao?sessionStorage:localStorage, k=sessao?aba:chave;
+        var bruto=banco.getItem(k);
+        if(!bruto)return;
+        var d=JSON.parse(bruto);
+        // Uma aba anterior à atualização já era identificada pelo UID (na chave ou nos dados).
+        var legado=sessao&&d&&!('escopoOI' in d)&&!('salvoOI' in d);
+        if(!legado&&!valido(d)){
+          if(d?.escopoOI===chave)banco.removeItem(k);
+          return;
+        }
+        if(!Number.isInteger(d.cap)||d.cap<1||d.cap>n||!validar(d)||
+          ![d.notas,d.respostas,d.apostas].every(function(x){return x&&typeof x==='object'}))return;
+        if(!escolhido||(d.salvoOI||0)>(escolhido.salvoOI||0)){
+          escolhido=d; daAba=sessao;
+        }
+      }catch(_){aviso='Não foi possível ler a cópia neste navegador.'}
+    }
+    considerar(true);
+    if(!soAba())considerar(false);
+    if(escolhido){
+      ultimo=escolhido.salvoOI||0;
+      if(!daAba){delete escolhido.marcas;delete escolhido.anotacoes}
+      aviso='Retomamos seus registros do capítulo '+escolhido.cap+(daAba?' nesta aba.':' neste aparelho. A cópia não inclui conversas nem imagens.');
+    }
+    return escolhido;
+  }
+  function gravar(d){
+    if(!chave||chaveAtual()!==chave)return;
+    var agora=Date.now(), gravouAba=false, gravouLocal=false;
+    d.escopoOI=chave; d.salvoOI=agora;
+    var privada=soAba();
+    if(!privada)try{
+      var anterior=localStorage.getItem(chave);
+      if(anterior){
+        var outra;
+        try{outra=JSON.parse(anterior)}catch(_){}
+        if(valido(outra)&&outra.salvoOI>ultimo){
+          alertar('Há progresso mais recente em outra aba. Continue nela.');
+          return;
+        }
+      }
+      var copia=Object.assign({},d);
+      delete copia.marcas; delete copia.anotacoes;
+      localStorage.setItem(chave,JSON.stringify(copia));
+      gravouLocal=true; ultimo=agora;
+    }catch(_){
+      // Não entregar progresso antigo no lugar de uma gravação que falhou.
+      try{localStorage.removeItem(chave)}catch(_){}
+    }
+    try{sessionStorage.setItem(aba,JSON.stringify(d));gravouAba=true}catch(_){}
+    if(!gravouAba&&!gravouLocal)alertar('Não conseguimos salvar seu progresso. Mantenha esta aba aberta.');
+    else if(!privada&&!gravouLocal)alertar('Progresso salvo só nesta aba. Não a feche.');
+    else{
+      falhou='';
+      estado.textContent=privada?'Progresso salvo só nesta aba. Feche-a ao terminar.':'Progresso salvo neste navegador.';
+    }
+  }
+  function fim(){
+    if(!ativa||!chave)return;
+    ativa=false;
+    clearInterval(automatico);
+    escolha.disabled=true;
+    try{sessionStorage.removeItem(aba)}catch(_){}
+    try{localStorage.removeItem(chave)}catch(_){}
+  }
+  escolha.onchange=function(){
+    restrita=escolha.checked;
+    try{
+      if(restrita){
+        localStorage.setItem(preferencia,'1');
+        localStorage.removeItem(chave);
+      }else localStorage.removeItem(preferencia);
+    }catch(_){
+      try{localStorage.removeItem(chave)}catch(_){}
+      alertar('Não foi possível confirmar a preferência neste navegador.');
+      return;
+    }
+    estado.textContent=restrita?'Cópia local desativada. Feche esta aba ao terminar.':'Cópia local ativada para este navegador.';
+    salvar();
+  };
+  try{limpar();escolha.checked=soAba()}catch(_){aviso='Não foi possível acessar o armazenamento local.'}
+  window.addEventListener('storage',function(e){
+    if(e.key===preferencia){restrita=e.newValue==='1';escolha.checked=restrita}
+    if(e.key===chave&&e.newValue===null&&!soAba())fim();
+  });
+  // Alguns celulares suspendem a aba sem avisar. Salve também durante o capítulo.
+  var automatico=window.setInterval(function(){
+    if(!document.hidden&&capitulo&&mpEsperando===null&&!capituloFechado[capitulo]&&chave&&chaveAtual()===chave)salvar();
+  },15000);
+  return {ler:ler,gravar:gravar,fim:fim,
+    aviso:function(){
+      if(aviso)return aviso;
+      if(!emCurso)return soAba()?'Mantenha esta aba aberta para conservar suas anotações.':'Se precisar voltar, use o QR neste navegador.';
+      return 'Não encontramos progresso salvo para esta partida neste navegador.';
+    }};
+
+}
 
 function mpSala(){return window.DragonSala||null}
 function uidDaMesa() {
@@ -3980,7 +4203,7 @@ function mpFaixa(txt){var el=$('#mpFaixa');if(!txt){if(el)el.remove();return}
 function mpPronto(n){mpEsperando=n;if(n===0)mpPassouPrologo=true;irPara('grupo');
   mpSala().atualizarEu({etapa:n});mpChecar(mpSala().sala,mpSala().jogadores)}
 function mpChecar(room,players){if(!MP||!room||!room.oi)return;
-  if(room.ativa===false){mpFaixa('O Mestre encerrou a sala.');return}
+  if(room.ativa===false){fimRetomadaOI();mpFaixa('O Mestre encerrou a sala.');return}
   var n=room.cap?room.cap.n:0;
   if(n>mpCapAplicado)mpAplicarCap(room.cap);
   var hum=mpHumanos(room,players),total=Object.keys(room.oi.papeis).length,
@@ -4010,17 +4233,18 @@ function mpAplicarCap(cap){var n=cap.n;mpCapAplicado=n;mpEsperando=null;mpFaixa(
     mpEncerrarLocal();irPara('grupo');comecarCapitulo(n)},Math.max(0,(cap.t0Ms||0)-Date.now()))}
 /* Ainda no prólogo quando a mesa seguiu (o Mestre avançou), ou de volta depois de
    recarregar no meio da partida: entra direto no capítulo da mesa. */
-function mpRetomar(n){var recuperada=restaurarTrabalho();var ab=$('#abertura');if(ab)ab.remove();
+function mpRetomar(n){var recuperada=restaurarTrabalho(n);var ab=$('#abertura');if(ab)ab.remove();
   $('#janela').hidden=true;fecharFecho();
   ['grupo','privadas','suspeitos','ra'].forEach(function(a){document.querySelector('[data-aba="'+a+'"]').classList.remove('muda')});
   prologo.planta=prologo.ondeEstou=prologo.papeis=prologo.grupo=true;mpPassouPrologo=true;
   if(recuperada&&n>0&&n<8&&apostas[n]){
-    capitulo=n;capituloFechado[n]=true;mpPronto(n);return
+    capitulo=n;capituloFechado[n]=true;mpPronto(n);toast(retomadaOI.aviso());return
   }
-  if(recuperada===n){retomarCapitulo0688(n);return}
+  if(recuperada===n){retomarCapitulo0688(n);toast(retomadaOI.aviso());return}
   estiloVisto=true;irPara('grupo');comecarCapitulo(n);
-  janela('A MESA SEGUIU',recuperada?'Você retomou o capítulo da mesa. Suas provas, notas e respostas dos capítulos concluídos foram recuperadas neste aparelho.':'A mesa já começou. A planta continua na aba RA. A partir deste capítulo você poderá guardar suas provas.') }
-function mpFimDaPartida(total){if(mpFinalizado)return;mpFinalizado=true;
+  janela('A MESA SEGUIU','Capítulo '+n+'. '+retomadaOI.aviso()+' A planta continua na aba RA.');
+}
+function mpFimDaPartida(total){if(mpFinalizado)return;mpFinalizado=true;fimRetomadaOI();
   mpMeuResumo={papel:EU_PAPEL,final:Math.round(total*10)/10};
   mpSala().atualizarEu({resumo:mpMeuResumo,etapa:8});mpPintarPlacar()}
 /* Decisão 6: ranking por pontos; empate divide a posição. */
@@ -4039,11 +4263,15 @@ function mpIniciar(d) {
   mpUid=uidDaMesa(); mpLigado=true;
   distribuicao=Object.assign({},d.room.oi.papeis);
   abrirAcervo();
+  retomadaOI=prepararRetomadaOI(chaveContexto,guardarTrabalho,function(d){
+    return Array.isArray(d.inventario)&&Array.isArray(d.abertas)&&d.ritmo&&d.ritmo.palpite&&d.vistoria;
+  });
   mpSala().protegerMensagens?.(Object.assign({},HUM_SLOT,{[EU]:EU_PAPEL}),[],toast);
 
   mpSala().ouvirColecao('mensagens',mpRecebeMsgs);
   mpSala().aoMudar(function(room,players){
     if(!mesmaMesa(room)){
+      fimRetomadaOI();
       mpLigado=false;
       $('#voltarPriv').click(); fecharFolha();
       mpFaixa('A distribuição dos papéis mudou. Recarregue a página antes de enviar mensagens.');
@@ -4106,7 +4334,7 @@ if(GRUPO&&!MP)window.DragonSalaAntesDeIniciar=function(ctx){var ps=(ctx.players|
    Abrir / Entrar. Na página da partida (depois do sorteio), entra direto. */
 function cfiCarregarSala(){if(cfiCarregarSala.feito)return;cfiCarregarSala.feito=true;
   var q=document.createElement('script');q.src='../comum/js/qr.js';document.head.appendChild(q);
-  var m=document.createElement('script');m.type='module';m.src=(window.CFI_SALA_SRC||'../firebase-room.js?v=20261217-r7');
+  var m=document.createElement('script');m.type='module';m.src=(window.CFI_SALA_SRC||'../firebase-room.js?v=20261217-r8');
   var d={project:'carroforte',root:'mosaico',case:'carro-forte-impostor',title:'A Manhã do Carro-Forte · O Impostor',papelCamada:'nao',retomar:'sim'};
   Object.keys(d).forEach(function(k){m.dataset[k]=d[k]});document.body.appendChild(m)}
 /* O botão Sala do Mestre fica no alto, junto da ficha (o flutuante cobriria a barra
@@ -4125,7 +4353,7 @@ window.addEventListener('mosaico-room-ready',function(e){var d=e.detail||{};if(!
     if(!distribuicao)mpIniciar(d);
     return;
   }
-  if(!papel){janela('A MESA JÁ COMEÇOU','Esta partida começou sem o seu lugar. Peça ao Mestre para abrir uma mesa nova.');return}
+  if(!papel){janela('A MESA JÁ COMEÇOU','Se já tinha lugar, volte pelo QR no mesmo navegador e aparelho. Caso contrário, entre na próxima partida.');return}
   var hum=Object.keys(oi.papeis).map(function(k){return oi.papeis[k]});
   try{sessionStorage.setItem('cfi:mp:'+d.code,JSON.stringify({p:oi.p,partida:oi.partida,humanos:oi.humanos,casa:oi.casa,papel:papel,hum:hum,formas:oi.formas||{},mestre:d.role==='master'}))}
   catch(er){janela('NAVEGADOR','Este navegador não deixa o jogo guardar a partida (modo privado?). Abra em uma aba comum.');return}
