@@ -846,7 +846,7 @@
         ],
         [
           "Testar a ficha de transporte",
-          "O registro do veículo só aceita leitura após a coleta. No teste, o campo de cédulas permanece bloqueado até a abertura no destino.",
+          "Ao testar a guia do lote 41, o leitor recuperou a coleta assinada pelo motorista. O campo de cédulas segue bloqueado até a abertura no destino.",
           "Repetir a pesagem",
           "A massa física confere, mas o mesmo peso pode ser reproduzido com outro conteúdo. Falta uma medida independente."
         ]
@@ -1158,7 +1158,7 @@
         ],
         [
           "Reproduzir a sequência da bandeja",
-          "O contador independente preservou um único pulso de entrada para 305. No ensaio com duas entregas, aparecem dois pulsos.",
+          "O contador registrou uma entrada e nenhuma saída ou estorno em 305. A segunda impressão traz a mesma série e a marca de reemissão.",
           "Pedir um estorno de teste",
           "O montante volta ao ponto inicial. O exercício original fechou R$ 20 mil acima do saldo de abertura."
         ]
@@ -1670,7 +1670,7 @@
         ],
         [
           "Ouvir o motorista",
-          "“Saí da Vaga Blindada com os sete quilos lacrados. A ordem era contar só na base e filmar a abertura.”",
+          "“Às 8h50, vi o malote de sete quilos ainda lacrado e em quarentena. Contamos os maços mais tarde, na abertura filmada na base.”",
           "Perguntar a quem leu a guia",
           "A composição bate com o peso previsto. O leitor tinha a guia nas mãos, sem acesso ao interior."
         ],
@@ -1702,7 +1702,7 @@
         ],
         [
           "Conciliar com o saldo físico",
-          "As séries de origem somam R$ 384 mil e reaparecem integralmente. As novas aumentam o saldo em R$ 96 mil.",
+          "As séries de origem somam R$ 384 mil e reaparecem integralmente. O contador agrupa os adicionais em oito maços de notas de cem, dois de cinquenta e três de vinte.",
           "Somar a guia e o acréscimo",
           "A guia de R$ 480 mil já previa o valor final. Usá-la como saldo físico inicial conta duas vezes a diferença."
         ],
@@ -1806,7 +1806,7 @@
         ],
         [
           "Relacionar os pontos da rua",
-          "O registro da corrida termina na rua de trás. A planta situa ali a porta lateral, fora da entrada principal.",
+          "O aplicativo vincula a foto à chegada na rua de trás pelas coordenadas e pela hora. A planta situa ali o apoio da porta lateral. A entrada principal fica na fachada oposta.",
           "Usar a hora da retirada como local",
           "O aplicativo marca a retirada, mas o horário sozinho não diz em qual apoio estava a caixa."
         ],
