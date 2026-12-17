@@ -4106,7 +4106,7 @@ if(GRUPO&&!MP)window.DragonSalaAntesDeIniciar=function(ctx){var ps=(ctx.players|
    Abrir / Entrar. Na página da partida (depois do sorteio), entra direto. */
 function cfiCarregarSala(){if(cfiCarregarSala.feito)return;cfiCarregarSala.feito=true;
   var q=document.createElement('script');q.src='../comum/js/qr.js';document.head.appendChild(q);
-  var m=document.createElement('script');m.type='module';m.src=(window.CFI_SALA_SRC||'../firebase-room.js?v=20261217-r6');
+  var m=document.createElement('script');m.type='module';m.src=(window.CFI_SALA_SRC||'../firebase-room.js?v=20261217-r7');
   var d={project:'carroforte',root:'mosaico',case:'carro-forte-impostor',title:'A Manhã do Carro-Forte · O Impostor',papelCamada:'nao',retomar:'sim'};
   Object.keys(d).forEach(function(k){m.dataset[k]=d[k]});document.body.appendChild(m)}
 /* O botão Sala do Mestre fica no alto, junto da ficha (o flutuante cobriria a barra
