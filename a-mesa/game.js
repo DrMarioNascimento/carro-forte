@@ -236,7 +236,7 @@ function go(name){
  $('phaseName').textContent=FASES[name]||name.toUpperCase();
  $('phaseStep').textContent=PASSOS[name]||'·';
  const tela=document.querySelector('.screen.active');
- if(tela&&['briefing','sensory','evidence','hypothesis','mosaic','final'].includes(name)){
+ if(tela&&['briefing','sensory','evidence','hypothesis','mosaic','final','score'].includes(name)){
   const barra=$('ataAcoes')||document.createElement('div');
   barra.id='ataAcoes';barra.className='ata-acoes';
   barra.innerHTML='<button type="button">Caderno de provas</button>';
@@ -371,10 +371,10 @@ function selectGame(id){
  state.game=id;state.semente=(Math.random()*0xffffffff)>>>0;
  const banco=window.CarroVariacoes.dados();
  window.AtaCarro.aplicar(banco.variacoes[state.variacao],id,{PARTIDAS,HIPOTESES,RELACOES,FRAGMENTOS},banco.elenco,ordenar);
- state.hpcScaffold=null;state.ata=null;state.teste='';state.exame='';state.confianca='';state.caderno=null;
+ state.hpcScaffold=null;state.ata=null;state.anexoAberto=false;state.teste='';state.exame='';state.confianca='';state.caderno=null;
  state.marcados.clear();state.relacoes.clear();
  const pessoa=window.DragonSala?.auth?.currentUser?.uid||window.MOSAICO_ROOM?.meuId||'local';
- window.MosaicoCaso?.iniciar({modo:'mesa',id:state.variacao,variante:state.variacao,pessoa,rodada:[salaCodigo(),id,window.MosaicoPauta?.rodadaAtual?.()||state.semente].join('-')});
+ window.MosaicoCaso?.iniciar({modo:'mesa',id:state.variacao,variante:state.variacao,pessoa,anexo:()=>!aguardaRegional()||state.anexoAberto,rodada:[salaCodigo(),id,window.MosaicoPauta?.rodadaAtual?.()||state.semente].join('-')});
  $('reopenCase').hidden=!souMestreDaSala();
  $('playAgain').innerHTML=souMestreDaSala()?'Investigar outro caso <span>→</span>':'Acompanhar a próxima pauta';
  state.sementeDossie=sementeDaSala(id);state.hipoteseProv='';state.hipoteseFinal='';state.final={};state.reveal=0;state.sensorDone.clear();state.colhidos.clear();state.lotes=montarLotes();
@@ -931,6 +931,65 @@ function esperarTelao(recado){
  $('nextReveal').hidden=true;
 }
 
+// A Mesa encerrou a pontuação na hora da entrega. O termo da regional
+// chega mais tarde e muda o que se precisa defender na reunião das 21h40.
+function aguardaRegional(){
+ return window.CarroVariacoes.dados().variacoes[state.variacao]?.narracao.quando==='manha';
+}
+function renderTarde(){
+ const painel=$('anexoTarde');
+ if(!painel)return;
+ painel.hidden=!aguardaRegional()||!state.ata;
+ if($('toNoite'))$('toNoite').textContent=painel.hidden||state.ata?.tarde?'Ir para a Noite →':'Revisar o termo da tarde ↑';
+ if(painel.hidden){painel.innerHTML='';return}
+ const v=window.CarroVariacoes.dados().variacoes[state.variacao];
+ const [anterior,novo]=v.fragmentos.F30.d.match(/ML-\d+/g);
+ const reais=n=>'R$ '+n.toLocaleString('pt-BR');
+ const ata=state.ata;
+ const topo='<small>AGÊNCIA 0417 · À TARDE</small><h3>Chegou o termo da regional</h3>';
+ const original='<details><summary>Despacho da manhã</summary><p>'+exibirTexto(ata.declaracao)+'</p></details>';
+ const mostrar=html=>{
+  painel.innerHTML=topo+html;
+  if($('cadernoTarde'))$('cadernoTarde').onclick=()=>window.MosaicoCaso?.abrir();
+ };
+ if(!state.anexoAberto){
+  mostrar(original+'<p>A pontuação da manhã está fechada. Compare a hora da contagem com a hora de recebimento do termo. O que você fizer agora segue para a Noite.</p><button id="receberAnexo" type="button">Abrir os registros da remessa 41</button>');
+  $('receberAnexo').onclick=()=>{state.anexoAberto=true;renderTarde();painel.scrollIntoView?.({block:'start'})};
+  return;
+ }
+ const arquivos='<p><b>Fechamento da véspera · inventário físico</b><br>Malote 41, '+anterior+' · '+reais(480000-v.X)+'.</p>'+
+  '<p><b>Controle da agência</b><br>'+exibirTexto(v.fragmentos.F30.d)+'</p>'+
+  '<p><b>Regional · abertura às 8h40</b><br>Malote 41, '+novo+' íntegro. Contagem filmada de R$ 480.000. Termo recebido pela agência à tarde. A folha traz totais, sem as séries das cédulas.</p>';
+ const caderno=window.MosaicoCaso?'<button class="quiet" id="cadernoTarde" type="button">Investigar no Caderno de provas</button>':'';
+ if(ata.tarde){
+  mostrar(original+'<details><summary>Registros da remessa 41</summary>'+arquivos+'</details><p><b>Adendo encaminhado</b><br>'+exibirTexto(ata.tarde.texto)+'</p>'+
+    '<p>Na Noite, confira o adendo com outra fonte. Sua declaração da manhã continua arquivada.</p>'+caderno);
+  return;
+ }
+ const atos={manter:'Conservar o que era possível afirmar e anexar a contagem.',retificar:'Corrigir uma conclusão excessiva e anexar a contagem.',completar:'Preencher a declaração que ficou em aberto.'};
+ const conclusoes={
+  saldo:'O conteúdo aumentou '+reais(v.X)+' em termos líquidos. É preciso rastrear as séries para excluir uma retirada simultânea.',
+  intacto:'A entrada foi de '+reais(v.X)+'. Os dois totais demonstram que todos os maços da véspera permaneceram no volume.',
+  perda:'O conteúdo caiu '+reais(v.X)+' entre o fechamento da véspera e a contagem do malote na regional.'
+ };
+ const opcoes=(nome,legenda,lista)=>'<fieldset><legend>'+legenda+'</legend>'+ordenar(Object.keys(lista),'anexo-'+nome).map(k=>
+   '<label><input type="radio" required name="'+nome+'" value="'+k+'"> '+exibirTexto(lista[k])+'</label>').join('')+'</fieldset>';
+ mostrar(arquivos+caderno+'<p><b>Seu despacho da manhã</b><br>'+exibirTexto(ata.declaracao)+'</p><form id="formAdendo">'+
+  opcoes('ato','Como proceder com o aviso anterior?',atos)+opcoes('saldo','O que os dois totais permitem afirmar?',conclusoes)+
+  '<button type="submit">Assinar o adendo da tarde</button></form>'+
+  '<button id="adiarAnexo" class="quiet" type="button">Deixar o adendo pendente para a Noite</button>');
+ $('formAdendo').onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.currentTarget);
+  const ato=f.get('ato'),saldo=f.get('saldo');
+  if(!Object.hasOwn(atos,ato)||!Object.hasOwn(conclusoes,saldo)||ata.tarde)return;
+  ata.tarde={texto:atos[ato]+' '+conclusoes[saldo],confirmado:ato===ata.procedimento&&saldo==='saldo',ato,saldo};
+  renderTarde();painel.scrollIntoView?.({block:'center'});
+ };
+ $('adiarAnexo').onclick=()=>{
+  ata.tarde={texto:'A agência recebeu o termo. A comparação ficou pendente.',confirmado:false,ato:'adiar',saldo:''};
+  renderTarde();
+ };
+}
 function renderScore(){
  const g=PARTIDAS[state.game],s=pontuar(),hFinal=HIPOTESES.find(h=>h.id===state.hipoteseFinal);
  marcarFechada(state.game);
@@ -978,6 +1037,7 @@ function renderScore(){
    :`Abra a Noite para revisar a <b>ata da manhã</b>. Sem sala, a Captura usa a nota local (${s.total}/100) para o orçamento inicial.`;
  }
  if(btnNoite)btnNoite.hidden=false;
+ renderTarde();
 }
 
 /* ── O FECHO DA MESA ──────────────────────────────────────────────────────
@@ -1284,6 +1344,15 @@ $('nextReveal').onclick=()=>{
 $('reopenCase').onclick=()=>abrirPauta(state.game,true);
 $('playAgain').onclick=()=>abrirPauta(state.game);
 $('toNoite')&&($('toNoite').onclick=()=>{
+ if(aguardaRegional()&&state.ata&&!state.ata.tarde){
+  const painel=$('anexoTarde');
+  if(painel&&!painel.hidden){
+   painel.scrollIntoView?.({block:'start'});
+   ($('receberAnexo')||painel.querySelector('input:not(:checked)'))?.focus({preventScroll:true});return;
+  }
+ }
+ const atual=window.MosaicoCaso?.fecharPartida?.();
+ if(atual?.parecer)state.caderno=atual;
  const ponte=window.MosaicoCelularParaNoite;
  const pergunta=state.game;
  const sala=salaCodigo();

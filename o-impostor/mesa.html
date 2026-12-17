@@ -869,8 +869,8 @@ button:active,.caixa:active,.redondo:active,.chip:active{
 /* o ícone das peças da RA fica no canto de cima: o título longo (três linhas) subia por baixo dele */
 .peca{padding-top:48px}
 </style>
-<script src="../investigar.js?v=20261217"></script>
-<script src="parecer0688.js?v=20261217"></script>
+<script src="../investigar.js?v=20261217-r4"></script>
+<script src="parecer0688.js?v=20261217-r4"></script>
 <script src="../assistencia-telas.js?v=assistencia-20261103"></script><meta name="author" content="Prof. Mário César Nascimento, PhD e Osana Melo Nascimento"><meta name="application-name" content="Studio Dragon Games · Universo MOSAICO"></head>
 <body>
 <div class="scene" aria-hidden="true"></div>
@@ -1303,7 +1303,7 @@ var IMPF={
  limpeza:{entra:true,pret:'com o saco de lixo da Gerência, deixando o carrinho no Saguão',sai:'oito e zero zero e doze',saiH:'8h00:12',decl:'no Saguão, com o balde',
   desm:'A câmera 1 mostrava o carrinho da limpeza sozinho no Saguão, das sete e cinquenta e sete e quarenta e oito às oito e zero zero e doze. {limpeza}, que dissera estar com ele, só voltava ao quadro saindo da Gerência.',
   desmQuem:'operadora',desmChat:'Câmera 1: o carrinho da limpeza sozinho no Saguão de 7h57:48 a 8h00:12. {limpeza} sai da Gerência às 8h00:12.',
-  gav:'Disse: no Saguão. Câmera 1: o carrinho sozinho no Saguão; entra na Gerência às 7h57:48 e sai às 8h00:12.',
+  gav:'Disse: no Saguão. Câmera 1: o carrinho fica sozinho às 7h57:48. A entrada na Gerência ocorre às 7h57:50 e a saída às 8h00:12.',
   a1:'Oito dias antes, ouvindo no corredor {subgerente} e {caixa_veterano} falarem do degrau, {limpeza} viu o próprio nome no livro de chaves daquela noite, na hora da trava, e calou.',
   a8:'{n:limpeza}, com um empréstimo que tinha a própria casa como garantia',
   chegada:'o crachá {g:limpeza:dela|dele}, às sete e dez, que pretendia ser a chegada',
@@ -1330,7 +1330,7 @@ var IMPF={
  padeiro:{entra:true,pret:'com a cesta do café da Gerência',sai:'oito e zero zero e quinze',saiH:'8h00:15',decl:'na padaria, do outro lado da rua',
   desm:'A câmera 1 mostrava {padeiro} entrando pela Porta Giratória às sete e cinquenta e sete e quarenta, com a cesta do café, e saindo da Gerência só às oito e zero zero e quinze, três minutos antes de a porta travar.',
   desmQuem:'operadora',desmChat:'Câmera 1: {~padeiro} entra com a cesta às 7h57:40 e só sai da Gerência às 8h00:15.',
-  gav:'Disse: na padaria. Câmera 1: entra com a cesta às 7h57:40; sai da Gerência às 8h00:15.',
+  gav:'Disse: na padaria. Câmera 1: entrada na agência com a cesta às 7h57:40, passagem para a Gerência às 7h57:50 e saída de lá às 8h00:15.',
   a1:'Oito dias antes, conferindo a segunda via do depósito que {g:padeiro:ela mesma|ele mesmo} levara para o frigorífico, {padeiro} viu o próprio nome em duas entradas e um recibo só, e calou.',
   a8:'{n:padeiro}, com um empréstimo que tinha o forno e o ponto da padaria como garantia',
   chegada:'a entrada pela Porta Giratória, às sete e cinquenta e sete e quarenta, que pretendia ser só uma entrega',
@@ -2888,7 +2888,7 @@ CAPS[7]={nome:'QUINZE VERSÕES PARA UM FATO',rot:C7,
 
   {rotulo:'secundária',pergunta:'Quem encostou o cabo no exaustor às 8h31?',opcoes:[ENC].concat(['gerente','tecnico','subgerente','limpeza'].filter(function(id){return id!==ENC}).slice(0,3)).map(function(id){return '{N:'+id+'}.'})},
   {rotulo:'secundária',pergunta:'Quem assinou o malote 41 na véspera sem contar?',opcoes:[P[V7.ajud].n].concat(TRES.filter(function(n){return n!==P[V7.ajud].n}),['{N:seguranca_veiculo}.'])}],
- achar:'a escrivaninha das quinze versões, na aba RA: consulte as gavetas depois do cruzamento das câmeras para fundamentar a resposta principal. Cada uma guarda uma declaração e o registro que permite testá-la. Veja também e os cartões que a história libera (o cabo, a planta de 1987, o livro de lacres, a fita, a farinha, o titular, o cartão); 1 envio extra escondido nela.'};
+ achar:'a escrivaninha das quinze versões, na aba RA: consulte as gavetas depois do cruzamento das câmeras para fundamentar a resposta principal. Cada uma guarda uma declaração e o registro que permite testá-la. Veja também os cartões que a história libera (o cabo, a planta de 1987, o livro de lacres, a fita, a farinha, o titular, o cartão); 1 envio extra escondido nela.'};
 
 /* A peça do Cap. 7: a escrivaninha das quinze versões (Matéria para a RA).
    Cada gaveta guarda só o que aquela posição podia saber: a declaração e a
@@ -3095,10 +3095,27 @@ CAPS[8]={nome:'A SOMA IMPOSSÍVEL',rot:C8A,
  perg:PERG8,
  achar:'nada: o capítulo final não tem RA nem relógio.'};
 
+function confrontoTexto(c=vistoria.confronto){
+ return c&&PRESENTES.includes(c.pessoa)&&parecer.confrontos[c.pessoa].includes(c.frase)?
+  '<p><b>Versão contestada · '+rotuloDe(c.pessoa)+'</b><br>'+textoSeguro(c.frase)+'</p>':'';
+}
+function confrontoPainel(){
+ var c=vistoria.confronto||{},id=c.pessoa;
+ var nomes=parecer.misturar(PRESENTES,gerador(PARTIDA+'|depoentes'));
+ var escolha='<label class="lede">Qual versão você quer conferir? <select id="gavetaFinal" style="display:block;width:100%;max-width:100%;padding:12px;margin-top:6px;font:inherit;color:#fff;background:#10271e;border:1px solid #dfc981;border-radius:10px"><option value="">Escolha uma personagem</option>'+
+  nomes.map(function(k){return '<option value="'+k+'" '+(id===k?'selected':'')+'>'+rotuloDe(k)+'</option>'}).join('')+'</select></label>';
+ if(!nomes.includes(id))return escolha;
+ var itens=parecer.misturar(parecer.confrontos[id],gerador(PARTIDA+'|versao|'+id));
+ return escolha+'<p class="lede">'+T(PECA_DEF.c7.det['g_'+id][1])+'</p><h3>Que confronto põe o álibi em dúvida?</h3><div class="opcoes">'+
+   itens.concat(['Deixar o álibi em aberto']).map(function(t,j){
+    var ativa=c.frase===t;
+    return '<button type="button" class="op '+(ativa?'on':'')+'" aria-pressed="'+ativa+'" data-contestar="'+j+'"><i>'+(ativa?'✓':'○')+'</i><span>'+t+'</span></button>'
+   }).join('')+'</div>';
+}
 function citacoesResumo(){
  var citadas=laudos.filter(function(l){return vistoria.citados.includes(l.id)});
- if(!citadas.length)return '';
- return '<details class="marcadas"><summary style="color:var(--gold);cursor:pointer">Registros citados na ata</summary>'+
+ if(!citadas.length)return confrontoTexto();
+ return confrontoTexto()+'<details class="marcadas"><summary style="color:var(--gold);cursor:pointer">Registros citados na ata</summary>'+
   citadas.map(function(l){return '<p><b>'+l.nome+'</b> · '+l.fonte+'<br>'+l.texto+(l.grupo?'<br>'+l.grupo.map(rotuloDe).join(', '):'')+'</p>'}).join('')+'</details>'
 }
 
@@ -3107,13 +3124,25 @@ function folhaLaudos(depois){
  function render(){
   var saldo=parecer.limite(vistoria)-vistoria.lidos.length;
   el.innerHTML=(acervoAnterior.rodadas?'<details><summary>Seu parecer anterior</summary><p class="lede">'+textoSeguro(acervoAnterior.nome)+' · '+acervoAnterior.citados.map(function(x){return laudos.find(function(l){return l.id===x})?.nome||''}).join(' e ')+'</p></details>':'')+'<p class="kicker">Agência 0688 · confrontar a autoria</p><h1 id="fechoTitulo">Quem fechou o ML-8847?</h1>'+
-   '<p class="lede">Há uma pessoa responsável pela troca. As fontes abaixo não identificam um rosto. Abra os registros e selecione duas origens independentes para acompanhar sua ata. A repetição de uma via custa tempo. Se ela impedir o confronto, a regional autoriza uma consulta extra.</p>'+
+   '<p class="lede">Há uma pessoa responsável pela troca. As fontes abaixo não identificam um rosto. Abra os registros e selecione duas origens independentes para acompanhar sua ata. Escolha também uma gaveta da escrivaninha e confronte o álibi. Se uma via repetida impedir o confronto, a regional autoriza uma consulta extra.</p>'+
    '<p class="lede" role="status"><b>'+saldo+' consultas restantes · '+vistoria.citados.length+' de 2 citações</b></p>'+
    '<div class="opcoes">'+laudos.map(function(l){
      var aberto=vistoria.lidos.includes(l.id),usado=vistoria.citados.includes(l.id);
      return '<button type="button" class="op '+(usado?'on':'')+'" data-laudo="'+l.id+'" aria-pressed="'+usado+'" '+(!aberto&&!saldo?'disabled':'')+'><i>'+(usado?'✓':aberto?'○':'+')+'</i><span><b>'+l.nome+'</b> · '+l.fonte+
       (aberto?'<br>'+l.texto+(l.grupo?'<br><b>Compatíveis</b> · '+l.grupo.map(rotuloDe).join(', ')+'.':'')+'<br><small>'+(usado?'Retirar da ata':'Citar na ata')+'</small>':'')+'</span></button>'
-   }).join('')+'</div><div class="acoes"><button type="button" id="confirmarLaudos">'+(vistoria.citados.length===2?'Levar à ata':'Seguir sem fundamentar a autoria')+'</button></div>';
+   }).join('')+'</div><h2>Confrontar o álibi</h2><p class="lede">Além dos dois laudos, confronte uma declaração com a gaveta do capítulo 7. A consulta é livre. Sem esse confronto, uma acusação fica como hipótese.</p>'+
+    confrontoPainel()+'<div class="acoes"><button type="button" id="confirmarLaudos">'+(vistoria.citados.length===2&&confrontoTexto()?'Levar à ata':'Seguir com uma hipótese')+'</button></div>';
+  $('#gavetaFinal').onchange=function(){
+   var id=this.value;
+   vistoria.confronto=PRESENTES.includes(id)?{pessoa:id,registro:'g_'+id,frase:''}:null;
+   guardarTrabalho();render();$('#gavetaFinal').focus()
+  };
+  el.querySelectorAll('[data-contestar]').forEach(function(b){b.onclick=function(){
+   var c=vistoria.confronto,idx=Number(b.dataset.contestar);
+   var itens=parecer.misturar(parecer.confrontos[c.pessoa],gerador(PARTIDA+'|versao|'+c.pessoa));
+   c.frase=itens[idx]||'Deixar o álibi em aberto';
+   guardarTrabalho();render();el.querySelector('[data-contestar="'+idx+'"]').focus()
+  }});
   el.querySelectorAll('[data-laudo]').forEach(function(b){
    b.onclick=function(){var k=b.dataset.laudo;
     if(!vistoria.lidos.includes(k)){parecer.consultar(laudos,vistoria,k);vistaAtual=k}
@@ -3140,7 +3169,7 @@ function telaRevisao(depois){
  $('#assinarAta').onclick=depois;
  if($('#revisarAta'))$('#revisarAta').onclick=function(){
   envios--;pintarEnvios();
-  vistoria.anterior={nome:anterior,citados:vistoria.citados.slice(),respostas:respostas[8]};
+  vistoria.anterior={nome:anterior,confronto:vistoria.confronto?Object.assign({},vistoria.confronto):null,citados:vistoria.citados.slice(),respostas:respostas[8]};
   delete respostas[8];guardarTrabalho();
   folhaLaudos(irParaPerguntas)
  }
@@ -3192,7 +3221,7 @@ function mostrarPlacar(){
     return '<div class="debate-fala"><b>'+T(q.pergunta)+'</b><br>Certa: '+T(q.opcoes[0])+'<br>Sua: '+T(sua)+' '+(r&&r.certa?'✓':'✗')+' <span style="color:#efc878">('+fmt(pt.pts)+' de '+fmt(pt.max)+')</span></div>'}).join('');
   var pct=max?Math.max(0,Math.round(tot/max*100)):0,veredito=parecer.nivel(R8,pct,validarAutoria());
   $('#fechoCorpo').innerHTML='<p class="kicker">Fim do jogo · placar'+(!MP&&window.mosaicoNomeSolo&&mosaicoNomeSolo()?' de '+mosaicoNomeSolo():'')+'</p><h1 id="fechoTitulo">'+fmt(tot)+' de '+fmt(max)+' pontos</h1>'+
-    '<p class="lede term" style="font-size:15px">'+veredito+'</p>'+balancoAta(tot,R8)+relatorioExtra()+fundamentoSete()+citacoesResumo()+'<h2>Fundamentação da autoria</h2><p class="lede">'+(vistoria.anterior?'Primeiro parecer · '+textoSeguro(vistoria.anterior.nome)+'<br>':'')+(vistoria.citados.map(function(k){return laudos.find(function(l){return l.id===k}).nome}).join(' e ')||'Sem fontes citadas')+'. '+(validarAutoria()?'Os registros situam uma só pessoa na troca.':'Confira se cada citação identifica quem atuou no intervalo. O cupom e sua segunda via têm uma única origem.')+'</p>'+
+    '<p class="lede term" style="font-size:15px">'+veredito+'</p>'+balancoAta(tot,R8)+relatorioExtra()+fundamentoSete()+citacoesResumo()+'<h2>Fundamentação da autoria</h2><p class="lede">'+(vistoria.anterior?'Primeiro parecer · '+textoSeguro(vistoria.anterior.nome)+(vistoria.anterior.confronto?.frase?' · '+textoSeguro(vistoria.anterior.confronto.frase):'')+'<br>':'')+(vistoria.citados.map(function(k){return laudos.find(function(l){return l.id===k}).nome}).join(' e ')||'Sem fontes citadas')+'. '+(validarAutoria()?'Os registros situam uma só pessoa na troca e o confronto derruba o álibi.':'Confira se cada citação identifica quem atuou no intervalo. O cupom e sua segunda via têm uma única origem.')+'</p><p class="lede"><b>Confronto do álibi · '+rotuloDe(IMP)+'</b><br>'+parecer.confrontos[IMP][0]+'</p>'+
     '<p class="lede">Nesta partida, o impostor era '+na(IMP).replace(/^o /,'o ')+'. Quem ajudou sem saber: '+na(AJ)+'. '+(FALSO?T('O falso culpado da manhã: {n:tecnico}.'):'Desta vez, o caso perfeito demais era o certo.')+'</p>'+
     '<h2>As quatro perguntas finais</h2><div class="debate-falas">'+fin+'</div>'+
     '<h2>Por capítulo</h2><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#4dba7c"><td>Cap.</td><td></td><td style="text-align:right">pontos</td><td>aposta</td></tr>'+linhas+'</table>'+
@@ -3212,7 +3241,7 @@ function mostrarPlacar(){
  };
  $('#placarDeNovo').hidden=false;$('#placarDeNovo').onclick=function(){location.assign(location.pathname+'?grupo=1')}
 }
-if(!TESTE)gravarLocal(chaveAcervo,{nome:R8[0]?.opcao==null?'Em aberto':PERG8[0].opcoes[R8[0].opcao],citados:vistoria.citados,lidos:vistoria.lidos,rodadas:acervoAnterior.rodadas+1});
+if(!TESTE)gravarLocal(chaveAcervo,{nome:R8[0]?.opcao==null?'Em aberto':PERG8[0].opcoes[R8[0].opcao],confronto:vistoria.confronto,citados:vistoria.citados,lidos:vistoria.lidos,rodadas:acervoAnterior.rodadas+1});
   try{sessionStorage.removeItem(chaveContexto)}catch(e){}
 }
 

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../carro-forte-terminal.css?v=20260901-linha-inteira" />
   <link rel="stylesheet" href="iphone-guard.css?v=20260906-pf-all" />
   <link rel="stylesheet" href="../comum/css/profundidade-1mais1.css?v=20260930-foco" />
-<script src="../assistencia-telas.js?v=assistencia-20261103"></script><meta name="author" content="Prof. Mário César Nascimento, PhD e Osana Melo Nascimento"><meta name="application-name" content="Studio Dragon Games · Universo MOSAICO"><script src="../investigar.js?v=20261217"></script>
+<script src="../assistencia-telas.js?v=assistencia-20261103"></script><meta name="author" content="Prof. Mário César Nascimento, PhD e Osana Melo Nascimento"><meta name="application-name" content="Studio Dragon Games · Universo MOSAICO"><script src="../investigar.js?v=20261217-r4"></script>
   <script src="ata-carro.js?v=20261217-ata"></script>
   <style>
     .ata-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -22,6 +22,14 @@
     .case-form select{min-width:0;max-width:100%;white-space:normal;height:auto;min-height:48px}
     .ata-previa{color:#effcff;font-size:15px;line-height:1.45;display:block;overflow-wrap:anywhere}
     .ata-resultado{grid-column:1/-1}
+    #anexoTarde{text-align:left;margin:12px 0;line-height:1.45}
+    #anexoTarde[hidden]{display:none!important}
+    #anexoTarde button{font:inherit;padding:12px;min-height:46px;border:1px solid #76c9b782;border-radius:14px;background:linear-gradient(#164338,#09261e);color:#eafcf3;text-align:left;line-height:1.4;display:block;width:100%;margin:10px 0;white-space:normal;cursor:pointer}
+    #anexoTarde legend{font-weight:700;color:#ffe2a6}
+    #anexoTarde fieldset{margin:12px 0;min-width:0;border:1px solid #91e6cc55;border-radius:12px;padding:8px}
+    #anexoTarde label{display:block;line-height:1.45;padding:9px 3px}
+    #anexoTarde input{width:18px;height:18px;vertical-align:middle;accent-color:#60f7cf}
+    #anexoTarde .quiet{background:#102638;border-color:#a6d6ff55}
     .ata-resultado li{padding-block:5px}
     .ata-resultado ul{padding-left:20px;line-height:1.45}
   </style>
@@ -132,6 +140,7 @@
         <span class="eyebrow">RELATÓRIO ENCERRADO</span>
         <h2 id="scoreTitle"></h2>
         <div class="score-ring depth-card"><strong id="totalScore">0</strong><small>/ 100</small></div>
+        <aside id="anexoTarde" class="ending-card depth-card green" aria-live="polite" hidden></aside>
         <div id="scoreBars" class="score-bars"></div>
         <div id="endingCards" class="ending-cards"></div>
         <!-- O pódio da mesa. Só aparece quando NÃO há telão: com telão ele já
@@ -204,8 +213,8 @@
         /* 11/10/2026 (Tarefa 4): as 15 variações da solução, antes do game.js */
         carregar('variacoes-carro-dados.js?v=20261012-v2',()=>carregar('variacoes-carro.js?v=20261217-ata',()=>{
         carregar('opening-flow.js?v=20260915-audio-cta',()=>{
-          carregar('celular-para-noite.js?v=20261217-ata',()=>{
-            carregar('game.js?v=20261217-ata',()=>{
+          carregar('celular-para-noite.js?v=20261217-r4',()=>{
+            carregar('game.js?v=20261217-r4',()=>{
               carregar('iphone-guard.js?v=20260901-rodizio1',()=>carregar('aprendizado-carro.js?v=20261217-ata'));
             });
           });

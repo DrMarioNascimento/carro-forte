@@ -99,7 +99,7 @@ function render() {
     fields.innerHTML = q.fields
       .map(
         (f, i) =>
-          `<div class="field-row ${state.locked.has(i) ? 'locked' : ''}"><div><b>${f}</b><span>${state.locked.has(i) ? `FECHADO · ${PT(state.lockedBy.get(i) || '')}` : state.burned.has(i) ? 'REVISÃO DISPONÍVEL' : state.espera?.[i] ? 'FONTE RESERVADA' : 'ABERTO'}</span></div><span>${state.locked.has(i) ? '✓' : '○'}</span></div>`,
+          `<div class="field-row ${state.locked.has(i) ? 'locked' : ''}"><div><b>${f}</b><span>${state.locked.has(i) ? `FECHADO · ${PT(state.lockedBy.get(i) || '')}` : state.coletivas?.[i] ? (state.solicitados.has(i)?'PROPOSTA ENTREGUE':'REVISÃO COLETIVA') : state.burned.has(i) ? 'REVISÃO DISPONÍVEL' : state.espera?.[i] ? 'FONTE RESERVADA' : 'ABERTO'}</span></div><span>${state.locked.has(i) ? '✓' : '○'}</span></div>`,
       )
       .join('');
   opponents.innerHTML = state.opponents
@@ -146,16 +146,17 @@ function mostrarFim(p,q){
   modal('PARECER DA AGÊNCIA · '+q.data,pendentes?'Ata com ressalvas':'Minuta retificada',
     '<p>'+PT(pendentes?'As questões abertas seguem para conferência. Suspender a imputação até a verificação.':q.parecer)+'</p>'+
     q.fields.map((f,i)=>{
-      const doc=q.docs[state.citados[i]];
+      const doc=q.docs[state.citados[i]],outra=q.docs[state.segundas[i]];
       const revisao=state.tentativas[i]?.find(t=>!t.ok);
       return '<div class="ata-doc"><b>'+PT(f)+'</b><p>'+PT(state.ressalvas.has(i)?q.pedidos[i]:q.answers[i])+'</p>'+
-        '<small>'+PT(state.lockedBy.get(i)||'Prazo esgotado')+(doc?' · '+PT(fonte(doc)):'')+'</small>'+
+        '<small>'+PT(state.lockedBy.get(i)||'Prazo esgotado')+(doc?' · '+PT(fonte(doc)):'')+(outra?' + '+PT(fonte(outra)):'')+'</small>'+historicoColetivo(i)+
         (revisao?'<details><summary>Sua leitura anterior</summary>'+PT(revisao.valor)+' · '+PT(fonte(q.docs[revisao.id]))+'</details>':'')+'</div>';
     }).join('')+
     '<p><b>'+p.total+' pontos</b> · '+p.fechados+' de cinco trechos assinados por você. Cada um vale 20 pontos. Saldo para desempate · '+state.coins+'.</p>'+
     (c?.parecer?'<div class="ata-doc"><b>Caderno de provas</b><p>'+PT(c.parecer)+'</p><small>'+PT(c.rota||'')+' · '+Number(c.pontos||0)+' pontos no caderno</small></div>':'')+
     (ata?.procedimento?'<div class="ata-doc"><b>Seu despacho da manhã</b><p>'+PT(ata.declaracao)+'</p><small>'+
       PT(state.retomada.concluida?procedimentos[ata.procedimento]:'O despacho individual ficou pendente.')+'</small></div>':'')+
+    (ata?.tarde?'<div class="ata-doc"><b>Adendo da tarde</b><p>'+PT(ata.tarde.texto)+'</p><small>'+PT(state.retomada.adendo||'Adendo em aberto.')+'</small></div>':'')+
     (reconstituicao?'<details class="ata-doc"><summary>Reconstituição completa do caso</summary><p>O arquivo final inclui dados que ainda não estavam disponíveis na reunião.</p><p>'+PT(reconstituicao)+'</p></details>':'')+
     '<div id="fimPlacar">'+(state.naMesa?'Aguardando a revisão dos outros dossiês…':'')+'</div>'+
     (!state.naMesa?'<div class="choice-list"><button id="outraLeitura" class="choice-item">Reabrir esta ocorrência</button><button id="outraNoite" class="choice-item">Investigar outro caso</button></div>':''));
@@ -211,11 +212,23 @@ function aplicarMesa(mesa, uid) {
       if(item?.uid)state.autores.set(+i,item.uid);
       state.lockedBy.set(+i,item?.uid===uid?'Você':nome);
       if(item?.fonte)state.citados[i]=item.fonte;
+      if(item?.segunda)state.segundas[i]=item.segunda;
     });
   }
   state.placar=mesa.placar;
+  const anteriores=Object.keys(state.coletivas);
+  state.coletivas=mesa.coletivas||{};
+  state.solicitados.clear();
   for(const [id,pedido] of Object.entries(mesa.ressalvas||{})){
-    if(pedido.includes(uid))state.solicitados.add(+id);
+    if(!state.coletivas[id]&&pedido.includes(uid))state.solicitados.add(+id);
+  }
+  for(const [id,propostas] of Object.entries(state.coletivas)){
+    if(state.locked.has(+id))continue;
+    if(propostas.some(x=>x.uid===uid))state.solicitados.add(+id);
+    if(!anteriores.includes(id)){
+      avisar('Revisão coletiva aberta · '+consulta().fields[id]+'. Em Assinar, compare duas fontes até as 22h.');
+      if(dialogEl().open&&document.getElementById('ressalvar')?.closest?.('dialog'))close();
+    }
   }
   // A reconexão após 22h deve contabilizar as assinaturas já confirmadas na sala.
   if(state.esperando){state.esperando=false;timer();}
@@ -457,7 +470,7 @@ function iniciarAta(uid,instante,retomar) {
   state.uid=uid;
   const chave = [window.MOSAICO_ROOM?.code||'local',state.variacao,state.question,instante].join('-');
   state.chave='cf:ata:'+chave+':'+uid;
-  state.solicitados=new Set();state.retomada={concluida:false,passos:[]};state.tentativas={}; state.revisoes={};state.lidos=new Set();state.citados={};state.espera={};
+  state.coletivas={};state.segundas={};state.solicitados=new Set();state.retomada={concluida:false,passos:[]};state.tentativas={}; state.revisoes={};state.lidos=new Set();state.citados={};state.espera={};
   state.prazo=instante+20*60*1000;
   if(retomar)try {
     const r=JSON.parse(sessionStorage.getItem(state.chave));
@@ -499,6 +512,7 @@ function verAta(){
    (declaracao?'<div class="ata-doc"><b>Sua declaração da manhã</b><p>'+PT(declaracao)+'</p><small>'+PT(h.ata?.confianca||'')+'</small>'+
      (h.ata?.origens||[]).map(id=>byId(id)).filter(Boolean).map(f=>'<details><summary>'+PT(f.title)+'</summary>'+PT(f.text)+'</details>').join('')+'</div>':
    '<p>O alarme veio às 8h02. O saco encontrado no corredor estava vazio. O volume da coleta foi pesado às 8h06. A minuta ainda está em discussão.</p>')+
+   (h?.ata?.tarde?'<div class="ata-doc"><b>Seu adendo da tarde</b><p>'+PT(h.ata.tarde.texto)+'</p></div>':'')+
    (h?.caderno?.parecer?'<div class="ata-doc"><b>Caderno da manhã</b><p>'+PT(h.caderno.parecer)+'</p></div>':'')+
    '<p>Seu orçamento é individual. O documento físico pode mudar de mãos. As consultas e citações ficam no seu caderno.</p>'+
    '<div class="choice-list">'+Object.values(q.docs).map(d=>'<button class="choice-item" data-ver="'+d.id+'"><b>'+PT(fonte(d))+'</b><span>'+(lido(d.id)?PT(d.texto):acesso(d)?'Acesso pela sua carta':'Abrir o registro')+'</span></button>').join('')+'</div>'+
@@ -537,24 +551,90 @@ function reverDespacho(ata){
     risk();
   });
 }
+function reverAdendo(ata){
+  const q=consulta(),v=window.CarroVariacoes.dados().variacoes[state.variacao];
+  const texto='Aumento líquido de R$ '+v.X.toLocaleString('pt-BR')+'. O total não identifica cada maço.';
+  const adiar=ata.tarde.ato==='adiar';
+  const esperado=adiar?'completar':ata.tarde.confirmado?'conservar':'corrigir';
+  const atos={conservar:'Ratificar o adendo da tarde',corrigir:'Corrigir o adendo da tarde',completar:'Redigir o adendo que ficou pendente'};
+  modal('REABERTURA · AGÊNCIA 0417','O que segue para a ata?',
+    '<p><b>Seu adendo</b><br>'+PT(ata.tarde.texto)+'</p>'+
+    '<p>À tarde chegaram os totais da remessa 41. Agora confronte o que você escreveu com uma conciliação e uma nova contagem.</p>'+
+    ['origem','video'].map(k=>'<p class="ata-doc"><b>'+PT(fonte(q.docs[k]))+'</b><br>'+PT(q.docs[k].texto)+'</p>').join('')+
+    '<p>As duas conferências trazem totais, sem as séries. A providência da manhã foi revista assim. '+PT(procedimentos[ata.procedimento])+'</p>'+
+    (state.retomada.tentouAdendo?'<p role="status">Confira o sinal da diferença, a situação do despacho e o limite da contagem.</p>':'')+
+    '<div class="choice-list">'+shuffle(Object.keys(atos)).map(k=>'<button type="button" class="choice-item" data-adendo="'+k+'"><b>'+atos[k]+'</b></button>').join('')+'</div>');
+  modalBody.querySelectorAll('[data-adendo]').forEach(b=>b.onclick=()=>{
+   if(!rodando()||state.retomada.adendo)return;
+   if(b.dataset.adendo!==esperado){state.retomada.tentouAdendo=true;gravar();return reverAdendo(ata)}
+   state.retomada.adendo=atos[esperado]+' · '+texto;
+   state.lidos.add('origem');state.lidos.add('video');
+   gravar();avisar(state.retomada.adendo);risk();
+  });
+}
 function risk() {
   if(fimDado)return reapresentar();
   if(!rodando())return;
   const ata=state.continuidade?.ata;
   if(ata?.procedimento && !state.retomada.concluida)return reverDespacho(ata);
+  if(ata?.tarde&&!state.retomada.adendo)return reverAdendo(ata);
   const q=consulta();
   modal('RETIFICAR ATÉ 22H','Que trecho você revisaria?',
     '<p>Escolha um registro e uma conclusão. O acerto fecha o trecho para a mesa. O erro custa até três moedas. Com saldo insuficiente, use o turno para solicitar a fonte.</p>'+
     '<div class="choice-list">'+q.fields.map((f,i)=>state.locked.has(i)?'':state.solicitados.has(i)?'<div class="ata-doc">'+PT(f)+' · Ressalva enviada</div>':
       '<button class="choice-item" data-field="'+i+'"><b>'+PT(f)+'</b><span>'+
-      PT(state.tentativas[i]?.length>=2?'Registrar ressalva e solicitar documento':state.burned.has(i)?'Reabrir com outra origem':q.perguntas[i])+'</span></button>').join('')+'</div>');
+      PT(state.coletivas[i]?'Revisão coletiva · comparar duas fontes':state.tentativas[i]?.length>=2?'Registrar ressalva e solicitar documento':state.burned.has(i)?'Reabrir com outra origem':q.perguntas[i])+'</span></button>').join('')+'</div>');
   modalBody.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>riskField(+b.dataset.field));
+}
+function historicoColetivo(i){
+  const xs=state.coletivas[i]||[],docs=consulta().docs;
+  if(!xs.length)return '';
+  return '<details><summary>Propostas da mesa · '+xs.length+'</summary>'+xs.map(x=>
+   '<p>'+PT(x.nome)+' · '+PT(docs[x.fonte]?.titulo)+' + '+PT(docs[x.segunda]?.titulo)+'<br>'+PT(x.valor)+'</p>').join('')+'</details>';
+}
+function revisarJuntos(i){
+  const q=consulta(),fontes=new Set();
+  const tentativas=state.tentativas[i]||[];
+  modal('ÚLTIMA RODADA · ATÉ 22H',q.fields[i],
+    '<p>Todos pediram revisão. Cada pessoa pode enviar uma proposta sem gastar moedas. O primeiro parecer correto com duas origens pertinentes e independentes fecha o trecho. Se todos errarem, a ata conserva a ressalva.</p>'+
+    historicoColetivo(i)+(tentativas.length?'<details><summary>Suas tentativas anteriores</summary>'+tentativas.map(t=>'<p>'+PT(q.docs[t.id]?.titulo)+' · '+PT(t.valor)+'</p>').join('')+'</details>':'')+
+    '<p><b>'+PT(q.perguntas[i])+'</b></p><p role="status" id="balancoProposta">Selecione dois registros.</p>'+
+    '<div class="choice-list">'+Object.values(q.docs).map(d=>
+      '<button type="button" class="choice-item" aria-pressed="false" data-juntar="'+d.id+'"><b>'+PT(fonte(d))+'</b><span>Examinar e selecionar</span></button>').join('')+'</div>'+
+    '<div class="choice-list" id="decidirJuntos" hidden></div>');
+  const decidir=document.getElementById('decidirJuntos'),aviso=document.getElementById('balancoProposta');
+  modalBody.querySelectorAll('[data-juntar]').forEach(b=>b.onclick=()=>{
+    if(!rodando()||state.locked.has(i)||state.solicitados.has(i))return;
+    const id=b.dataset.juntar,d=q.docs[id];
+    if(fontes.has(id))fontes.delete(id);
+    else if(fontes.size===2){aviso.textContent='Retire um registro antes de substituir.';aviso.scrollIntoView?.({block:'nearest'});return;}
+    else fontes.add(id);
+    state.lidos.add(id);gravar();
+    b.setAttribute('aria-pressed',String(fontes.has(id)));
+    b.querySelector('span').textContent=(fontes.has(id)?'✓ Selecionado · ':'')+d.texto;
+    const ok=new Set([...fontes].map(k=>q.docs[k].raiz)).size===2;
+    aviso.textContent=ok?'Escolha a declaração abaixo.':fontes.size===2?'As duas vias têm a mesma origem. Troque uma delas.':fontes.size+' de 2 registros.';
+    decidir.hidden=!ok;decidir.innerHTML='';
+    if(!ok)return;
+    const [fonte,segunda]=[...fontes];
+    decidir.innerHTML='<b>'+PT(q.perguntas[i])+'</b><small>'+PT(q.docs[fonte].titulo)+' + '+PT(q.docs[segunda].titulo)+'</small>'+
+      shuffle([...q.options[i]]).map(v=>'<button type="button" class="choice-item" data-juntos="'+encodeURIComponent(v)+'"><b>'+PT(v)+'</b></button>').join('');
+    decidir.querySelectorAll('[data-juntos]').forEach(el=>el.onclick=()=>{
+      if(!rodando()||state.locked.has(i)||state.solicitados.has(i)||!state.coletivas[i])return;
+      state.solicitados.add(i);
+      enviar('fechar',{campo:i,coletiva:true,fonte,segunda,valor:decodeURIComponent(el.dataset.juntos),nome:nomeLocal()});
+      close();avisar('Proposta entregue à mesa.');render();if(!fimDado)next();
+    });
+    decidir.scrollIntoView?.({block:'nearest'});
+  });
 }
 function riskField(i) {
   if(!rodando()||state.locked.has(i))return;
+  if(state.solicitados.has(i))return;
+  if(state.coletivas[i])return revisarJuntos(i);
   const q=consulta(), tentativas=state.tentativas[i]||[], ult=tentativas.at(-1);
   if(tentativas.length>=2){
-    modal('CONCLUSÃO PENDENTE',q.fields[i],'<p>'+PT(q.pedidos[i])+'</p><p>O trecho fica sem crédito de prova. Uma ressalva de toda a mesa requer que todos os participantes tenham encerrado as tentativas.</p><button class="btn primary" id="ressalvar">Entregar com ressalva</button>');
+    modal('CONCLUSÃO PENDENTE',q.fields[i],'<p>'+PT(q.pedidos[i])+'</p><p>'+(state.naMesa?'Quando todos pedirem revisão, a mesa terá uma última rodada com duas fontes por proposta até as 22h.':'O trecho ficará em aberto, sem crédito de prova.')+'</p><button class="btn primary" id="ressalvar">'+(state.naMesa?'Pedir revisão coletiva':'Entregar com ressalva')+'</button>');
     document.getElementById('ressalvar').onclick=()=>ressalvarCampo(i);
     return;
   }
@@ -638,7 +718,8 @@ function enviar(tipo,pedido){
     if(ok)return;
     if(tipo==='comprar')state.coins+=4;
     if(tipo==='capturar')state.coins+=2;
-    if(tipo==='fechar'){
+    if(pedido.coletiva)state.solicitados.delete(pedido.campo);
+    else if(tipo==='fechar'){
       const i=pedido.campo; state.tentativas[i].pop();
       state.espera[i]=pedido.fonte;
       if(state.revisoes[i])state.burned.add(i);
@@ -647,7 +728,7 @@ function enviar(tipo,pedido){
   });
 }
 function ressalvarCampo(i){
-  if(!rodando()||state.locked.has(i))return;
+  if(!rodando()||state.locked.has(i)||state.coletivas[i]||state.solicitados.has(i))return;
   close();
   if(state.naMesa){
     enviar('ressalvar',{campo:i});

@@ -10,6 +10,7 @@ const ler=p=>fs.readFileSync(path.join(raiz,p),'utf8');
 function carregar(url='?from=celular&pergunta=peso&var=v02') {
   const dom=new JSDOM(ler('a-noite/index.html'),{url:'https://exemplo.invalid/a-noite/'+url,runScripts:'outside-only'});
   const w=dom.window;
+  w.encerrarNavegador=w.close.bind(w); // o jogo expõe close() para fechar o diálogo
   w.scrollTo=()=>{};
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
   w.HTMLDialogElement.prototype.close=function(){this.open=false};
@@ -53,7 +54,7 @@ test('A Noite · decisão demonstrada, revisão após erro e saldo esgotado',()=
     assert.match(w.document.getElementById('modalBody').textContent,/100 pontos/);
     assert.match(w.document.getElementById('modalBody').textContent,/R\$ 66\.000/);
     assert.match(w.document.getElementById('modalBody').textContent,/Sua leitura anterior/);
-  }finally{w.close()}
+  }finally{w.encerrarNavegador()}
 });
 test('A Noite · retém só os dados de quem apresentou a declaração',()=>{
   const w=carregar('?from=celular&sala=ABCD23&pergunta=antes&var=v13');
@@ -71,7 +72,7 @@ test('A Noite · retém só os dados de quem apresentou a declaração',()=>{
     const visitante=api.resolveHandoff({roomHandoff:sala});
     assert.equal(visitante.ata,null);
     assert.equal(api.deriveNoiteEconomy(visitante).coins,10);
-  }finally{w.close()}
+  }finally{w.encerrarNavegador()}
 });test('A Noite · dois participantes com o mesmo nome concorrem sem duplicar uma assinatura',async()=>{
   const host=carregar(),visitante=carregar();
   const mesa={maos:{alfa:['F16','F14'],beta:['F30','F31']},pool:['F10'],distribuidoEmMs:Date.now()};
@@ -104,7 +105,7 @@ test('A Noite · retém só os dados de quem apresentou a declaração',()=>{
     assert.equal(mesa.placar.beta.pontos,80);
     assert.ok(host.MosaicoCore.getSnapshot().encerrada);
     assert.ok(visitante.MosaicoCore.getSnapshot().encerrada);
-  }finally{host.close();visitante.close()}
+  }finally{host.encerrarNavegador();visitante.encerrarNavegador()}
 });
 test('Ponte · aguarda o Mestre, preserva a ata ativa e separa duas rodadas com o mesmo código',()=>{
   const w=carregar();
@@ -130,7 +131,7 @@ test('Ponte · aguarda o Mestre, preserva a ata ativa e separa duas rodadas com 
     assert.equal(proxima.escrita.partida.ritmo,undefined);
     assert.deepEqual(Object.keys(proxima.escrita.publicState),[]);
     assert.equal(ativa.mesa.maos.mestre[0],'F16');
-  }finally{w.close()}
+  }finally{w.encerrarNavegador()}
 });
 test('Captura · chegada tardia recebe a pilha disponível sem alterar a assinatura e a custódia já fixadas',()=>{
   const w=carregar();
@@ -148,7 +149,7 @@ test('Captura · chegada tardia recebe a pilha disponível sem alterar a assinat
     assert.deepEqual(m.pool,['EL']);assert.equal(m.fechados[0],'alfa');
     assert.equal(adicionar(m,['gama','delta']),true);
     assert.deepEqual(m.maos.gama,['EL']);assert.deepEqual(m.maos.delta,[]);
-  }finally{w.close()}
+  }finally{w.encerrarNavegador()}
 });
 
 test('Ponte · despacho pessoal pede revisão antes da primeira assinatura e conserva o original',()=>{
@@ -178,7 +179,7 @@ test('Ponte · despacho pessoal pede revisão antes da primeira assinatura e con
       assert.ok(fim.includes(declaracao));
       assert.ok(fim.includes(w.CARRO_VARIACOES.variacoes.v01.partidas.peso.answer));
       assert.equal(ponte.readHandoffLocal(dados).ata.declaracao,declaracao);
-    }finally{w.close()}
+    }finally{w.encerrarNavegador()}
   }
 });
 
@@ -202,5 +203,63 @@ test('Captura · reconexão depois das 22h recupera as assinaturas da sala antes
     assert.equal(pedidos.length,1);
     assert.equal(pedidos[0].pontos,20);
     assert.match(w.document.querySelector('#modalBody').textContent,/20 pontos/);
-  }finally{w.close()}
+  }finally{w.encerrarNavegador()}
+});
+
+test('Captura · contagem da tarde preservada, ratificada, retificada ou completada na reunião',()=>{
+ for(const acao of ['conservar','corrigir','completar']){
+  const w=carregar('?from=celular&pergunta=peso&var=v01');
+  try{
+   const ponte=w.MosaicoCelularParaNoite;
+   const dados=ponte.persistHandoffLocal({pergunta:'peso',variacao:'v01',ata:{procedimento:'manter',
+    declaracao:'Massa compatível',tarde:{texto:'Termo consultado',ato:acao==='completar'?'adiar':'manter',confirmado:acao==='conservar'}}});
+   tocar(w,'#enterBtn');tocar(w,'[data-pace="60"]');
+   tocar(w,'[data-action=risk]');tocar(w,'[data-despacho="manter"]');
+   assert.match(w.document.querySelector('#modalBody').textContent,/Termo consultado/);
+   tocar(w,'[data-adendo="'+(acao==='conservar'?'corrigir':'conservar')+'"]');
+   assert.match(w.document.querySelector('#modalBody').textContent,/Confira o sinal/);
+   tocar(w,'[data-adendo="'+acao+'"]');
+   assert.equal(w.document.querySelectorAll('[data-field]').length,5);
+   assert.match(w.document.getElementById('avisoAta').textContent,/60\.000/);
+   assert.equal(ponte.readHandoffLocal(dados).ata.tarde.texto,'Termo consultado');
+  }finally{w.encerrarNavegador()}
+ }
+});
+
+test('Captura · impasse com duas pessoas reabre o trecho, mostra a proposta anterior e credita uma única vez',async()=>{
+ const host=carregar(),visitante=carregar();
+ const mesa={maos:{alfa:['F16','F14'],beta:['F16','F31']},pool:[],distribuidoEmMs:Date.now()};
+ const fila=[],ouvir={};
+ try{
+  const arq=ler('a-noite/telao-publica.js');
+  host.eval(arq.slice(arq.indexOf('  function aplicar(mesa,'),arq.indexOf('  function pararDeOuvir()'))
+      .replace('const q=QUESTIONS[state.question]', 'const q=window.MosaicoCore.getSnapshot().questionData'));
+  for(const [uid,w] of [['alfa',host],['beta',visitante]]){
+   w.MOSAICO_ROOM={role:w===host?'master':'guest',code:'ABC234',players:[{id:'alfa'},{id:'beta'}]};
+   w.MosaicoSalaPartida={atual:'peso',mestre:w===host,ritmoAtual:60,ritmo:async()=>60,abrir:async()=>({pergunta:'peso',variacao:'v02',jogadores:2})};
+   w.MosaicoTelao={distribuir:async()=>({uid,inicio:mesa.distribuidoEmMs,mao:mesa.maos[uid],pool:mesa.pool,meuNome:uid,
+    jogadores:[{uid:uid==='alfa'?'beta':'alfa',nome:'Investigador'}]}),
+    ouvirMesa:fn=>{ouvir[uid]=fn;fn(mesa,uid);},pedir:async(tipo,dados)=>{fila.push({tipo,...dados,jogadorId:uid});return true}};
+   tocar(w,'#enterBtn');await new Promise(resolve=>setImmediate(resolve));
+   citar(w,0,'regional',false);citar(w,0,'video',false);
+   tocar(w,'[data-action=risk]');tocar(w,'[data-field="0"]');tocar(w,'#ressalvar');
+  }
+  const despacho=()=>{for(const a of fila.splice(0))assert.equal(host.aplicar(mesa,a),true);for(const uid of Object.keys(ouvir))ouvir[uid](mesa,uid)};
+  despacho();
+  assert.equal(mesa.coletivas[0].length,0);
+  for(const w of [host,visitante]){
+   tocar(w,'[data-action=risk]');tocar(w,'[data-field="0"]');
+   if(w===visitante)assert.match(w.document.querySelector('#modalBody').textContent,/Propostas da mesa/);
+   tocar(w,'[data-juntar="volume"]');tocar(w,'[data-juntar="copia"]');
+   assert.equal(w.document.querySelectorAll('[data-juntos]').length,0);
+   for(const id of ['volume','copia','regional','video'])tocar(w,'[data-juntar="'+id+'"]');
+   const correta=w.MosaicoCore.getSnapshot().answers[0];
+   const escolha=[...w.document.querySelectorAll('[data-juntos]')].find(el=>(decodeURIComponent(el.dataset.juntos)===correta)===(w===visitante));
+   assert.ok(escolha);escolha.click();despacho();
+  }
+  assert.equal(mesa.assinaturas[0].uid,'beta');
+  assert.equal(mesa.assinaturas[0].segunda,'video');
+  assert.equal(mesa.coletivas[0].length,2);
+  assert.equal(host.MosaicoCore.getSnapshot().locked.length,1);
+ }finally{host.encerrarNavegador();visitante.encerrarNavegador()}
 });

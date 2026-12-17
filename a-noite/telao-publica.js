@@ -532,14 +532,33 @@
       mesa.fechados=mesa.fechados||{};
       mesa.assinaturas=mesa.assinaturas||{};
       if(mesa.fechados[i])return false;
+      const rodadaFinal=mesa.coletivas?.[i];
+      if(rodadaFinal){
+        // Uma proposta por participante. Um toque atrasado da etapa individual
+        // não vale como nova proposta. A reserva não altera o relógio.
+        if(a.tipo!=='fechar'||a.coletiva!==true||rodadaFinal.some(x=>x.uid===a.jogadorId))return false;
+        const d=q.docs[a.fonte], e=q.docs[a.segunda];
+        if(!d||!e||!d.raiz||!e.raiz||d.raiz===e.raiz||!q.options[i].includes(a.valor))return false;
+        const nomes=String(a.nome||'Investigador').slice(0,48);
+        rodadaFinal.push({uid:a.jogadorId,nome:nomes,fonte:d.id,segunda:e.id,valor:a.valor});
+        if(window.AtaNoite.julgar(q,i,d.id,a.valor)&&window.AtaNoite.julgar(q,i,e.id,a.valor)){
+          mesa.fechados[i]=nomes;
+          mesa.assinaturas[i]={uid:a.jogadorId,fonte:d.id,segunda:e.id,coletiva:true};
+        }else if(Object.keys(mesa.maos).every(uid=>rodadaFinal.some(x=>x.uid===uid))){
+          mesa.fechados[i]='Ressalva coletiva';
+          mesa.assinaturas[i]={ressalva:true,coletiva:true};
+        }
+        return true;
+      }
+      if(a.coletiva || mesa.ressalvas?.[i]?.includes(a.jogadorId))return false;
       if(a.tipo==='ressalvar'){
         mesa.ressalvas=mesa.ressalvas||{};
         const lista=mesa.ressalvas[i]||[];
         if(!lista.includes(a.jogadorId))lista.push(a.jogadorId);
         mesa.ressalvas[i]=lista;
         if(Object.keys(mesa.maos).every(uid=>lista.includes(uid))){
-          mesa.fechados[i]='Ressalva coletiva';
-          mesa.assinaturas[i]={ressalva:true};
+          mesa.coletivas=mesa.coletivas||{};
+          mesa.coletivas[i]=[];
         }
         return true;
       }

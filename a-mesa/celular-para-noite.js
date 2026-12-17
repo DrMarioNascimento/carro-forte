@@ -137,6 +137,12 @@
         origens:limparIds(input.ata.origens), sustentada:input.ata.sustentada === true,
         confianca:String(input.ata.confianca || '').slice(0,90),
         provisoria:String(input.ata.provisoria || '').slice(0,500),
+        tarde:input.ata.tarde&&typeof input.ata.tarde==='object'?{
+          texto:String(input.ata.tarde.texto||'').slice(0,600),
+          ato:String(input.ata.tarde.ato||'').slice(0,24),
+          saldo:String(input.ata.tarde.saldo||'').slice(0,24),
+          confirmado:input.ata.tarde.confirmado===true
+        }:null,
       } : null,
       caderno: input.caderno && typeof input.caderno === 'object' ? {
         estado:String(input.caderno.estado||'').slice(0,50),
@@ -385,7 +391,7 @@
       ...(convidados.length?{participantes:[...new Set([uid,...convidados])].slice(0,12)}:{}),
       pergunta:payload.pergunta,origem:'celular',rodada,
       continuidade:{from:'celular',emMs:agora,v:payload.v},
-      handoff:{...payload,rodada},atualizadaEmMs:agora,
+      handoff:{...payload,ata:null,caderno:null,final:{},hipoteseFinal:null,hipoteseProv:null,rodada},atualizadaEmMs:agora,
       ...(payload.jogadores?{jogadores:payload.jogadores}:{}),
       ...(payload.variacao?{variacao:payload.variacao}:{}),
     };

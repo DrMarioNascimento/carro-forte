@@ -166,3 +166,38 @@ test('A Mesa · notas simultâneas chegam uma vez e a rodada anterior fica fora 
   for(const k of ['a','antiga','b','repetida'])assert.ok(dados[k].atendido);
  }finally{w.close()}
 });
+
+test('Conferência da tarde · cinco anexos lacrados antes do resultado e decisão pessoal preservada',()=>{
+ const w=simular(),d=w.document,clique=id=>d.getElementById(id).click();
+ try{
+  let levado;
+  w.MosaicoCelularParaNoite={goToNoite:x=>{levado=x.handoff}};
+  const dados=w.CarroVariacoes.dados().variacoes;
+  for(const [id,v] of Object.entries(dados)){
+   w.eval("aplicarVariacao('"+id+"');selectGame('peso');state.colhidos=new Set(sensoriais());abrirFase('evidence');state.aberto=3;abrirFase('final');$('finalForm').elements.namedItem('__hip').value=HIPOTESES[0].id;entregarDecisao();renderScore();go('score')");
+   const anexo=w.MosaicoCaso.ultima.anexo;
+   const tarde=v.narracao.quando==='manha';
+   assert.equal(anexo(),!tarde);
+   assert.equal(d.getElementById('anexoTarde').hidden,!tarde);
+   assert.ok(d.querySelector('[data-screen=score] #ataAcoes button'));
+   if(!tarde)continue;
+   const original=w.eval('state.ata.declaracao');
+   levado=null;clique('toNoite');assert.equal(levado,null);
+   clique('receberAnexo');assert.equal(anexo(),true);
+   if(id==='v01'){
+    const anexo=d.querySelector('#anexoTarde').textContent;
+    for(const t of ['420.000','480.000','ML-8847','ML-8842'])assert.ok(anexo.includes(t));
+   }
+   if(id==='v04')clique('adiarAnexo');
+   else{
+    d.querySelector('[name=ato][value=manter]').click();
+    d.querySelector(id==='v07'?'[name=saldo][value=intacto]':'[name=saldo][value=saldo]').click();
+    d.getElementById('formAdendo').requestSubmit();
+   }
+   clique('toNoite');
+   assert.equal(levado.ata.declaracao,original);
+   assert.equal(levado.ata.tarde.confirmado,!['v04','v07'].includes(id));
+   if(id==='v01')assert.ok(levado.ata.tarde.texto.includes('60.000'));
+  }
+ }finally{w.close()}
+});

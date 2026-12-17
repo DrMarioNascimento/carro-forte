@@ -27,6 +27,9 @@
         4,
         8,
         13
+      ],
+      "requerAnexo": [
+        9
       ]
     },
     "noite": {
@@ -98,9 +101,9 @@
         "Informar a coleta e pedir contagem do conteúdo.",
         "Informar a contagem e pedir confirmação da coleta.",
         "Na via da transportadora, a coleta tem assinatura. O campo de contagem está em branco.",
-        "O coletor levou um volume fechado. Quem deu o alarme viu o saco no chão.",
+        "“Levei o volume lacrado. A regional estava longe demais para eu ver a mesa de contagem.”",
         "A prancheta registra a retirada às 8h06. A abertura na regional ainda está pendente.",
-        "Na simulação, trocar as notas por enchimento de mesma massa mantém o peso registrado na coleta.",
+        "A balança aceita papel no lugar de notas com a mesma massa. O visor não registra abertura nem contagem.",
         "Informar a pesagem e pedir localização do volume na agência."
       ],
       [
@@ -110,7 +113,7 @@
         "Costura branca no chão e azul na coleta.",
         "O saco aberto, de 0,4 kg, tem linha azul na bainha.",
         "O coletor lembra da costura branca junto à alça do malote que levou.",
-        "Na foto anterior à saída, a alça do volume de 5,1 kg aparece junto à costura branca.",
+        "A foto mais antiga mostra a costura azul do saco aberto. A alça do volume que saiu ficou fora de quadro.",
         "Sob a mesma luz, a linha do saco do chão continua azul e a amostra da alça despachada continua branca.",
         "Costura azul no chão e azul na coleta."
       ],
@@ -120,7 +123,7 @@
         "A leitura ficou no centro da faixa.",
         "A leitura ficou no limite superior.",
         "O visor da balança de saída registra 5,1 kg.",
-        "A conferente anotou 5,1 kg, a 0,1 kg de cada limite.",
+        "“Li 5,1 no visor de saída. O cartaz com os limites ficava no verso do guichê.”",
         "A tabela em vigor na coleta admite de 5,0 a 5,2 kg, já com a embalagem.",
         "Ao reproduzir a carga registrada, o ponteiro fica a 0,1 kg de cada limite da faixa.",
         "A leitura ficou no limite inferior."
@@ -130,10 +133,10 @@
         "O livro de saída traz duas marcas para o lote 41. A regional quer saber como elas devem aparecer antes da abertura.",
         "Procurar {novo} no malote e {antigo} no termo de remoção.",
         "Procurar {antigo} no malote e {novo} no termo de remoção.",
-        "O fragmento preso ao termo de remoção traz a marca {antigo}.",
-        "O agente de custódia anotou {novo} no fechamento para transporte.",
+        "O lacre preso ao termo está cortado justamente sobre o número.",
+        "“Recebi uma peça cortada e vi outra fechando o volume. A etiqueta ficou virada para o outro lado.”",
         "O registro de ruptura de {antigo} antecede a aplicação de {novo}.",
-        "Na réplica há um único encaixe, junto à alça. A peça retirada já não trava.",
+        "Ao sobrepor as marcas do encaixe único, {antigo} coincide com a peça cortada. A impressão do fecho em uso corresponde a {novo}.",
         "Procurar {antigo} na alça e {novo} na boca do malote."
       ],
       [
@@ -142,9 +145,9 @@
         "A regional terminou a contagem às 8h40.",
         "A regional terminou a contagem às 8h06.",
         "O boletim traz o carimbo das 8h40 ao lado da soma das cédulas.",
-        "Na regional, a conferente registrou o total 34 minutos após a chamada das 8h06.",
+        "“Foram 34 minutos entre a ligação da agência e minha assinatura do total. Não consultei o relógio.”",
         "Às 8h06 saiu a ficha de coleta. O total foi liberado 34 minutos depois.",
-        "Ao ordenar as vias pelos carimbos, o primeiro documento com contagem por denominação é o das 8h40.",
+        "No áudio sincronizado, a confirmação final toca 34 minutos após a chamada. O recorte não traz hora absoluta.",
         "A regional terminou a contagem às 8h34."
       ],
       [
@@ -152,9 +155,9 @@
         "O conferente oferece a tabela usada na saída como segunda confirmação. A auditoria pede a origem dos números impressos.",
         "Estimativa a partir da quantia declarada.",
         "Medição a partir dos maços no balcão.",
-        "O cabeçalho traz a quantia declarada e a denominação. A coluna de saída mostra pesos previstos.",
+        "O papel impresso traz “previsão de massa”. A parte com os parâmetros foi arrancada.",
         "A conferente preencheu o formulário com os dados da declaração antes de receber o malote.",
-        "A impressão precedeu tanto o preparo do lote quanto a chegada do veículo.",
+        "A ficha saiu antes do preparo. Naquela hora só havia registros administrativos no balcão.",
         "Ao mudar apenas a denominação na declaração de teste, a faixa impressa muda mesmo com a balança desligada.",
         "Medição a partir da carga no veículo."
       ],
@@ -164,9 +167,9 @@
         "O lacre e o invólucro de costura branca.",
         "O lacre e a relação dos maços internos.",
         "A etiqueta com {novo} está presa à alça de costura branca. O canhoto identifica a embalagem.",
-        "O agente escaneou o código da alça e depois o selo. Não abriu a relação dos maços.",
-        "O sistema registrou dois campos no fechamento, embalagem e selo. A folha de cédulas só foi criada no destino.",
-        "No terminal de treino, dois conjuntos de maços diferentes produzem a mesma ficha quando se mantêm a alça e o lacre.",
+        "“Li um código da alça e outro do selo. Da minha posição não dava para enxergar a linha.”",
+        "O terminal ligou o código da alça branca ao selo {novo}. A lista de cédulas só foi criada no destino.",
+        "Alterar a lista de maços mantém a ficha. O terminal de treino oculta a cor da costura.",
         "O lacre e a relação de séries das cédulas."
       ],
       [
@@ -174,32 +177,32 @@
         "A prancheta registra a porta, o mecanismo da trava e a retirada do veículo em linhas separadas. A cópia da regional perdeu a legenda.",
         "De 7h58min36s até {fim}.",
         "De 7h58min24s até {fim}.",
-        "O sensor da trava de {antigo} registrou ruptura às 7h58min36s.",
-        "O vigia viu a porta abrir doze segundos antes de ouvir a trava romper. O novo selo entrou às {fim}.",
+        "O sensor de {antigo} marca ruptura às 7h58min36s. A trilha para no instante do corte.",
+        "“Vi a porta abrir às 7h58min24s. Ouvi o estalo do fecho doze segundos depois e saí para chamar o fiscal.”",
         "A porta abriu às 7h58min24s. A trava rompeu doze segundos depois. O registro de aplicação de {novo} indica {fim}.",
         "Na reprodução sincronizada, a trava antiga resiste até 7h58min36s. A nova prende a boca às {fim}.",
         "De 7h58min48s até {fim}."
       ],
       [
-        "Quanto mudou o valor do lote no ensaio?",
-        "A oficina simulou a passagem de um lote de treino entre dois inventários. Os números do exercício não comprovam o saldo da agência. Os maços do ensaio estão identificados. Registre a diferença líquida.",
-        "O saldo aumentou {treinoValor}.",
-        "O saldo diminuiu {treinoValor}.",
-        "Na bandeja de origem, as fichas somam {treinoAntes}. Na de destino, {treinoDepois}. As duas trazem o código do exercício.",
-        "“Vi o lote de treino partir com {treinoAntes}. Na última bandeja, conferi os {treinoDepois}.”",
-        "O primeiro inventário do ensaio soma {treinoAntes}. O registro final, vinculado ao mesmo lote, soma {treinoDepois}.",
-        "O contador independente fechado no zero mostra um acréscimo de {treinoValor} depois de todas as entradas e saídas.",
-        "O saldo aumentou {treinoOutro}."
+        "Qual foi a variação líquida no malote 41?",
+        "{momento} A auditoria quer distinguir a diferença física de um lançamento no papel. Use apenas os registros desta remessa, do lacre {antigo} ao {novo}.",
+        "Aumento líquido de {valor}.",
+        "Redução líquida de {valor}.",
+        "Na ficha de origem de {antigo}, as cintas numeradas do 41 somam {antes}. Os pacotes com a marca R aguardam na reserva.",
+        "“Contei {antes} no 41. Vi sair da reserva o lote R de {valor} em direção à bancada. Depois, reconheci a marca R na relação de R$ 480 mil da regional.”",
+        "O fechamento físico de {antes} precede o corte. A custódia do 41 só ficou aberta das 7h58min36s às {fim}. A via local não traz o total do destino.",
+        "A leitura das séries registra {antes} no 41 antes da abertura. A réplica com as séries recolhidas sob {novo} totaliza R$ 480.000. O aparelho distingue entradas de saídas.",
+        "Aumento líquido de {outro}."
       ],
       [
         "Quantas observações deram origem aos telefonemas?",
         "Dois atendentes ligaram para a central após o alarme. A auditoria precisa reconstruir o caminho da informação.",
         "Os dois retransmitiram um único aviso de rádio.",
         "Um viu a cena e o outro retransmitiu o rádio.",
-        "As duas fichas trazem a referência da mesma transmissão de rádio no campo de origem.",
+        "Os registros das ligações trazem o mesmo trecho de sirene. Os campos de origem estão borrados.",
         "Nenhum atendente via o balcão. Ambos repetiram o alerta ouvido no alto-falante.",
         "Um único aviso pelo rádio antecedeu as duas chamadas. Os atendentes só chegaram ao salão depois.",
-        "Sem a gravação, nenhum dos dois consegue descrever o que aconteceu junto ao saco.",
+        "Na réplica, o alarme é audível em ambos os ramais. A divisória deixa o balcão fora de vista.",
         "Os dois relataram o que viram de pontos distintos."
       ],
       [
@@ -207,10 +210,10 @@
         "O terminal da porta integra leitor de cartão, câmera e biometria. Duas colunas sobreviveram à falha. Localize os dados disponíveis.",
         "Código do cartão e número da porta.",
         "Código do cartão e imagem do portador.",
-        "Na fita do leitor aparecem os campos de chip e de acesso físico. A porta consta como P2.",
-        "A técnica recuperou a coluna da porta e a do chip. A trilha de vídeo e a de biometria falharam.",
+        "Na fita danificada, o campo de chip está legível. À direita dele restam dois caracteres sem legenda.",
+        "“Recuperei o código do cartão. Quando passei a folha para o outro setor, ainda faltava decifrar o segundo campo.”",
         "Cada uso gera uma linha com hora, porta e chip. As imagens ficam em outro sistema.",
-        "Dois funcionários usam o mesmo cartão na porta P2 e produzem linhas iguais, exceto pela hora.",
+        "A troca de portas altera uma coluna. A troca de cartão altera a outra. A troca de pessoas, por si só, não muda nenhuma das duas.",
         "Número da porta e digital do portador."
       ],
       [
@@ -218,9 +221,9 @@
         "A agência procura o saldo anterior do lote 41. Há três fichas da véspera, numeradas 16, 17 e 18. Qual anexar?",
         "Anexar a ficha 17.",
         "Anexar a ficha 16.",
-        "A via de hoje indica que a série do lote 41 termina em K. A ficha 16 termina em J.",
+        "A ficha 16 termina em J. A etiqueta do volume atual perdeu o canto onde ficava a letra.",
         "A funcionária fechou o lote 41 logo depois de arquivar a ficha 16. Usou a numeração em sequência.",
-        "O livro registra, na ordem, as séries J, K e L nas fichas 16 a 18.",
+        "O livro ordena as séries J, K e L nas fichas 16, 17 e 18. O índice por remessa foi arrancado.",
         "Ao sobrepor o canhoto do lote 41 às três vias, a série e a perfuração coincidem com a ficha 17.",
         "Anexar a ficha 18."
       ],
@@ -229,10 +232,10 @@
         "Dois comprovantes de R$ 20 mil aparecem na mesa de treino. O auditor precisa conciliar os papéis com a entrada física.",
         "Uma entrega com duas vias da operação.",
         "Duas entregas com uma via por operação.",
-        "Ambos os papéis têm o identificador 305. O segundo traz uma pequena marca de reimpressão.",
+        "Os dois papéis têm o número 305. O campo de segunda via está gasto em ambos.",
         "O caixa recebeu um pacote e imprimiu outro recibo a pedido do entregador.",
-        "O estoque subiu R$ 20 mil na emissão do primeiro recibo e ficou estável na segunda impressão.",
-        "Ao usar a função de segunda via, o terminal repete o número 305 sem alterar o estoque.",
+        "O estoque físico subiu R$ 20 mil na primeira impressão e ficou estável na segunda. A mesma operação 305 aparece nas duas.",
+        "Na réplica, reimprimir preserva o número 305. A simulação não recupera quantos pacotes passaram pela bandeja.",
         "Uma entrega seguida de estorno integral."
       ],
       [
@@ -240,9 +243,9 @@
         "O trecho sem imagem coincide com o acesso ao malote. Quais causas a equipe conseguiu reproduzir na bancada com o mesmo resultado?",
         "Queda de alimentação e desligamento pelo painel.",
         "Obstrução da lente e desligamento pelo painel.",
-        "O arquivo tem um intervalo sem quadros gravados. Ao cobrir a lente, ainda se gravam quadros escuros.",
+        "Na amostra com a lente coberta, a ficha de quadros permanece completa, embora as imagens estejam escuras.",
         "A técnica repetiu a falha ao cortar a corrente e ao usar o comando de desligar.",
-        "No teste de obstrução a sequência de horários continua. Nos dois testes de desligamento há um salto.",
+        "Os horários avançam sem saltos no controle de obstrução. Na ocorrência falta um trecho inteiro.",
         "Tanto desligar pelo painel quanto cortar a alimentação interrompe a gravação. Cobrir a lente mantém o contador ativo.",
         "Obstrução da lente e queda de alimentação."
       ],
@@ -251,9 +254,9 @@
         "Dois selos constam no arquivo. O ofício de encaminhamento e a via de coleta ficaram separados. Recupere a solicitação da chamada.",
         "Conferir por denominação o volume com {novo}.",
         "Conferir por denominação o volume com {antigo}.",
-        "A via de saída liga {novo} ao volume de 5,1 kg. A requisição anexa tem campos para quantidades por cédula.",
-        "“Levei o malote com {novo}. A agência pediu a soma por tipo de nota na abertura.”",
-        "A requisição por denominação foi feita após a lacração com {novo} e antes da primeira contagem da regional.",
+        "A guia pede subtotais por tipo de cédula. A dobra arrancou a ponta com a identificação do selo.",
+        "“Ouvi ‘quantas notas de cada valor’. O número do lacre se perdeu no chiado.”",
+        "O registro de {novo} remete ao pedido de contagem por denominação. O de {antigo} remete ao termo de remoção.",
         "Na cópia de teste, a etiqueta de {novo} recupera o pedido com colunas de cédulas. A de {antigo} recupera o termo de remoção.",
         "Repetir a pesagem do volume com {antigo}."
       ]
@@ -265,8 +268,8 @@
         "Retirar a ocorrência de perda integral no destino.",
         "Trocar a ocorrência por falta parcial no destino.",
         "A abertura do malote 41 mostra a mesma soma da guia, R$ 480 mil.",
-        "“Li R$ 480 mil no fechamento. Era o valor declarado.”",
-        "A conferência filmada das 8h40 registra coincidência com a guia.",
+        "“Li R$ 480 mil na guia antes de entregar o malote. Não acompanhei a contagem.”",
+        "A abertura filmada começou antes de o boletim ser anexado. Na cópia da ordem dos eventos não há valores.",
         "Recontar os maços identificados recompõe o valor declarado sem sobra.",
         "Manter a ocorrência de perda integral no destino."
       ],
@@ -275,10 +278,10 @@
         "Uma folha identifica {antigo}. A outra traz {novo}.",
         "Vincular a abertura de destino ao selo {novo}.",
         "Vincular a abertura de destino ao selo {antigo}.",
-        "O termo de abertura conserva a marca {novo}.",
+        "Na pasta de abertura estão as peças {antigo} e {novo}. Uma delas veio num envelope de descarte sem legenda.",
         "“Conferi o selo {novo} antes de cortá-lo na regional.”",
-        "O selo {antigo} foi rompido na agência antes da coleta.",
-        "Sobrepor as fotos da saída e da chegada faz coincidir {novo}.",
+        "A agência rompeu {antigo} antes da coleta. A regional deu baixa em {novo} na abertura.",
+        "Os dois fragmentos cabem na réplica do fecho. O encaixe sozinho não indica a ordem.",
         "Vincular a abertura de destino aos dois selos sobrepostos."
       ],
       [
@@ -286,10 +289,10 @@
         "A ficha traz hora de coleta, hora de conferência e hora de anexação.",
         "Registrar a conferência às 8h40.",
         "Registrar a conferência às 8h06.",
-        "O carimbo da abertura filmada indica 8h40.",
-        "“Pesamos às 8h06 e contamos 34 minutos depois.”",
+        "A ficha de transporte tem carimbo das 8h06. A linha da conferência está borrada.",
+        "“Recebi o anexo às 21h40. A regional já tinha contado tudo quando me chamaram.”",
         "A linha da conferência vem 34 minutos depois da coleta das 8h06, na quinta-feira da ocorrência.",
-        "O relógio da gravação passa das 8h39 às 8h40 quando a trava se abre.",
+        "A gravação da conferência mostra o relógio passar das 8h39 às 8h40 na soma final.",
         "Registrar a conferência às 21h40."
       ],
       [
@@ -298,8 +301,8 @@
         "Registrar aumento líquido de {valor}.",
         "Registrar diminuição líquida de {valor}.",
         "No mesmo volume, o inventário anterior indica {antes} e o de destino, R$ 480.000.",
-        "“Antes da lacração da véspera, contei {antes}. Na abertura do destino, R$ 480.000.”",
-        "O saldo de origem é de {antes}. A contagem seguinte, na regional, totaliza R$ 480.000.",
+        "“Na véspera contei {antes}. A guia dizia R$ 480 mil. Passei o turno antes de saber da chegada.”",
+        "Os registros de origem precedem o embarque. Ambos citam {antes} para o 41 e remetem a uma folha externa de destino.",
         "Separar do total recebido os maços registrados na véspera deixa {valor} adicionais.",
         "Registrar aumento líquido de {outro}."
       ],
@@ -308,9 +311,9 @@
         "Três ensaios reproduziram o mesmo saldo líquido. No ensaio 2, o operador também retirou um maço. Qual foi a sequência?",
         "Entraram {mais} e saíram R$ 10 mil.",
         "Entraram {outro} e saíram R$ 6 mil.",
-        "Na bandeja de saída do ensaio 2 há um maço de R$ 10 mil. O registrador aponta saldo positivo de {valor}.",
+        "A fita do ensaio 2 mostra aumento de {valor}. A face das saídas está voltada para dentro.",
         "“Retirei R$ 10 mil após a entrada de {mais}. Os demais maços ficaram.”",
-        "O contador de saídas do ensaio 2 somou R$ 10 mil. No fim, o saldo aumentou {valor}.",
+        "Nos três ensaios, a diferença entre entradas e saídas é de {valor}. O horário do maço retirado ficou ilegível.",
         "No segundo ensaio, somar a saída de R$ 10 mil ao aumento de {valor} reproduz o valor registrado na entrada.",
         "Entraram {maior} e saíram R$ 20 mil."
       ],
@@ -319,10 +322,10 @@
         "O extrato, o canhoto do saque e a ficha de entrega chegaram ao arquivo com uma parte ilegível. O que ainda exige conferência?",
         "Falta a ligação entre o saque e o maço recebido.",
         "Falta a identificação da conta de onde saiu o saque.",
-        "O extrato identifica a conta. O maço sem cinta não traz referência ao saque.",
-        "“Eu vi qual era a conta. Vi a guia, mas não a entrega das notas.”",
-        "O horário do saque está registrado. Não há rastreamento do lote até a entrega.",
-        "Trocar o maço por outro do mesmo valor preserva a conta e o horário do extrato.",
+        "O extrato identifica conta e horário. O maço sem cinta não traz referência ao saque.",
+        "“Li a conta e o horário. Saí antes de ver que identificação ficou no dinheiro entregue.”",
+        "A conta e o horário do saque estão registrados. Falta rastrear o lote até a entrega.",
+        "Duas leituras do extrato recuperam conta e hora. A foto do pacote não faz parte desse arquivo.",
         "Falta a data e a hora do saque registrado."
       ],
       [
@@ -330,10 +333,10 @@
         "A defesa oferece a prancheta e o recado do motorista.",
         "Anotar uma pesagem e a transmissão dessa leitura.",
         "Anotar uma pesagem e uma contagem independente.",
-        "O recado cita o número da prancheta como fonte dos 5,1 kg.",
+        "Os dois papéis indicam 5,1 kg. A assinatura da origem do recado está parcialmente apagada.",
         "“Li pelo rádio o peso que ela anotou na prancheta. Não abri o volume.”",
-        "O recado foi gravado após a pesagem e antes da contagem.",
-        "Sem a prancheta, o recado perde sua única medição de referência.",
+        "O recado saiu entre a pesagem e a abertura. O intervalo permitiria uma segunda pesagem.",
+        "Ao isolar o som do rádio, ouve-se o motorista citar os 5,1 kg da prancheta. Nenhuma segunda leitura aparece.",
         "Anotar duas pesagens com instrumentos independentes."
       ],
       [
@@ -341,8 +344,8 @@
         "O primeiro selo foi rompido às 7h58min36s. A auditoria pede a exposição até a nova selagem.",
         "Registrar uma exposição de {intervalo} s.",
         "Registrar uma exposição de {dur} s.",
-        "O fechamento foi carimbado às {fim}.",
-        "“Apliquei o selo às {fim}. Já havia passado a abertura da porta.”",
+        "Na foto da porta, o relógio marca 7h58min24s. O fecho ainda está intacto.",
+        "“Ouvi o corte doze segundos depois de entrar. Apliquei a etiqueta do livro antes de voltar ao corredor.”",
         "A porta abriu 12 s antes da ruptura. A selagem ocorreu às {fim}.",
         "Reproduzir do início da falha ao retorno da imagem leva {dur} s. Há 24 s antes da ruptura e 12 s depois da selagem.",
         "Registrar uma exposição de {porta} s."
@@ -353,9 +356,9 @@
         "Ressalvar o inventário físico anterior à coleta.",
         "Ressalvar a contagem física feita na regional.",
         "O inventário da véspera mostra {antes}. O termo de destino corresponde à guia.",
-        "“Anotei {antes} antes do despacho. A regional confirmou o total declarado.”",
+        "“O valor recebido na regional chegou aos R$ 480 mil. A remessa foi montada por outro turno.”",
         "A discrepância aparece no turno anterior à quinta-feira. O saldo de destino corresponde à guia.",
-        "Reconciliar a guia com o inventário de origem deixa diferença de {valor}. A conciliação de destino fecha em zero.",
+        "Ao comparar a guia com a fita de destino, a diferença é zero. O arquivo do posto de origem usa outra chave.",
         "Ressalvar as contagens de origem e destino."
       ],
       [
@@ -363,10 +366,10 @@
         "A auditoria encontrou uma folha do posto e uma imagem parcial. A folha perdeu o cabeçalho. Qual vínculo é possível certificar?",
         "A designação prevista para o posto.",
         "A execução presencial da troca de lacre.",
-        "A folha associa uma função a um turno. A imagem enquadra a porta fechada.",
+        "Na fotografia só há uma porta fechada. A folha ao lado traz nome, função e horário, sem o cabeçalho.",
         "“Organizei a escala, depois saí. Na cópia aparece só a porta.”",
         "A escala foi assinada antes da ocorrência. A câmera não alcança a troca.",
-        "Duas pessoas podem se alternar mantendo a mesma escala e o mesmo enquadramento.",
+        "A mesma imagem da porta se repete com dois funcionários alternando o serviço. O ensaio não identifica a folha.",
         "A presença contínua de quem assinou a folha."
       ],
       [
@@ -374,8 +377,8 @@
         "O número 41 se repete na origem e no destino. O livro de selos foi recuperado.",
         "Uma remessa e dois fechamentos sucessivos.",
         "Uma remessa e um fechamento contínuo.",
-        "As duas fitas de custódia se referem ao mesmo volume e a dois selos distintos.",
-        "“A guia continuou 41. O selo mudou.”",
+        "Há dois códigos de selo nas fitas. A borda com a identificação da remessa se perdeu.",
+        "“Vi duas travas, uma velha e outra nova. Atrás da divisória não conseguia ler o número do volume.”",
         "A referência 41 permanece enquanto {antigo} é substituído por {novo}.",
         "Sobrepor as guias mostra o mesmo identificador de remessa com lacres diferentes.",
         "Duas remessas com um fechamento cada."
@@ -385,9 +388,9 @@
         "Use apenas as duas conferências recuperadas pela auditoria. Qual é o primeiro registro disponível de divergência?",
         "Na conferência física da véspera.",
         "Na conferência de recebimento da regional.",
-        "A guia e o inventário físico da véspera divergem.",
-        "“Comparei {antes} com a guia de R$ 480 mil antes do despacho.”",
-        "A indicação de divergência antecede a quinta-feira de coleta.",
+        "Na via sem data, a guia traz R$ 480 mil e a ficha física do 41, {antes}.",
+        "“Comparei {antes} com a guia de R$ 480 mil na véspera do despacho, antes de passar o turno.”",
+        "Um inventário diverge da guia e o outro fecha. Os dois arquivos foram restaurados na mesma noite e perderam a ordem.",
         "A conciliação reproduz a discrepância no arquivo do dia anterior.",
         "Na pesagem de saída da agência."
       ],
@@ -396,10 +399,10 @@
         "A redação da ata depende dos últimos quadros do gravador.",
         "Há imagens antes e depois da troca.",
         "Há imagens da ruptura e da nova selagem.",
-        "A descontinuidade cobre os dois atos de lacração.",
-        "“Recuperei o corredor antes da falha e depois da volta. Nenhuma mão no ato.”",
+        "Nos dois fotogramas consecutivos, o selo antigo intacto dá lugar à nova trava já aplicada. Os horários saltam.",
+        "“Quando abri a cópia, o selo novo já estava preso. Recebi só a cauda do vídeo.”",
         "A câmera parou antes da ruptura e voltou após a nova selagem.",
-        "A reprodução salta do invólucro com o selo antigo para o já fechado com o novo.",
+        "Ao avançar o fragmento final aparecem vários quadros do malote fechado com {novo}. A cópia não inclui o início.",
         "Há imagens da ruptura e uma falha antes da nova selagem."
       ],
       [
@@ -407,10 +410,10 @@
         "A mesa recuperou um termo e um relato. Cada documento registra uma etapa da operação. Qual trecho do aviso pode ser revisto?",
         "Retificar o valor comunicado como perdido no destino.",
         "Retificar a atribuição do comando da câmera.",
-        "O termo tem valores por denominação e número de lacre.",
-        "“Acompanhei a contagem no destino. A operação na agência aconteceu fora da minha vista.”",
-        "O documento cobre o recebimento e a contagem na regional.",
-        "Executar a mesma contagem com duas causas de interrupção distintas preserva o total no destino.",
+        "No cabeçalho aparecem número do lacre e colunas por denominação. O rodapé com os totais foi cortado.",
+        "“Contei R$ 480 mil na regional. Não vi quem estava na câmera ou na troca do lacre na agência.”",
+        "O formulário foi emitido no destino, depois da saída da agência. O índice não guarda a soma nem os nomes de quem atuou na origem.",
+        "A recontagem das séries recebidas fecha em R$ 480 mil, qualquer que seja a causa da falha ou a pessoa que cortou o lacre.",
         "Retificar a identificação de quem rompeu o primeiro lacre."
       ],
       [
@@ -418,9 +421,9 @@
         "Uma quantia e uma atribuição aparecem no aviso das 22h. Confira o que os anexos permitem comunicar.",
         "Certificar R$ 480 mil e deixar a autoria sob exame.",
         "Certificar R$ 480 mil e atribuir a intervenção ao titular da escala.",
-        "Abertura e selo {novo} vinculam R$ 480 mil ao malote. Não há identificação da mão no selo anterior.",
-        "“Recebemos a soma da guia. Só vimos o mensageiro que trouxe o volume.”",
-        "A contagem integra a ata. A imagem da abertura anterior ficou fora da gravação.",
+        "O termo de destino traz {novo} e R$ 480 mil. Na margem consta “atribuição em anexo”.",
+        "“Recebemos R$ 480 mil. A equipe da origem disse que enviaria depois os documentos sobre a troca.”",
+        "Na regional contaram R$ 480 mil. A imagem da abertura na agência ficou fora da gravação e o livro só registra a escala.",
         "A mesma contagem de R$ 480 mil é compatível com dois responsáveis distintos na origem.",
         "Certificar {antes} e atribuir a operação ao portador da guia."
       ]
@@ -428,56 +431,56 @@
     "imp": [
       [
         "Qual invólucro motivou o primeiro alarme?",
-        "O livro menciona dois sacos e um envelope de guias. O vigia ouviu o grito da agência.",
+        "O alarme das 8h02 menciona um volume vazio. O livro da agência descreve dois sacos e um envelope de guias.",
         "O saco que ficou no piso da agência.",
         "O saco que seguiu no carro-forte.",
-        "No piso da agência há um saco com o fecho rompido. O envelope conserva a aba colada.",
-        "Quem deu o alarme diz que apontou para baixo, ao lado do balcão.",
-        "O veículo já havia saído quando o vigia ouviu o grito. O envelope só foi aberto na conferência.",
-        "Do ponto indicado por quem gritou, o balcão encobre a rua. Vê-se o chão junto à base.",
+        "Na foto do alarme, uma mão aponta para o saco no chão do Arquivo Morto. O envelope conserva a aba colada.",
+        "“Quando gritei, apontei para a lona vazia no chão do Arquivo Morto.”",
+        "O veículo recebeu o 41 às 8h. O alarme veio dois minutos depois. O envelope ainda estava na agência.",
+        "Do corredor, a parede esconde a Eclusa. Um observador junto à porta vê o piso do Arquivo e o armário das guias.",
         "O envelope que guardava as guias."
       ],
       [
         "Que marca seguiu para a Eclusa?",
         "Na cópia do livro, as colunas de entrada e saída se sobrepõem. Duas marcas aparecem na mesma linha.",
-        "ML-8847 na saída, ML-8842 na abertura.",
-        "ML-8842 na saída, ML-8847 na abertura.",
-        "A ponta cortada recolhida na agência traz os caracteres ML-8842.",
-        "Na Eclusa, a conferente lembra que o último algarismo do lacre recebido era sete.",
-        "O registro de ML-8842 antecede o de ML-8847. O corte foi feito antes do novo fechamento.",
-        "Ao alinhar o carbono pelos furos, o final 47 cai na coluna de saída. O final 42 fica na outra coluna.",
-        "ML-8847 na saída, ML-8847 na abertura."
+        "ML-8847 na saída, ML-8842 no corte na agência.",
+        "ML-8842 na saída, ML-8847 no corte na agência.",
+        "A ponta recolhida no piso do Arquivo traz ML-8842. A etiqueta de saída está dobrada.",
+        "“Reconheci o final 42 na peça cortada. Da minha mesa não dava para ler a tela da Eclusa.”",
+        "O corte no Arquivo deixou a ponta de ML-8842. A Eclusa registrou ML-8847 na saída do veículo da área de carga.",
+        "Ao alinhar a folha de carbono pelos furos, o final 47 cai na coluna da Eclusa. O final 42 coincide com o selo cortado na agência.",
+        "ML-8847 na saída, ML-8847 no corte na agência."
       ],
       [
         "O que já se podia registrar às 8h50?",
         "O formulário separa massa, quantidade de maços e valor das notas. Há registros de duas etapas na mesma folha.",
         "Massa de 7 kg, contagem de maços pendente.",
         "Massa de 7 kg, contagem de maços concluída.",
-        "O tíquete das 8h50 traz 7,0 na coluna kg. A segunda linha pertence a outro aparelho.",
-        "A equipe relata que a primeira leitura foi feita com o malote fechado e opaco.",
-        "A pesagem abriu a quarentena. A primeira abertura filmada ocorreu depois das 8h50.",
-        "O malote fechado e um contrapeso dão a mesma leitura de 7 kg. Para contar maços é preciso abrir o fecho.",
+        "O tíquete da balança embarcada, emitido às 8h, marca 7,0 kg. Ele tem um só campo de medida.",
+        "“Ouvi o motorista dizer sete quilos pelo rádio. Não escutei a conversa sobre a abertura.”",
+        "A leitura de 7 kg antecede a ordem das 8h50 para abrir na base sob filmagem. O malote saiu para a base lacrado.",
+        "A reprodução dos 7 kg com o lacre intacto aceita diferentes quantidades de maços. Na foto das 8h50, a trava segue intacta.",
         "Sete maços contados, pesagem ainda pendente."
       ],
       [
         "Qual valor entrou no termo das 9h31?",
-        "O rascunho tem registros nas duas faces. A auditoria quer conferir o valor unitário dos lotes aceitos e a soma no termo final.",
-        "R$ 480 mil em cinco lotes.",
-        "R$ 384 mil em quatro lotes.",
-        "Uma etiqueta preservada indica R$ 96 mil por lote. A guia prevê cinco lotes.",
-        "A conferente viu quatro lotes na primeira bandeja e mais um na segunda. Todos passaram na autenticação.",
-        "O termo foi assinado depois que a segunda bandeja entrou na soma. O subtotal da primeira era de R$ 384 mil.",
-        "Ao desdobrar a via de carbono, a quinta marca se alinha com as quatro da coluna de valores aceitos.",
-        "R$ 576 mil em seis lotes."
+        "Os lotes originais e os maços adicionais ocupam folhas separadas. Cada maço reúne cem notas da mesma denominação. Recupere a soma efetivamente aceita.",
+        "R$ 480 mil, incluídos treze maços adicionais.",
+        "R$ 384 mil, sem os treze maços adicionais.",
+        "A primeira bandeja contém as séries da véspera, de R$ 384 mil. A segunda tem oito maços de cem, dois de cinquenta e três de vinte. Todas as séries receberam o visto de aceitação.",
+        "“Conferi treze maços a mais. Oito eram de cem, dois de cinquenta, três de vinte. Não contei o restante.”",
+        "Cem notas por maço dão R$ 80 mil, R$ 10 mil e R$ 6 mil nas três séries adicionais. A folha inicial está em outra pasta.",
+        "Ao passar as séries aceitas pelo verificador, a soma salta de R$ 384 mil para R$ 480 mil depois da décima terceira cinta nova.",
+        "R$ 514 mil, com treze maços de notas de cem."
       ],
       [
         "Qual foi a variação entre os dois inventários?",
         "Duas folhas soltas registram R$ 480 mil e R$ 384 mil. É preciso distinguir a variação do saldo final.",
         "Aumento líquido de R$ 96 mil.",
         "Redução líquida de R$ 96 mil.",
-        "A folha com o menor valor traz a rubrica de abertura. A outra tem o carimbo de encerramento.",
-        "Quem conferiu o saldo final lembra que a última contagem incluiu um lote a mais.",
-        "A folha de quatro lotes veio antes da de cinco. Cada lote vale R$ 96 mil.",
+        "Há uma folha com R$ 384 mil e outra com R$ 480 mil. Os carimbos de data estão cobertos pela dobra.",
+        "“A segunda contagem conservou os lotes antigos e acrescentou treze maços. O total subiu de R$ 384 mil para R$ 480 mil.”",
+        "A diferença absoluta entre os inventários é R$ 96 mil. As cópias foram arquivadas por valor.",
         "Ao remontar o bloco pelos canhotos, a folha de R$ 384 mil encaixa na primeira posição.",
         "Aumento líquido de R$ 480 mil."
       ],
@@ -487,9 +490,9 @@
         "Uma cinta solta com o valor impresso.",
         "Um maço cintado com o valor impresso.",
         "O envelope de coleta contém uma faixa de papel com as pontas separadas e sem cédulas.",
-        "Quem fez a coleta lembra ter estendido uma tira para fotografar a inscrição de R$ 10 mil.",
-        "O valor foi transcrito no instante da leitura da faixa. A caixa já estava vazia quando se iniciou a busca pelos maços.",
-        "A faixa aberta coincide com o contorno da foto. Enrolada num maço, cobre parte da inscrição visível.",
+        "“Fotografei R$ 10 mil em letras grandes. O recorte que recebi não mostra as pontas do papel.”",
+        "O valor foi copiado da faixa solta. A caixa ficou vazia depois de a tira rasgada ser recolhida.",
+        "A mesma inscrição cabe num recorte de cinta, numa ficha ou numa foto de maço. A escala só cobre o valor.",
         "Uma ficha de depósito com o valor impresso."
       ],
       [
@@ -497,21 +500,21 @@
         "As rotas 1 e 2 foram cronometradas no mesmo ritmo. A folha perdeu a coluna que indicava a margem de tempo.",
         "Só a rota 1, com 11 s de folga.",
         "Só a rota 2, com 6 s de folga.",
-        "Os cronômetros registraram 76 s na rota 1 e 93 s na rota 2.",
-        "Quem fez a rota 1 ouviu o sinal final 11 s depois de chegar. A outra equipe ainda caminhava.",
-        "Entre os dois sinais há 87 s. A chegada da rota 2 ocorreu 6 s depois do segundo sinal.",
-        "Com uma pausa extra de 12 s, a rota 1 termina 1 s depois do sinal. A rota 2 demora mais 17 s que a primeira.",
+        "O cronômetro da rota 1 parou em 76 s. A folha da rota 2 guardava só a marca de largada.",
+        "“Completei a primeira rota e ainda contei onze segundos até o sinal. Perdi de vista a segunda equipe.”",
+        "O sinal final toca aos 87 s, onze depois da primeira chegada e seis antes da segunda.",
+        "Com uma pausa extra de 12 s, a rota 1 termina 1 s depois do sinal. Sem pausas, a rota 2 demora 17 s a mais que a primeira.",
         "As duas rotas, com 11 s e 6 s de folga."
       ],
       [
         "Onde o motoboy fotografou a caixa?",
-        "A etiqueta traz o destino Rack. Há apoios semelhantes na porta lateral, na entrada principal e no próprio Rack.",
+        "A etiqueta do pacote indica o Rack como destino. Compare a soleira lateral, o apoio da entrada principal e o do Rack.",
         "No apoio da porta lateral.",
         "No apoio da entrada principal.",
-        "Junto à caixa aparecem dois rebites e a borda de uma grade. O apoio do Rack é liso.",
-        "O motoboy lembra que deixou a caixa junto à grade, sem entrar no prédio.",
-        "A foto antecede a abertura da entrada principal. O acesso lateral já estava liberado.",
-        "A foto de teste na porta lateral reproduz a distância entre os rebites. Na entrada principal há apenas um.",
+        "Sob a caixa há dois rebites junto à grade. O catálogo mostra esse par na soleira lateral. O apoio da frente tem um rebite e o do Rack é liso.",
+        "“Apoiei a caixa perto da grade, do lado de fora. Não entrei para procurar o Rack.”",
+        "A foto foi anexada antes da retirada da caixa. Nenhuma leitura de acesso do motoboy ao interior aparece nesse percurso.",
+        "A foto de teste na soleira lateral reproduz os dois rebites. Na frente existe um, e no Rack, nenhum.",
         "No apoio de entregas do Rack."
       ],
       [
@@ -520,29 +523,29 @@
         "Por 65 s, do segundo 11 ao 76.",
         "Por 66 s, do segundo 10 ao 76.",
         "O primeiro quadro da cadeira vazia marca 11. No quadro 76, a pessoa volta a se sentar.",
-        "O observador viu a pessoa sair depois do início e voltar 11 s antes do fim.",
+        "“Vi a cadeira ocupada novamente onze segundos antes do fim. A posição do monitor escondia o começo.”",
         "A cadeira ficou ocupada nos primeiros e nos últimos 11 s da janela.",
-        "Na reprodução a 1 quadro por segundo, há 65 quadros consecutivos sem ninguém na cadeira. Um desvio pelo arquivo também produz essa ausência.",
+        "Ao reproduzir o trecho final, o aviso de retorno coincide com o quadro 76. A cópia começa com a cadeira vazia.",
         "Por 64 s, do segundo 11 ao 75."
       ],
       [
         "Que parte do relato de manutenção ficou em dúvida?",
-        "O relato cita retirada da peça no balcão, instalação no Rack e teste depois da montagem. Uma via do pedido reapareceu.",
+        "O rascunho menciona retirada da peça no balcão, instalação no Rack e teste depois da montagem. A auditoria encontrou a segunda via do pedido.",
         "A forma de recebimento da peça.",
         "O local de instalação da peça.",
-        "A etiqueta do pedido traz a opção de entrega por motoboy marcada. O campo de retirada está em branco.",
+        "O formulário tem a opção “motoboy” marcada. A via de confirmação saiu separada.",
         "O entregador reconheceu o pedido e descreveu a parada na porta lateral. Não acompanhou a instalação.",
-        "O comprovante de entrega antecede a montagem. O teste registrado veio em seguida.",
-        "Ao recompor o formulário, a marca de seleção cai na linha de entrega externa, acima da retirada no balcão.",
+        "A baixa por entrega externa antecede a montagem no Rack. O teste registrado veio em seguida.",
+        "Sobrepor o pedido à matriz confirma a seleção de entrega externa. O mesmo papel aceita cancelamento posterior.",
         "A ordem entre montagem e teste."
       ],
       [
         "Quando a ordem foi ouvida no posto?",
-        "O áudio do rádio e a imagem da cadeira usam relógios diferentes. Um toque de campainha aparece nos dois registros.",
+        "No ensaio de sincronização, o áudio do rádio e a imagem da cadeira usam relógios diferentes. Uma campainha aparece nos dois registros.",
         "Antes da saída, com o posto ocupado.",
         "Durante a ausência, com o posto vazio.",
-        "A voz termina dois segundos antes da campainha. Na imagem, a pessoa ainda está sentada ao tocar o sinal.",
-        "Dois ouvintes lembram a sequência de voz, campainha e ruído da cadeira ao recuar.",
+        "Na faixa de áudio, a transmissão termina dois segundos antes da campainha. A gravação não mostra a cadeira.",
+        "“Ouvi primeiro a ordem e depois a campainha. Estava de costas para o posto.”",
         "A pessoa se levanta depois do toque e retorna no fim do trecho. A transmissão já havia terminado ao soar a campainha.",
         "Alinhar os dois toques coloca o fim da ordem antes do primeiro movimento da cadeira.",
         "Depois da volta, com o posto ocupado."
@@ -552,10 +555,10 @@
         "No ensaio de figurino, três pessoas receberam fitas. A peça recolhida conserva um trecho estreito sem inscrição.",
         "A duas pessoas que receberam fita estreita.",
         "A uma pessoa que recebeu fita estreita.",
-        "As sobras dos kits 1 e 3 têm a largura da fita recolhida. A do kit 2 é mais larga.",
-        "O responsável pelo figurino lembra ter cortado duas tiras do rolo estreito e uma do largo.",
-        "Os três kits foram distribuídos a pessoas distintas antes do ensaio. O segundo levou a única tira larga.",
-        "Sobrepostas à fita da peça, as tiras 1 e 3 coincidem nas duas bordas. A tira 2 ultrapassa uma borda.",
+        "Amostras dos kits 1 e 3 têm largura idêntica à do achado. O kit 2 tem fita larga.",
+        "“Dei fitas estreitas a duas pessoas. A terceira só recebeu a larga.”",
+        "O registro de corte atribui uma tira estreita ao kit 1 e outra ao 3. A distribuição aos atores ficou em folha separada.",
+        "Sobrepostas à peça, as tiras de duas pessoas distintas coincidem nas duas bordas. A terceira é larga demais.",
         "Às três pessoas que receberam fita estreita."
       ],
       [
@@ -564,9 +567,9 @@
         "Uma operação, com duas linhas no livro.",
         "Duas operações, com duas linhas no livro.",
         "As duas linhas do livro trazem a mesma referência do recibo. O extrato final tem uma baixa com esse número.",
-        "A conferente viu a segunda digitação após uma falha de impressão e recebeu só uma confirmação bancária.",
+        "“Repeti a digitação depois de a impressora travar. Passei o fechamento para a colega do outro turno.”",
         "As duas linhas foram gravadas antes do fechamento. O saldo caiu uma vez pelo valor de uma linha.",
-        "Repetir a impressão no ensaio cria outra linha com a referência original. Uma nova transferência gera outra referência.",
+        "No teste, uma reimpressão repete a linha sem nova transferência. Um segundo envio também geraria uma linha.",
         "Nenhuma operação, com duas linhas no livro."
       ],
       [
@@ -574,9 +577,9 @@
         "A cópia da autorização perdeu as linhas que separam passagem, abertura do malote e substituição do lacre.",
         "Permitir o uso da passagem.",
         "Permitir a abertura do malote.",
-        "No original, a rubrica ocupa a faixa com o desenho de uma porta. Os campos do malote estão em branco.",
-        "O signatário recorda ter recebido um pedido de circulação entre dois setores.",
-        "A autorização foi apresentada no controle de acesso. A abertura e o novo fechamento têm registros próprios.",
+        "A solicitação menciona a passagem de serviço. Na cópia, a assinatura cobre a margem de duas linhas.",
+        "“Pediram para passar entre dois setores. Entreguei a pasta ao responsável e saí antes da assinatura.”",
+        "A rubrica valida a passagem no controle de acesso. No protocolo da autorização, os campos de abertura e de nova trava ficaram em branco.",
         "Sobrepor a folha ao formulário em branco coloca a rubrica na linha de trânsito entre setores.",
         "Permitir a substituição do lacre."
       ],
@@ -585,20 +588,16 @@
         "A auditoria acompanha três itens em folhas separadas. São eles saldo, autenticidade das cédulas e responsabilidade pela intervenção.",
         "Determinar quem respondeu pela intervenção.",
         "Determinar quanto faltou na entrega.",
-        "O termo final confirma o valor integral e a autenticidade das cédulas. O campo de responsáveis pela intervenção está em branco.",
+        "O termo assinado confirma a soma da guia. A autenticação foi arquivada em folha separada.",
         "A equipe confirmou as notas e a soma. Os relatos ainda divergem sobre quem decidiu intervir.",
-        "A apuração da mudança de custódia continuou depois da assinatura do termo de conferência.",
-        "Repor a diferença recompõe o saldo em mais de uma sequência possível de ações. A soma final não distingue os participantes.",
+        "O saldo foi regularizado antes do fim da investigação de responsabilidade. A cópia das etapas não traz o resultado da autenticação.",
+        "Com os mesmos R$ 480 mil em cédulas autenticadas, o ensaio aceita duas equipes diferentes na intervenção. Nenhuma pode ser escolhida só pela soma.",
         "Determinar quais cédulas eram autênticas."
       ]
     ]
   },
   "variantes": {
     "v01": {
-      "treinoAntes": "R$ 414.000",
-      "treinoDepois": "R$ 462.000",
-      "treinoValor": "R$ 48.000",
-      "treinoOutro": "R$ 54.000",
       "maior": "R$ 80.000",
       "antigo": "ML-8842",
       "novo": "ML-8847",
@@ -609,13 +608,11 @@
       "outro": "R$ 66.000",
       "intervalo": 24,
       "valor": "R$ 60.000",
-      "antes": "R$ 420.000"
+      "antes": "R$ 420.000",
+      "tardia": true,
+      "momento": "A conferência das 8h40 acaba de chegar à agência nesta tarde."
     },
     "v02": {
-      "treinoAntes": "R$ 414.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 66.000",
-      "treinoOutro": "R$ 72.000",
       "maior": "R$ 86.000",
       "antigo": "ML-6610",
       "novo": "ML-6617",
@@ -626,13 +623,11 @@
       "outro": "R$ 72.000",
       "intervalo": 28,
       "valor": "R$ 66.000",
-      "antes": "R$ 414.000"
+      "antes": "R$ 414.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v03": {
-      "treinoAntes": "R$ 360.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 120.000",
-      "treinoOutro": "R$ 126.000",
       "maior": "R$ 140.000",
       "antigo": "ML-3304",
       "novo": "ML-3309",
@@ -643,13 +638,11 @@
       "outro": "R$ 126.000",
       "intervalo": 32,
       "valor": "R$ 120.000",
-      "antes": "R$ 360.000"
+      "antes": "R$ 360.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v04": {
-      "treinoAntes": "R$ 414.000",
-      "treinoDepois": "R$ 462.000",
-      "treinoValor": "R$ 48.000",
-      "treinoOutro": "R$ 54.000",
       "maior": "R$ 70.000",
       "antigo": "ML-5521",
       "novo": "ML-5526",
@@ -660,13 +653,11 @@
       "outro": "R$ 56.000",
       "intervalo": 36,
       "valor": "R$ 50.000",
-      "antes": "R$ 430.000"
+      "antes": "R$ 430.000",
+      "tardia": true,
+      "momento": "A conferência das 8h40 acaba de chegar à agência nesta tarde."
     },
     "v05": {
-      "treinoAntes": "R$ 408.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 72.000",
-      "treinoOutro": "R$ 78.000",
       "maior": "R$ 92.000",
       "antigo": "ML-7203",
       "novo": "ML-7208",
@@ -677,13 +668,11 @@
       "outro": "R$ 78.000",
       "intervalo": 40,
       "valor": "R$ 72.000",
-      "antes": "R$ 408.000"
+      "antes": "R$ 408.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v06": {
-      "treinoAntes": "R$ 444.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 36.000",
-      "treinoOutro": "R$ 42.000",
       "maior": "R$ 56.000",
       "antigo": "ML-1906",
       "novo": "ML-1911",
@@ -694,13 +683,11 @@
       "outro": "R$ 42.000",
       "intervalo": 44,
       "valor": "R$ 36.000",
-      "antes": "R$ 444.000"
+      "antes": "R$ 444.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v07": {
-      "treinoAntes": "R$ 414.000",
-      "treinoDepois": "R$ 462.000",
-      "treinoValor": "R$ 48.000",
-      "treinoOutro": "R$ 54.000",
       "maior": "R$ 120.000",
       "antigo": "ML-9012",
       "novo": "ML-9017",
@@ -711,13 +698,11 @@
       "outro": "R$ 106.000",
       "intervalo": 48,
       "valor": "R$ 100.000",
-      "antes": "R$ 380.000"
+      "antes": "R$ 380.000",
+      "tardia": true,
+      "momento": "A conferência das 8h40 acaba de chegar à agência nesta tarde."
     },
     "v08": {
-      "treinoAntes": "R$ 450.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 30.000",
-      "treinoOutro": "R$ 36.000",
       "maior": "R$ 50.000",
       "antigo": "ML-2417",
       "novo": "ML-2422",
@@ -728,13 +713,11 @@
       "outro": "R$ 36.000",
       "intervalo": 52,
       "valor": "R$ 30.000",
-      "antes": "R$ 450.000"
+      "antes": "R$ 450.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v09": {
-      "treinoAntes": "R$ 420.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 60.000",
-      "treinoOutro": "R$ 66.000",
       "maior": "R$ 80.000",
       "antigo": "ML-4130",
       "novo": "ML-4135",
@@ -745,13 +728,11 @@
       "outro": "R$ 66.000",
       "intervalo": 56,
       "valor": "R$ 60.000",
-      "antes": "R$ 420.000"
+      "antes": "R$ 420.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v10": {
-      "treinoAntes": "R$ 414.000",
-      "treinoDepois": "R$ 462.000",
-      "treinoValor": "R$ 48.000",
-      "treinoOutro": "R$ 54.000",
       "maior": "R$ 62.000",
       "antigo": "ML-6823",
       "novo": "ML-6828",
@@ -762,13 +743,11 @@
       "outro": "R$ 48.000",
       "intervalo": 60,
       "valor": "R$ 42.000",
-      "antes": "R$ 438.000"
+      "antes": "R$ 438.000",
+      "tardia": true,
+      "momento": "A conferência das 8h40 acaba de chegar à agência nesta tarde."
     },
     "v11": {
-      "treinoAntes": "R$ 360.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 120.000",
-      "treinoOutro": "R$ 126.000",
       "maior": "R$ 140.000",
       "antigo": "ML-8155",
       "novo": "ML-8160",
@@ -779,13 +758,11 @@
       "outro": "R$ 126.000",
       "intervalo": 64,
       "valor": "R$ 120.000",
-      "antes": "R$ 360.000"
+      "antes": "R$ 360.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v12": {
-      "treinoAntes": "R$ 436.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 44.000",
-      "treinoOutro": "R$ 50.000",
       "maior": "R$ 64.000",
       "antigo": "ML-5048",
       "novo": "ML-5053",
@@ -796,13 +773,11 @@
       "outro": "R$ 50.000",
       "intervalo": 68,
       "valor": "R$ 44.000",
-      "antes": "R$ 436.000"
+      "antes": "R$ 436.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v13": {
-      "treinoAntes": "R$ 414.000",
-      "treinoDepois": "R$ 462.000",
-      "treinoValor": "R$ 48.000",
-      "treinoOutro": "R$ 54.000",
       "maior": "R$ 98.000",
       "antigo": "ML-3791",
       "novo": "ML-3796",
@@ -813,13 +788,11 @@
       "outro": "R$ 84.000",
       "intervalo": 72,
       "valor": "R$ 78.000",
-      "antes": "R$ 402.000"
+      "antes": "R$ 402.000",
+      "tardia": true,
+      "momento": "A conferência das 8h40 acaba de chegar à agência nesta tarde."
     },
     "v14": {
-      "treinoAntes": "R$ 378.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 102.000",
-      "treinoOutro": "R$ 108.000",
       "maior": "R$ 122.000",
       "antigo": "ML-2286",
       "novo": "ML-2291",
@@ -830,13 +803,11 @@
       "outro": "R$ 108.000",
       "intervalo": 76,
       "valor": "R$ 102.000",
-      "antes": "R$ 378.000"
+      "antes": "R$ 378.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     },
     "v15": {
-      "treinoAntes": "R$ 440.000",
-      "treinoDepois": "R$ 480.000",
-      "treinoValor": "R$ 40.000",
-      "treinoOutro": "R$ 46.000",
       "maior": "R$ 60.000",
       "antigo": "ML-1352",
       "novo": "ML-1357",
@@ -847,7 +818,9 @@
       "outro": "R$ 46.000",
       "intervalo": 79,
       "valor": "R$ 40.000",
-      "antes": "R$ 440.000"
+      "antes": "R$ 440.000",
+      "tardia": false,
+      "momento": "A equipe já recebeu a conferência das 8h40 e o inventário da véspera."
     }
   },
   "diligencias": {
@@ -880,28 +853,366 @@
       ],
       "9": [
         [
-          "Comparar as cintas numeradas",
-          "As cintas do fechamento inicial somam {treinoAntes}. No segundo inventário a soma chega a {treinoDepois} para o mesmo volume.",
-          "Examinar o saco vazio",
-          "O saco no chão e a trava rompida parecem indicar retirada. A costura é de outro invólucro."
+          "Conferir as cintas da regional",
+          "As fichas individuais sob {novo} totalizam R$ 480.000 para o 41. Marcas R no anexo identificam maços adicionais de {valor}.",
+          "Seguir a costura do saco vazio",
+          "O tecido aberto e a ponta de lacre sugerem retirada integral. A bainha azul não pertence ao malote branco que chegou à regional."
         ],
         [
-          "Ouvir a responsável pela reserva",
-          "“Levei maços no total de {treinoValor} à bancada. A entrada ficou no lote de treino. Acompanhei a passagem até o fechamento.”",
-          "Conferir os avisos no rádio",
-          "Duas vozes anunciam perda total. A segunda é a retransmissão da primeira, feita antes da contagem."
+          "Ouvir a testemunha da bancada",
+          "“Vi passar pela boca do 41 os maços R de {valor}, entre o corte e a trava nova. Recebi o 41 na regional, onde as séries somaram R$ 480 mil.”",
+          "Ouvir os dois avisos de roubo",
+          "Um caixa confirma o alarme do outro. A gravação de plantão mostra que ambos repetiram o grito de quem viu o saco no chão."
         ],
         [
-          "Conciliar a fita do contador",
-          "A fita, descontadas as saídas do ensaio, registra entrada líquida de {treinoValor} durante a abertura.",
-          "Rever lançamentos iguais",
-          "A folha contém um lançamento duplicado. Excluí-lo regulariza o papel, sem alterar os maços contados."
+          "Conciliar a conferência externa",
+          "O inventário da regional às 8h40 registra R$ 480.000 no 41, sob {novo} intacto. A fita identifica o mesmo volume de {antigo} antes da troca.",
+          "Reconciliar duas linhas iguais",
+          "Duas linhas têm a mesma operação. Ajustar a escrituração não muda a contagem física de maços em nenhuma ponta."
         ],
         [
-          "Calibrar o contador reserva",
-          "O aparelho independente zera com o padrão. Ao repetir os fluxos do lote de treino, acusa entrada líquida de {treinoValor}.",
-          "Pesar outro volume de 5,1 kg",
-          "Os dois volumes equilibram a balança, ainda que contenham valores diferentes. A massa não decide a variação."
+          "Calibrar o registrador de fluxo",
+          "Com o sentido de passagem calibrado, a fita da abertura do 41 dá entradas menos saídas de {valor} a favor do lote. A recontagem final fecha em R$ 480 mil.",
+          "Reproduzir os 5,1 kg",
+          "Dois volumes lacrados equilibram a balança. Em um, parte das cédulas foi substituída por papel. O peso não discrimina o saldo."
+        ]
+      ],
+      "2": [
+        [
+          "Inspecionar a presilha do carro",
+          "Na presilha de transporte do volume 41 ficaram fios brancos presos à alça no embarque.",
+          "Ampliar o nó do saco",
+          "Um fio branco cruza a borda azul. A ponta solta vem do barbante da etiqueta, sem passar pelos furos da costura."
+        ],
+        [
+          "Ouvir a encarregada da limpeza",
+          "“Recolhi o saco no salão. Tive de soltar a linha azul que prendeu no rodapé.”",
+          "Perguntar sobre o uniforme",
+          "O motorista lembra uma linha azul na altura da alça. Era o punho da manga de quem carregava."
+        ],
+        [
+          "Ordenar as inspeções de tecido",
+          "A inspeção de embarque registra linha branca no 41. O achado azul do salão entrou depois, com outra etiqueta de custódia.",
+          "Seguir a etiqueta 41",
+          "O mesmo número aparece no saco e no veículo. O livro numera a remessa, não cada embalagem."
+        ],
+        [
+          "Comparar amostras em luz neutra",
+          "A amostra recolhida no piso absorve luz vermelha. A da alça transportada reflete as três cores como o padrão branco.",
+          "Fotografar com o giroflex ligado",
+          "Ambas parecem azuis na foto. Uma folha branca ao lado também ficou azul."
+        ]
+      ],
+      "3": [
+        [
+          "Virar a ficha técnica",
+          "A etiqueta de tolerância do lote 41 traz extremos de 5,0 e 5,2 kg.",
+          "Ver a caixa de calibração",
+          "A inscrição 5,1 kg sinaliza o maior peso do conjunto de teste. O estojo serve para várias remessas."
+        ],
+        [
+          "Ouvir a supervisora do turno",
+          "“Na saída, aceitei de 5,0 a 5,2 kg para essa declaração, com a tara incluída.”",
+          "Ouvir quem descarregou",
+          "O ajudante lembra o aviso “no limite”. O áudio completo fala do limite de tempo para embarcar."
+        ],
+        [
+          "Conciliar a ficha de embarque",
+          "O recibo assinado pelo veículo indica 5,1 kg, exatamente entre os dois extremos impressos.",
+          "Consultar a tabela do ano passado",
+          "O máximo antigo era 5,1 kg. A tabela nova entrou em vigor antes desta coleta."
+        ],
+        [
+          "Testar os pesos de referência",
+          "O sinal passa de baixo para aceito em 5,0 kg e de aceito para alto acima de 5,2 kg. A carga guardada no teste marcou 5,1.",
+          "Subtrair a tara",
+          "A leitura líquida cai abaixo da faixa. A faixa impressa já inclui a embalagem."
+        ]
+      ],
+      "4": [
+        [
+          "Ler a chapa de transporte",
+          "O molde assinado na saída reproduz {novo}. No recibo de inutilização do mesmo volume, o relevo é {antigo}.",
+          "Reunir as duas metades",
+          "Elas se encaixam e a marca parece inteira. A lingueta de retenção foi seccionada."
+        ],
+        [
+          "Ouvir o fiscal de descarte",
+          "“Pus {antigo} no envelope de cortes. O veículo já tinha a via de saída com {novo}.”",
+          "Perguntar ao recepcionista",
+          "Ele recebeu duas peças na regional. Uma veio no envelope de resíduos, entregue junto com o livro."
+        ],
+        [
+          "Ordenar os números de série",
+          "O romaneio fechou com {novo} em uso depois da baixa definitiva de {antigo}.",
+          "Usar a ordem numérica",
+          "O lacre de número maior parece o mais recente. A caixa de reservas permite retirar as peças fora de ordem."
+        ],
+        [
+          "Montar a matriz de encaixe",
+          "A impressão colhida no embarque casa com {novo}. Na bandeja de remoção, só o negativo de {antigo} coincide.",
+          "Prender dois selos na alça",
+          "O segundo pende do cordão. O fecho principal continua com um único ponto de retenção."
+        ]
+      ],
+      "5": [
+        [
+          "Examinar o fim da bobina",
+          "A fita da contadora fecha às 8h40, carimbo aplicado sob o último subtotal.",
+          "Ler a capa do malote",
+          "O carimbo das 8h06 está na capa que protege o boletim. É o despacho do veículo."
+        ],
+        [
+          "Ouvir a telefonista",
+          "“Passei a ligação no início do meu turno, às 8h06 em ponto. Anotei a hora no caderno de plantão.”",
+          "Ouvir o chefe do turno",
+          "Ele se recorda de “trinta e quatro”. Na gravação, a conferente respondia quanto tempo havia passado."
+        ],
+        [
+          "Vincular o selo do arquivo",
+          "O cofre eletrônico recebe o total no instante da assinatura. O relógio sincronizado registra 8h40.",
+          "Ordenar mensagens por chegada",
+          "O boletim chegou à agência depois de concluído. A fila de transmissão inclui espera."
+        ],
+        [
+          "Sincronizar com o sinal da hora",
+          "A ligação ocorreu seis minutos depois do sinal das oito. O som da impressora final aparece 34 minutos após a ligação.",
+          "Zerar no primeiro quadro",
+          "O arquivo começa seis minutos depois da hora cheia. O contador de edição mede 34 minutos a partir desse ponto."
+        ]
+      ],
+      "6": [
+        [
+          "Examinar a fita da calculadora",
+          "O papel contínuo guarda o número de cédulas da declaração multiplicado pela massa de referência e somado à tara.",
+          "Procurar marcas do visor",
+          "O selo da balança aparece no cabeçalho. A gráfica já o imprime em todas as folhas em branco."
+        ],
+        [
+          "Ouvir a analista de remessas",
+          "“Calculei o intervalo com o valor declarado e a denominação. Eu ainda não tinha visto as notas.”",
+          "Perguntar ao motorista sobre a tabela",
+          "Ele recebeu a folha ao pesar o malote. Não viu quando a faixa foi gerada."
+        ],
+        [
+          "Rastrear o cálculo do sistema",
+          "O registro de cálculo lê os campos valor e espécie da declaração. A balança só fornece a leitura de saída depois.",
+          "Comparar com a última coleta",
+          "As faixas coincidem em duas remessas. Ambas tinham a mesma declaração, apesar de leituras brutas diferentes."
+        ],
+        [
+          "Variar o valor informado",
+          "Sem tocar na carga de teste, dobrar a quantia declarada altera a faixa de referência. Mudar o peso sozinho não a altera.",
+          "Usar uma carga de referência",
+          "O padrão fica no meio da faixa. Foi escolhido para isso depois de a tabela sair."
+        ]
+      ],
+      "7": [
+        [
+          "Inspecionar a costura sob a placa",
+          "A haste com {novo} atravessa a alça branca do 41. A etiqueta das cédulas está solta na pasta de destino.",
+          "Abrir o bolso transparente",
+          "A folha das séries fica junto ao selo na foto. É um anexo colocado pelo destino após a abertura."
+        ],
+        [
+          "Ouvir quem preparou a coleta",
+          "“Entreguei ao agente a alça de costura branca. Vi quando ele fechou {novo} nela.”",
+          "Perguntar ao caixa sobre os maços",
+          "Ele guardou a lista no mesmo arquivo. A lista chegou depois do registro do lacre."
+        ],
+        [
+          "Cruzar o inventário de embalagens",
+          "O código lido com {novo} corresponde à alça de costura branca. A relação de séries tem outro identificador.",
+          "Ordenar os lançamentos pelo dia",
+          "As séries e o lacre têm a mesma data. O horário revela que as séries só entraram depois da remessa."
+        ],
+        [
+          "Consultar as etiquetas de controle",
+          "A leitura da alça branca recupera {novo}. Com a azul ou com códigos de maços, o terminal não encontra o vínculo.",
+          "Imprimir a ficha consolidada",
+          "O relatório reúne séries e selo na mesma página. A impressão junta tabelas pelo número da remessa."
+        ]
+      ],
+      "8": [
+        [
+          "Ler o lacrador portátil",
+          "O recibo gravado em relevo no aplicador indica {novo} preso às {fim}.",
+          "Conferir a dobradiça",
+          "A mola disparou às 7h58min24s. O contador pertence à porta da sala, distante da trava do malote."
+        ],
+        [
+          "Ouvir quem fechou o volume",
+          "“O corte foi às 7h58min36s. Quando confirmei a trava do selo novo, o relógio marcava {fim}.”",
+          "Ouvir o vigia da câmera",
+          "Ele viu o malote fechado ao voltar a imagem. O retorno ocorreu depois do encaixe."
+        ],
+        [
+          "Separar o tempo de acesso",
+          "Dos {porta} s entre a porta e a aplicação de {novo}, os primeiros 12 s ainda tinham a trava anterior. Restam {intervalo} s.",
+          "Medir o trecho sem imagem",
+          "A falha de {dur} s inclui segundos antes do corte e depois da aplicação."
+        ],
+        [
+          "Sincronizar os dois sensores",
+          "Com o sinal de teste comum, a primeira perda de tensão cai às 7h58min36s e o novo travamento às {fim}.",
+          "Usar apenas o barulho da trava",
+          "A mola da porta e o lacrador produzem estalos parecidos. O som isolado não distingue os dois mecanismos."
+        ]
+      ],
+      "10": [
+        [
+          "Revelar as fichas de repasse",
+          "Sob a rasura, ambas citam o aviso R7 do rádio. Os dois campos de testemunho direto ficaram em branco.",
+          "Contar assinaturas",
+          "Duas pessoas assinaram as fichas. As assinaturas identificam quem telefonou, não quem viu o saco."
+        ],
+        [
+          "Ouvir a operadora da central",
+          "“As duas começaram dizendo que repetiam o aviso R7. Pedi uma descrição do balcão. Nenhuma o via.”",
+          "Ouvir o terceiro ramal",
+          "Uma terceira voz confirma o alarme. É a própria telefonista lendo de volta a nota para o atendente."
+        ],
+        [
+          "Rastrear o número do alerta",
+          "As duas chamadas saíram depois do único aviso de rádio e antes de os atendentes entrarem no salão. Ambas referem R7.",
+          "Contar os horários de entrada",
+          "O arquivo abriu duas ocorrências com segundos de diferença. Cada ligação abriu uma linha, mesmo quando citava o mesmo aviso."
+        ],
+        [
+          "Isolar o sinal de fundo",
+          "A filtragem revela nos dois recados o mesmo aviso R7, inclusive o corte na última sílaba. Os dois o anunciam como sua fonte.",
+          "Separar os timbres",
+          "As vozes são diferentes. Na reprodução, duas pessoas lendo o mesmo aviso também produzem esse resultado."
+        ]
+      ],
+      "11": [
+        [
+          "Consultar a legenda do leitor",
+          "Na placa de serviço, o campo ao lado do chip traz o desenho da porta e a referência P2.",
+          "Examinar o reflexo da câmera",
+          "Há um rosto no vidro do leitor. A mancha acompanha o perito que fotografa a fita."
+        ],
+        [
+          "Ouvir a operadora do arquivo",
+          "“Abri a exportação. A primeira coluna era o chip e a segunda a porta P2. O arquivo de imagens não abriu.”",
+          "Localizar o dono do cartão",
+          "O titular confirma que a foto do cadastro é dele. A imagem já estava lá antes da passagem."
+        ],
+        [
+          "Relacionar os bancos de dados",
+          "O arquivo recuperado guarda o chip e o número da porta. Vídeo e digital ficam em sistemas que não responderam.",
+          "Seguir o número do pedido de digital",
+          "O pedido foi enviado. A linha seguinte registra falha antes da coleta da impressão."
+        ],
+        [
+          "Alternar cartão e porta",
+          "Com o mesmo chip, só a segunda coluna muda ao trocar P2 por P3. Na mesma porta, trocar o cartão altera só a primeira.",
+          "Simular dois rostos distintos",
+          "A luz da câmera acende nas duas passagens. O indicador de gravação continua apagado."
+        ]
+      ],
+      "12": [
+        [
+          "Examinar a fita de fechamento",
+          "O lacre da véspera conserva a impressão 41 junto ao número de ficha 17.",
+          "Comparar os valores manuscritos",
+          "As fichas 16 e 17 têm o mesmo valor declarado. Os números de remessa estavam em outra coluna."
+        ],
+        [
+          "Ouvir quem guardou as vias",
+          "“Guardei o 41 na divisória 17. A seguinte, a 18, ficou reservada para o próximo carro.”",
+          "Perguntar sobre o lote anterior",
+          "A atendente recorda o número 16. Era a última via que fechou antes de passar a pasta ao turno do lote 41."
+        ],
+        [
+          "Seguir o código da remessa",
+          "O controle do veículo registra série K no lote 41. O recibo da encadernação relaciona K à ficha 17.",
+          "Ordenar por impressão",
+          "Uma cópia da ficha 16 saiu depois da 17. A reimpressão não mudou a ordem dos fechamentos."
+        ],
+        [
+          "Conferir os furos da matriz",
+          "O gabarito de custódia do 41 encaixa nos três furos da 17. Na 16 e na 18, o terceiro furo fica deslocado.",
+          "Alinhar pelo primeiro furo",
+          "As três vias encaixam na primeira haste. Ela apenas centraliza o papel."
+        ]
+      ],
+      "13": [
+        [
+          "Examinar o selo da bandeja",
+          "O rolo lacrado guarda uma única entrada física de R$ 20 mil em 305. A segunda impressão tem o carimbo de cópia.",
+          "Contar os carimbos de autenticação",
+          "Cada via tem tinta original. A impressora carimba cada saída de papel, inclusive a segunda via."
+        ],
+        [
+          "Ouvir quem fez a entrega",
+          "“Passei um pacote. Pedi outra via para prestar contas, sem entregar ou receber mais nada.”",
+          "Ouvir quem operou a impressora",
+          "O operador ouviu o motor duas vezes. De costas para o caixa, só acompanhou as impressões."
+        ],
+        [
+          "Conciliar os movimentos",
+          "O livro físico sobe R$ 20 mil uma vez em 305. As duas impressões correspondem à mesma entrada, sem baixa posterior.",
+          "Somar os dois recibos",
+          "A soma chega a R$ 40 mil. Um recibo é a reprodução do outro, sem novo crédito."
+        ],
+        [
+          "Reproduzir a sequência da bandeja",
+          "O contador independente preservou um único pulso de entrada para 305. No ensaio com duas entregas, aparecem dois pulsos.",
+          "Pedir um estorno de teste",
+          "O montante volta ao ponto inicial. O exercício original fechou R$ 20 mil acima do saldo de abertura."
+        ]
+      ],
+      "14": [
+        [
+          "Ler os cartões da bancada",
+          "Nos cartões de corte elétrico e comando do painel faltam quadros. As bordas do trecho têm a mesma marca da ocorrência.",
+          "Inspecionar o pano encontrado",
+          "O pano cobre a lente e a tela escurece. A tira de quadros continua avançando por baixo."
+        ],
+        [
+          "Ouvir a técnica da sala vizinha",
+          "“Repeti o salto ao cortar a corrente e ao parar pelo painel. Cobrir a lente deixou uma sequência preta.”",
+          "Perguntar sobre a luz vermelha",
+          "Uma funcionária viu a luz apagar. Ela também apaga por comando do painel, mesmo com corrente."
+        ],
+        [
+          "Cruzar os intervalos dos ensaios",
+          "Só o corte de corrente e o comando do painel interrompem os horários dos quadros na planilha de controle.",
+          "Ler a duração da falha",
+          "O intervalo coincide com o ciclo do disjuntor. Um comando manual pelo mesmo tempo produz o mesmo salto."
+        ],
+        [
+          "Repetir com câmera reserva",
+          "A segunda câmera perde quadros com o painel e sem corrente. Sob uma tampa opaca mantém a sequência gravada.",
+          "Filmar no escuro",
+          "O monitor fica preto como no relato. Ao avançar quadro por quadro, os horários permanecem contínuos."
+        ]
+      ],
+      "15": [
+        [
+          "Ler o verso do ofício",
+          "Na contracapa, o recibo de requisição das 8h06 traz {novo} e as colunas de denominação.",
+          "Examinar o envelope de cortes",
+          "O selo {antigo} está anexado ao mesmo processo. O envelope o identifica como peça inutilizada."
+        ],
+        [
+          "Ouvir quem atendeu na regional",
+          "“Repeti ao telefone o código {novo} e pedi que confirmassem se queriam a soma por denominação. Confirmaram.”",
+          "Perguntar a quem viu a balança",
+          "O auxiliar lembra um pedido de peso. Foi a etapa de embarque anterior à ligação."
+        ],
+        [
+          "Conciliar o protocolo telefônico",
+          "O pedido das 8h06 usa a referência de {novo}. A ordem de serviço exige quantidades por valor de face.",
+          "Ordenar os dois lacres por chegada",
+          "O termo de remoção foi anexado por último. A hora da digitalização não muda qual selo viajou."
+        ],
+        [
+          "Testar o encaminhamento do pedido",
+          "A restauração do protocolo abre a planilha de cédulas ao ler {novo}. Com {antigo}, abre apenas a baixa.",
+          "Repetir a pesagem de origem",
+          "O sistema aceita outro peso para teste. A pendência das 8h06 continua aberta até preenchimento das denominações."
         ]
       ]
     },
@@ -931,36 +1242,1283 @@
           "Repetir a balança da agência",
           "O peso é compatível com a declaração, mas trocar o conteúdo por papel de mesma massa mantém essa leitura."
         ]
+      ],
+      "2": [
+        [
+          "Desdobrar o invólucro de coleta",
+          "O saco transparente de resíduos na regional conserva {novo} junto à etiqueta “corte no destino”.",
+          "Examinar a ferrugem do fecho",
+          "Uma mancha de cor antiga sugere {antigo}. O mesmo pigmento ficou nas duas peças guardadas juntas."
+        ],
+        [
+          "Ouvir o motorista da regional",
+          "“Li {novo} na chegada, antes de entregar o 41 para a abertura. Levei o outro selo num envelope.”",
+          "Ouvir quem separou os resíduos",
+          "O auxiliar encontrou duas peças na pasta final. Entrou depois que os envelopes já estavam abertos."
+        ],
+        [
+          "Ordenar os registros de viagem",
+          "A saída e a entrada na regional citam {novo}. A baixa de {antigo} é anterior ao embarque.",
+          "Seguir a baixa mais recente",
+          "O descarte de {antigo} foi lançado por último. O campo de ocorrência data o corte na agência."
+        ],
+        [
+          "Sobrepor as fotos da viagem",
+          "A numeração {novo} e o risco transversal coincidem nas fotos de partida e de chegada.",
+          "Prender as duas peças",
+          "Os cordões se cruzam como na foto do arquivo. Só uma trava alcança o único orifício do malote."
+        ]
+      ],
+      "3": [
+        [
+          "Abrir o envelope da filmagem",
+          "O relógio de referência sobre a bancada mostra 8h40 no quadro da conferência.",
+          "Ler o carimbo de entrada",
+          "A data é a da ocorrência. O horário de 21h40 registra a entrada do documento na reunião."
+        ],
+        [
+          "Ouvir quem somou as cédulas",
+          "“Chamaram meu turno às 8h30. Dez minutos depois fechei o total e assinei.”",
+          "Perguntar ao segurança da coleta",
+          "Ele reconheceu a ficha das 8h06. Nessa hora só viu o volume lacrado."
+        ],
+        [
+          "Conferir o diário do turno",
+          "A primeira contagem do dia figura entre as marcas de 8h39 e 8h41, na linha exata de 8h40.",
+          "Consultar a hora de impressão",
+          "A impressão foi feita à noite. O sistema conserva a criação e a emissão em campos distintos."
+        ],
+        [
+          "Sincronizar a gravação sonora",
+          "O sinal das oito precede em quarenta minutos o término da contagem no arquivo sonoro.",
+          "Usar o relógio da cópia",
+          "O leitor marca 34 minutos de reprodução. A gravação começou às 8h06."
+        ]
+      ],
+      "4": [
+        [
+          "Ver as duas caixas de cintas",
+          "O mesmo identificador 41 liga {antes} nas cintas de origem a R$ 480 mil na bandeja da regional.",
+          "Comparar a altura das pilhas",
+          "As duas pilhas parecem iguais. A fotografia mostra separadores de alturas diferentes sob as notas."
+        ],
+        [
+          "Ouvir a coordenadora de destino",
+          "“Na abertura somamos R$ 480 mil. Conferi três vezes o número 41 para separar a remessa vizinha.”",
+          "Consultar o despachante",
+          "Ele fala em R$ 480 mil nas duas pontas. Estava lendo as duas vias da declaração."
+        ],
+        [
+          "Fechar os saldos por lote",
+          "O diário independente do destino registra R$ 480 mil no mesmo 41. A diferença sobre o saldo físico da véspera é de {valor} a mais.",
+          "Somar estornos de todas as rotas",
+          "O valor parece compensar a diferença. O estorno veio de outra remessa da mesma agência."
+        ],
+        [
+          "Recontar por denominação",
+          "O contador reserva totaliza R$ 480 mil, contra {antes} nas séries da véspera. A variação líquida é positiva.",
+          "Retirar um maço do modelo",
+          "O saldo cai, mas o modelo presume uma saída que precisa ser demonstrada na fita de passagem."
+        ]
+      ],
+      "5": [
+        [
+          "Virar a bandeja de descarte",
+          "A cinta presa sob o número 2 indica uma retirada de R$ 10 mil. A bandeja de entrada marca {mais}.",
+          "Examinar o maço mais próximo",
+          "O pacote de R$ 6 mil está sobre a mesa 2. O cupom preso embaixo indica o ensaio vizinho."
+        ],
+        [
+          "Ouvir a fiscal do ensaio",
+          "“Carimbei {mais} na entrada. Depois recolhi uma única cinta de R$ 10 mil da saída.”",
+          "Perguntar sobre o saldo",
+          "O operador lembra {valor}. Ele lia o visor de saldo, que já descontava o maço retirado."
+        ],
+        [
+          "Ler os pulsos de saída",
+          "O ensaio 2 teve uma única saída de R$ 10 mil. Some a saída à diferença líquida para recuperar a entrada.",
+          "Ordenar os ensaios pelo aumento",
+          "Os três fecham com o mesmo aumento. A ordem das fitas seguiu o horário de impressão."
+        ],
+        [
+          "Repetir com sensor de direção",
+          "A fita do segundo ensaio reproduz entrada de {mais} e retirada de R$ 10 mil, nessa ordem.",
+          "Repetir só o saldo",
+          "Uma carga única de {valor} repete o saldo. O sensor de retirada fica sem disparar."
+        ]
+      ],
+      "6": [
+        [
+          "Ver a etiqueta de recebimento",
+          "A hora e a conta estão no extrato. No envelope de entrega há somente a quantia, sem lote ou número de operação.",
+          "Comparar a tinta das vias",
+          "O mesmo azul aparece nas duas folhas. O carimbo atendia a todas as operações do balcão."
+        ],
+        [
+          "Ouvir quem abriu a entrega",
+          "“Recebi o maço sem a cinta. Havia um extrato com conta e hora, mas nada identificava as notas.”",
+          "Ouvir o cliente do caixa",
+          "Ele confirma um saque de valor idêntico. Não viu o percurso das notas até a entrega."
+        ],
+        [
+          "Seguir a cadeia da remessa",
+          "A conta e a hora constam no saque. Entre a saída e o recebimento desaparece a referência do lote.",
+          "Conciliar só por horário",
+          "Há um segundo saque de mesmo valor no mesmo minuto. A coincidência não individualiza o pacote."
+        ],
+        [
+          "Trocar os maços de posição",
+          "Dois maços do mesmo valor cabem no registro. O sistema preserva a hora e a conta em ambas as montagens.",
+          "Ler o extrato com luz lateral",
+          "As letras reaparecem, mas o impresso restaurado só tem os campos bancários. Não há código de maço."
+        ]
+      ],
+      "7": [
+        [
+          "Restaurar a margem do recado",
+          "O número inscrito após “conforme” é o da prancheta. O motorista transcreveu a pesagem.",
+          "Comparar letras e canetas",
+          "A grafia é diferente nos papéis. Uma segunda pessoa pode copiar a mesma leitura."
+        ],
+        [
+          "Ouvir quem operou a balança",
+          "“Só fiz uma leitura. Mostrei a prancheta ao motorista e ouvi quando ele a transmitiu.”",
+          "Perguntar ao ouvinte da central",
+          "O ouvinte confirmou os 5,1 kg. A confirmação era a leitura de volta do recado."
+        ],
+        [
+          "Traçar a origem da transmissão",
+          "O arquivo liga o recado à ficha de pesagem. O livro de trânsito registra uma única passagem pela balança.",
+          "Contar confirmações do rádio",
+          "Dois protocolos registram envio e recebimento do mesmo áudio."
+        ],
+        [
+          "Reproduzir o ditado original",
+          "Ao isolar o início da fala, ouve-se “estou lendo a prancheta”. O número seguinte coincide com a ficha dos 5,1 kg.",
+          "Calibrar outra balança",
+          "A segunda balança reproduz 5,1 kg hoje. O exercício não cria uma medição naquela manhã."
+        ]
+      ],
+      "8": [
+        [
+          "Conferir o baixo-relevo de saída",
+          "O aplicador imprimiu {fim} no recibo de {novo}. O registro corresponde ao clique de travamento.",
+          "Ver a etiqueta da porta",
+          "O horário de entrada está legível. O selo antigo continuava intacto por mais 12 s."
+        ],
+        [
+          "Ouvir a fiscal do lacrador",
+          "“Vi bater {fim} no instante em que a nova trava prendeu. Fiz o teste de tração logo depois.”",
+          "Ouvir o vigia do monitor",
+          "O vigia tomou a volta da imagem como fim da abertura. Quando a câmera voltou, o malote já estava fechado."
+        ],
+        [
+          "Subtrair os trechos cobertos",
+          "A aplicação de {novo} encerra o intervalo às {fim}. Desde a ruptura passam {intervalo} s.",
+          "Iniciar na entrada da sala",
+          "A conta dá {porta} s. Inclui os primeiros 12 s de porta aberta com selo intacto."
+        ],
+        [
+          "Sincronizar os contatos",
+          "Na gravação dos sensores, a trava perde contato às 7h58min36s e volta a fechar em {fim}. A diferença é de {intervalo} s.",
+          "Usar a tela escura como marcador",
+          "O vídeo perde {dur} s. A falha começou 24 s antes da ruptura e terminou 12 s depois da selagem."
+        ]
+      ],
+      "9": [
+        [
+          "Examinar o verso da ficha 41",
+          "O inventário da véspera traz {antes} físicos. O termo da regional, R$ 480 mil. A guia declara R$ 480 mil.",
+          "Conferir o total da capa",
+          "A capa repete a declaração nos dois campos de transporte. As contagens estão no verso."
+        ],
+        [
+          "Ouvir a tesoureira do turno anterior",
+          "“Somei {antes} e avisei que a guia declarava R$ 480 mil. O veículo ainda nem tinha chegado.”",
+          "Ouvir a portaria",
+          "A portaria relatou falta na chegada. O áudio faz referência à chegada do aviso do banco, antes da contagem."
+        ],
+        [
+          "Dar baixa nas duas conferências",
+          "A planilha mostra diferença de {valor} antes da coleta e nenhuma no recebimento. O mesmo código liga a remessa.",
+          "Juntar todas as entradas do dia",
+          "O total diário inclui uma segunda remessa. A divergência volta a aparecer quando os códigos são separados."
+        ],
+        [
+          "Reconciliar a cópia da véspera",
+          "O código do 41 recupera {antes} em notas contra R$ 480 mil de declaração. A abertura de destino bate com a guia.",
+          "Repetir o transporte sem abertura",
+          "A réplica viaja intacta nas duas direções. O teste não informa o conteúdo anterior ao embarque."
+        ]
+      ],
+      "10": [
+        [
+          "Conferir o rodapé do formulário",
+          "O código remete à matriz da escala prevista. A ficha de comparecimento usa outra numeração.",
+          "Comparar assinaturas",
+          "O nome coincide com o crachá. A assinatura certifica ciência da escala antes do turno."
+        ],
+        [
+          "Ouvir a supervisora escalada",
+          "“Recebi minha escala na véspera. Só depois do turno entregamos o ponto em outra folha.”",
+          "Ouvir a recepção",
+          "O atendente viu o funcionário entrar no banco. Do balcão não se observa o posto junto ao malote."
+        ],
+        [
+          "Situar o documento no fluxo",
+          "A folha, emitida como previsão antes da jornada, não recebeu marcações de entrada ou troca de responsável.",
+          "Contar as horas impressas",
+          "A soma cobre o expediente inteiro. São horas previstas mesmo quando há substituição."
+        ],
+        [
+          "Recuperar a matriz de impressão",
+          "O número da folha abre o formulário de designação. Uma substituição de teste altera o ponto sem modificar a escala original.",
+          "Simular uma passagem rápida",
+          "A travessia cabe no tempo. A simulação não identifica a pessoa que passou."
+        ]
+      ],
+      "11": [
+        [
+          "Ler a gravação na alça",
+          "O número permanente 41 aparece nos dois negativos da alça. Num está {antigo}, no outro {novo}.",
+          "Contar guias assinadas",
+          "As duas folhas têm rubricas. Uma via ficou no posto e outra acompanhou a única remessa."
+        ],
+        [
+          "Ouvir o agente de conferência",
+          "“Mantive o 41 na mesma bancada. Dei baixa em {antigo} e confirmei {novo} no mesmo volume.”",
+          "Perguntar a quem ouviu os cliques",
+          "A operadora ouviu dois cliques. Na bancada, a abertura e a trava nova produzem sons sucessivos."
+        ],
+        [
+          "Consultar a cadeia de custódia",
+          "O identificador de transporte não muda entre o fechamento da véspera e a nova aplicação. Muda apenas o selo.",
+          "Ordenar pelas datas",
+          "A véspera e a quinta têm lançamentos separados. O transporte do 41 só aconteceu na quinta."
+        ],
+        [
+          "Sobrepor os contornos de desgaste",
+          "A mesma marca no couro e o número 41 coincidem. Os encaixes guardam códigos distintos antes e depois do corte.",
+          "Comparar a cor das travas",
+          "As duas têm a cor da mesma fabricante. A ampliação revela séries diferentes."
+        ]
+      ],
+      "12": [
+        [
+          "Examinar a folha de passagem",
+          "No verso, o lacre {antigo} aparece ao lado da diferença de {valor} e do carimbo do turno da véspera.",
+          "Seguir a hora do escaneamento",
+          "O papel foi digitalizado às 21h31. A máquina registra quando a auditoria o recebeu."
+        ],
+        [
+          "Ouvir a funcionária que tomou o turno",
+          "“Conferi {antes} no 41 antes da meia-noite. Recusei a previsão de R$ 480 mil como saldo físico.”",
+          "Ouvir o primeiro alerta",
+          "O alarme foi dado na manhã da coleta. A falta já podia estar nos registros antes de alguém gritar."
+        ],
+        [
+          "Conciliar o livro por operação",
+          "Ao retirar os estornos e separar o lote vizinho, a conferência da véspera fecha em {antes} para o 41, abaixo da guia.",
+          "Procurar o primeiro valor repetido",
+          "Uma repetição mais antiga tem outro código de remessa. Não data a diferença do 41."
+        ],
+        [
+          "Restaurar a passagem de turno",
+          "A cópia assinada antes da meia-noite reproduz {antes} para o 41 contra R$ 480 mil de guia. A via de destino fecha integralmente.",
+          "Retroceder a partir do peso",
+          "Duas composições com a mesma massa cabem na faixa do embarque. A balança não data a diferença."
+        ]
+      ],
+      "13": [
+        [
+          "Ler a sequência dos fotogramas",
+          "O último quadro antes da falha traz {antigo} inteiro. No seguinte, o volume já ostenta {novo}.",
+          "Ampliar a sombra no canto",
+          "A silhueta parece uma mão sobre a trava. O número do quadro é anterior ao corte."
+        ],
+        [
+          "Ouvir quem recuperou o início",
+          "“Salvei o trecho com o selo antigo intacto. A imagem seguinte só volta quando a trava nova já está presa.”",
+          "Ouvir a equipe de som",
+          "Há dois estalos gravados. O gravador de áudio continuou ligado enquanto a imagem falhava."
+        ],
+        [
+          "Relacionar os relógios",
+          "Os quadros param 24 s antes do corte e voltam 12 s após o fechamento. Existem trechos preservados dos dois lados.",
+          "Somar os minutos disponíveis",
+          "A duração total supera o tempo da abertura. Parte dela cobre o corredor antes da troca."
+        ],
+        [
+          "Reconstituir a lista de quadros",
+          "A verificação de sequência recupera imagens dos dois lados. Entre {antigo} inteiro e {novo} aplicado, faltam {dur} s.",
+          "Interpolar o trecho perdido",
+          "O movimento parece contínuo na reprodução. Os quadros criados pelo programa não fazem parte da gravação."
+        ]
+      ],
+      "14": [
+        [
+          "Abrir a folha de somas",
+          "As parcelas do 41 totalizam R$ 480 mil no destino. A ficha não contém nomes de quem abriu na agência ou operou a câmera.",
+          "Examinar a rubrica de autorização",
+          "A assinatura é de quem liberou a folha de somas. Atribuir a ela o comando da câmera extrapola a função."
+        ],
+        [
+          "Ouvir o auditor do recebimento",
+          "“Verifiquei os R$ 480 mil da abertura. Sobre o corte na agência, só recebemos versões conflitantes.”",
+          "Ouvir quem instalou a câmera",
+          "O instalador explica como desligá-la. Não acompanhou o funcionamento naquela manhã."
+        ],
+        [
+          "Cruzar o termo com a guia",
+          "O valor contado e o declarado fecham em R$ 480 mil. A lista de eventos da agência não identifica os operadores.",
+          "Examinar o último login",
+          "A sessão ficou aberta no posto. O usuário cadastrado não identifica quem usou o painel depois."
+        ],
+        [
+          "Recontar com dois operadores",
+          "Ambos fecham o termo em R$ 480 mil. A troca de operador preserva o total e não resolve quem atuou na origem.",
+          "Simular a queda pelo disjuntor",
+          "A falha de imagem se repete. O comando do painel também gera a interrupção."
+        ]
+      ],
+      "15": [
+        [
+          "Abrir a pasta da origem",
+          "O anexo tem a escala, sem identificação da mão no lacre. A única soma autenticada no destino é de R$ 480 mil.",
+          "Examinar o crachá grampeado",
+          "A foto identifica a pessoa escalada. O crachá foi anexado como referência de cadastro."
+        ],
+        [
+          "Ouvir quem redigiu o anexo",
+          "“Conferi os R$ 480 mil. Recebi uma escala e dois relatos incompatíveis sobre a abertura. Deixei o nome em branco.”",
+          "Pedir um nome ao mensageiro",
+          "Ele identifica quem lhe passou a guia. Chegou depois da troca de selos."
+        ],
+        [
+          "Separar fatos por etapa",
+          "O destino certifica os R$ 480 mil. Na origem, a gravação falha no intervalo e a escala não contém confirmação de presença.",
+          "Vincular posse da guia e corte",
+          "A entrega da guia ocorreu depois da intervenção. Mais de um trajeto permite a mesma sequência."
+        ],
+        [
+          "Executar dois cenários de custódia",
+          "Com duas pessoas diferentes no corte, os registros de acesso e a soma periciada de R$ 480 mil são idênticos. Não há identificação individual.",
+          "Usar apenas o titular da escala",
+          "A simulação funciona com o titular. Uma troca de posto também reproduz todos os registros."
+        ]
       ]
     },
     "imp": {
       "1": [
         [
-          "Conferir o piso",
-          "Na base do balcão, o tecido rasgado coincide com o saco deixado na agência. O envelope não tem rasgos.",
-          "Aproximar a etiqueta",
-          "A numeração visível se repete na documentação dos dois volumes e não indica qual foi apontado."
+          "Comparar a sola com a lona",
+          "Uma pegada de recuo na soleira encosta na lona vazia do Arquivo. O envelope de guias continua fechado no armário.",
+          "Seguir a dobra do envelope",
+          "A aba parece levantada de longe. A luz lateral mostra o lacre inteiro e uma sombra no papel."
         ],
         [
-          "Ouvir a balconista",
-          "“Vi o dedo apontar para o piso, junto ao saco. O envelope ficou na gaveta até depois do grito.”",
-          "Ouvir o posto externo",
-          "O vigia da porta ouviu a mensagem no rádio da agência. Não via a mão nem o balcão."
+          "Ouvir quem estava no corredor",
+          "“Quando veio o grito, vi o braço indicando o saco no chão do Arquivo. O 41 já estava no veículo.”",
+          "Ouvir o eco da Eclusa",
+          "A voz chegou ao lado do carro. O rádio aberto no corredor também levou o alerta até lá."
         ],
         [
-          "Cruzar as saídas",
-          "O sensor do piso registrou o saco antes do alarme. O carro já tinha partido e a gaveta ainda estava fechada.",
-          "Consultar a central",
-          "Dois protocolos, mas ambos originados na mesma chamada do vigia."
+          "Vincular o alerta à ocorrência",
+          "O registro das 8h02 identifica o saco vazio no piso do Arquivo Morto. O recebimento do outro volume na Eclusa já estava assinado.",
+          "Seguir o recibo do veículo",
+          "O número 41 reaparece ao lado do alarme. O recibo indica a remessa investigada, não o objeto que provocou o grito."
         ],
         [
-          "Recompor o enquadramento",
-          "A marca apontada na imagem de controle corresponde ao canto do piso onde estava o saco, abaixo da gaveta.",
-          "Reproduzir o grito",
-          "A voz chega à rua mesmo com o veículo ausente. Ouvi-la de fora não localiza o que o funcionário viu."
+          "Recompor a linha do gesto",
+          "Na planta, a direção apontada cruza a soleira e termina no saco vazio do Arquivo. O armário fica acima e à direita.",
+          "Testar a propagação do grito",
+          "A voz alcança a Eclusa de dois pontos do corredor. O som não identifica para onde o braço apontava."
+        ]
+      ],
+      "2": [
+        [
+          "Inspecionar a chapa da Eclusa",
+          "A impressão da alça na passagem inclui a trava ML-8847. A ponta ML-8842 ficou no Arquivo.",
+          "Usar só a guia de papel",
+          "A primeira via associa ML-8842 à remessa. Foi emitida antes da troca física."
+        ],
+        [
+          "Ouvir a equipe do veículo",
+          "“Antes de assinar a guia li ML-8847 no malote. O ML-8842 era o código da guia antiga.”",
+          "Ouvir o mensageiro do corredor",
+          "Ele se lembra de dois selos. Viu as etiquetas em lugares distintos e nunca viu dois fechos na alça."
+        ],
+        [
+          "Ordenar o livro de passagem",
+          "A ponta de ML-8842 foi recolhida no Arquivo. O recibo de passagem na Eclusa indica ML-8847 preso ao 41 às 8h.",
+          "Usar a data do cadastro",
+          "Alterar o campo no sistema e encaixar uma peça são atos diferentes. A hora do cadastro não situa o corte."
+        ],
+        [
+          "Alinhar a foto de conferência",
+          "A matrícula ML-8847 coincide com a marca na saída. A borda partida do ML-8842 coincide com o resíduo do Arquivo.",
+          "Inverter o carbono",
+          "Com a via ao avesso, as colunas trocam de posição. O número da remessa também fica espelhado."
+        ]
+      ],
+      "3": [
+        [
+          "Examinar a tira de quarentena",
+          "O lacre está intacto na foto das 8h50. O termo reserva a abertura à equipe da base.",
+          "Contar marcas na lona",
+          "Há sete marcas de dobra. Elas permanecem no invólucro vazio e não indicam quantos maços há dentro."
+        ],
+        [
+          "Ouvir o motorista",
+          "“Saí da Vaga Blindada com os sete quilos lacrados. A ordem era contar só na base e filmar a abertura.”",
+          "Perguntar a quem leu a guia",
+          "A composição bate com o peso previsto. O leitor tinha a guia nas mãos, sem acesso ao interior."
+        ],
+        [
+          "Separar medição e pedido",
+          "A pesagem de 7 kg foi registrada às 8h. A quarentena das 8h50 determina contagem futura, com abertura filmada.",
+          "Ordenar pelas mensagens do rádio",
+          "A leitura da balança foi repetida mais tarde. Repetir o resultado não acrescentou uma contagem."
+        ],
+        [
+          "Trocar o conteúdo de controle",
+          "Duas cargas lacradas com números diferentes de maços pesam 7 kg. A fita do exercício para às 8h50, antes de qualquer abertura.",
+          "Montar a composição da guia",
+          "As notas esperadas reproduzem os sete quilos. Outra carga com enchimento também chega ao mesmo peso."
+        ]
+      ],
+      "4": [
+        [
+          "Inspecionar o fechamento filmado",
+          "A régua de contagem mostra R$ 384 mil em lotes originais e mais treze maços validados que acrescentam R$ 96 mil.",
+          "Contar as cintas da gaveta",
+          "Uma cinta avulsa parece apontar outro maço. Ela veio da caixa de 1998 e não da bandeja de contagem."
+        ],
+        [
+          "Ouvir a responsável pela soma",
+          "“Os lotes originais deram R$ 384 mil. Juntei os treze maços novos, todos autênticos, e fechei em R$ 480 mil.”",
+          "Perguntar pelo primeiro subtotal",
+          "A equipe lembra R$ 384 mil. O microfone foi fechado antes de anunciarem os treze maços adicionais."
+        ],
+        [
+          "Conciliar com o saldo físico",
+          "As séries de origem somam R$ 384 mil e reaparecem integralmente. As novas aumentam o saldo em R$ 96 mil.",
+          "Somar a guia e o acréscimo",
+          "A guia de R$ 480 mil já previa o valor final. Usá-la como saldo físico inicial conta duas vezes a diferença."
+        ],
+        [
+          "Reprocessar as séries aceitas",
+          "O verificador reproduz R$ 384 mil dos lotes antigos e R$ 96 mil das séries extras. As rejeições ficam em zero.",
+          "Usar só notas de cem",
+          "Tratar os treze maços como iguais deixa o valor alto demais. Cinco deles usam outras denominações."
+        ]
+      ],
+      "5": [
+        [
+          "Virar o lacre da pasta",
+          "A folha de R$ 384 mil identifica o ML-8842 da véspera. Os R$ 480 mil estão no termo final de ML-8847.",
+          "Usar a posição na pilha",
+          "A folha maior está por cima. A pasta recebeu cada novo documento na frente dos anteriores."
+        ],
+        [
+          "Ouvir o primeiro turno",
+          "“Fechei a véspera em R$ 384 mil. Na leitura posterior a base confirmou R$ 480 mil.”",
+          "Ouvir o relato da falta",
+          "A primeira notícia foi de dinheiro a menos. O alerta veio antes da abertura de destino."
+        ],
+        [
+          "Ordenar as séries pela leitura",
+          "A relação final preserva as séries de R$ 384 mil e adiciona R$ 96 mil, sem contar novamente o saldo de origem.",
+          "Ler a escrituração sem confronto",
+          "O valor declarado não mudou. As conferências físicas, em momentos diferentes, registraram quantias distintas."
+        ],
+        [
+          "Reproduzir o balanço de entrada",
+          "O leitor começa em R$ 384 mil e encerra em R$ 480 mil. Inverter a ordem contraria os horários da leitura.",
+          "Zerar o contador tarde demais",
+          "O visor final acusa R$ 480 mil porque contou tudo. O acréscimo é a diferença para o saldo inicial."
+        ]
+      ],
+      "6": [
+        [
+          "Abrir a via de custódia",
+          "A fotografia de coleta mostra as extremidades rasgadas de uma única cinta plana no fundo úmido da caixa, sem notas.",
+          "Medir a marca circular",
+          "A marca tem o diâmetro de uma cinta enrolada. A umidade alastrou além do papel e não preserva o volume anterior."
+        ],
+        [
+          "Ouvir quem lacrou o achado",
+          "“Levantei uma tira rasgada, sem cédulas. Guardei-a esticada para não perder a impressão do valor.”",
+          "Perguntar ao caixa sobre as cintas",
+          "Ele confirma que a cinta costuma reunir cem notas de cem. Não acompanhou o uso daquela tira."
+        ],
+        [
+          "Ler a ordem de inventário",
+          "A primeira entrada na coleta é uma tira de papel. O segundo registro encerra a caixa sem dinheiro ou fichas.",
+          "Somar a inscrição ao dinheiro recuperado",
+          "O inventário classifica o achado como papel. O valor impresso não entrou no caixa."
+        ],
+        [
+          "Sobrepor a foto inteira",
+          "A faixa solta coincide com as bordas rasgadas. Uma ficha ultrapassa o contorno e o maço cobre o fundo visível.",
+          "Enrolar a fita em notas de teste",
+          "A tira cabe num maço. A montagem só demonstra um uso possível antes do achado."
+        ]
+      ],
+      "7": [
+        [
+          "Examinar o relógio de chegada",
+          "Os bilhetes do sinal final marcam 87 s e a segunda chegada, 93 s. A primeira chegou aos 76 s.",
+          "Contar os passos da rota 2",
+          "O percurso tem menos passos. Inclui uma porta travada que consome tempo sem gerar passos."
+        ],
+        [
+          "Ouvir a fiscal da segunda curva",
+          "“O sinal veio aos 87 s. Na rota 2 ainda faltavam seis segundos. A primeira equipe esperava desde o segundo 76.”",
+          "Ouvir o chamado de retorno",
+          "As duas equipes responderam pelo rádio. A segunda respondeu ainda a caminho."
+        ],
+        [
+          "Calcular as margens",
+          "O intervalo comum dura 87 s. Subtraindo os tempos de 76 e 93 s, as margens ficam em mais 11 e menos 6.",
+          "Usar a diferença sem sinal",
+          "O módulo seis aparece tanto em atraso como em folga. A posição da chegada em relação ao apito resolve o sentido."
+        ],
+        [
+          "Repetir sem pausa",
+          "Contra o mesmo sinal de 87 s, a primeira rota demora 76 s. A segunda leva 93 s no ritmo estabelecido.",
+          "Permitir uma corrida curta",
+          "A segunda rota passa a caber, mas a corrida altera o ritmo combinado para a comparação."
+        ]
+      ],
+      "8": [
+        [
+          "Examinar o apoio da soleira",
+          "A chapa lateral tem dois rebites junto à grade. O apoio da frente tem um, e o do Rack é liso.",
+          "Ler o endereço no pacote",
+          "O adesivo diz Rack Técnico. É a indicação de destino, impressa antes de o motoboy escolher onde esperar."
+        ],
+        [
+          "Ouvir o despachante da rota",
+          "“Acompanhei a entrega pela chamada de vídeo. Vi a porta lateral da rua de trás e os dois rebites sob a caixa.”",
+          "Ouvir a central de entregas",
+          "A central confirma “entrega no Rack”. O atendente consultou o destino cadastrado no pedido."
+        ],
+        [
+          "Relacionar os pontos da rua",
+          "O registro da corrida termina na rua de trás. A planta situa ali a porta lateral, fora da entrada principal.",
+          "Usar a hora da retirada como local",
+          "O aplicativo marca a retirada, mas o horário sozinho não diz em qual apoio estava a caixa."
+        ],
+        [
+          "Reproduzir a perspectiva da foto",
+          "Os dois rebites e a grade se alinham somente na soleira lateral. A posição de teste deixa o interior fora do quadro.",
+          "Ajustar o zoom na porta da frente",
+          "O tamanho da caixa coincide. Ao abrir o campo, só se vê um rebite nesse apoio."
+        ]
+      ],
+      "9": [
+        [
+          "Inspecionar a tira do sensor",
+          "O assento perde pressão no segundo 11. O contato volta no 76, após 65 s livres.",
+          "Numerar os quadros de 11 a 76",
+          "O quadro 76 já mostra o retorno. Incluí-lo entre os vazios acrescenta um segundo."
+        ],
+        [
+          "Ouvir a fiscal da saída",
+          "“Perdi o contato no segundo 11. O som de retorno veio sessenta e cinco segundos depois.”",
+          "Ouvir o ruído das rodas",
+          "A cadeira começa a recuar no segundo 10. O peso só sai do assento no segundo seguinte."
+        ],
+        [
+          "Conciliar os trechos ocupados",
+          "Na janela de 87 s, o assento fica ocupado de 0 até 11 e de 76 até o fim. O intervalo central dura 65 s.",
+          "Contar só o primeiro trecho",
+          "Tirar os 11 s iniciais deixa 76 s. Nesse total ainda estão os onze segundos após a volta."
+        ],
+        [
+          "Recontar quadro a quadro",
+          "A sequência de uma imagem por segundo mostra ausência nos quadros 11 a 75. No 76 há alguém sentado.",
+          "Cortar na última imagem vazia",
+          "O recorte para no começo do segundo 75 e perde a duração desse último quadro."
+        ]
+      ],
+      "10": [
+        [
+          "Conferir o recibo do aplicativo",
+          "O código do pedido reaparece no comprovante com foto da caixa junto à porta lateral, entregue por motoboy.",
+          "Ler a etiqueta do balcão",
+          "A loja emitiu o adesivo no balcão. Usa o mesmo adesivo para mercadoria retirada e para entrega."
+        ],
+        [
+          "Ouvir quem transportou a peça",
+          "“Peguei a caixa na loja e levei até a porta lateral da agência. Não vi ninguém instalá-la.”",
+          "Perguntar ao técnico sobre o Rack",
+          "Ele identifica o ponto de instalação. Isso não resolve se buscou a caixa no balcão."
+        ],
+        [
+          "Cruzar a baixa da loja",
+          "O pedido saiu pelo serviço de entregas e a foto do recebimento antecede o uso da peça. O balcão não registrou retirada pessoal.",
+          "Comparar o horário do teste",
+          "A ordem entre montagem e teste faz sentido. O recibo contestado trata de uma etapa anterior."
+        ],
+        [
+          "Ler a rota pelo código da caixa",
+          "O número visível na foto recupera o trajeto do entregador da loja até a porta lateral. Uma retirada no balcão gera outro tipo de baixa.",
+          "Simular a instalação no Rack",
+          "A peça se encaixa onde o técnico indicou. O ensaio não distingue os meios de entrega."
+        ]
+      ],
+      "11": [
+        [
+          "Examinar a sequência da cabine",
+          "Na imagem, a luz da campainha acende com a pessoa ainda sentada. O primeiro movimento ocorre depois.",
+          "Ler os relógios sem alinhamento",
+          "O rádio parece posterior à saída. A campainha aparece com horas diferentes nos dois aparelhos."
+        ],
+        [
+          "Ouvir quem via o assento",
+          "“O rádio calou, a campainha tocou e só então a cadeira recuou. Foi a primeira saída no ensaio.”",
+          "Ouvir a repetição no corredor",
+          "A ordem chega de novo com a cadeira vazia. É a reprodução do áudio por outro rádio."
+        ],
+        [
+          "Ordenar os marcadores comuns",
+          "No registro sincronizado a ordem termina dois segundos antes do toque. A saída acontece depois dele, sem ausência anterior.",
+          "Usar a hora de envio do arquivo",
+          "A transferência do áudio ocorreu depois da volta. A hora de envio não marca a gravação."
+        ],
+        [
+          "Sincronizar pela luz de chamada",
+          "Com o clarão alinhado ao toque, a voz termina antes da única saída. A pessoa continua no posto enquanto a ordem toca.",
+          "Alinhar o ruído metálico",
+          "Dois arrastos parecidos deslocam o áudio. Só uma campainha aparece nas duas gravações."
+        ]
+      ],
+      "12": [
+        [
+          "Conferir os lacres das pulseiras",
+          "Duas pulseiras individuais conservam as etiquetas dos kits 1 e 3. O terceiro pulso recebeu o kit largo.",
+          "Comparar os tons das fitas",
+          "As três têm a mesma cor. O kit 2 ultrapassa o contorno da fita recolhida."
+        ],
+        [
+          "Ouvir quem distribuiu as tiras",
+          "“Dei uma tira por pessoa. As duas estreitas foram para atores diferentes. A larga ficou com a terceira pessoa.”",
+          "Ouvir quem recolheu a peça",
+          "A pessoa viu uma fita estreita no figurino de um ator. A segunda tira já estava fora do seu campo de visão."
+        ],
+        [
+          "Reconciliar as assinaturas",
+          "Os kits 1 e 3 saíram em nomes diferentes. A assinatura do kit 2 corresponde à única tira larga.",
+          "Contar as assinaturas da folha",
+          "Três pessoas assinaram. A largura do kit 2 afasta uma delas."
+        ],
+        [
+          "Testar com os figurinos marcados",
+          "Em duas roupas de pessoas distintas, a fita estreita encaixa sem folga e coincide com o corte. Na terceira, a fita original é larga.",
+          "Forçar a tira no suporte largo",
+          "A fita estreita passa pela fenda maior. Sobra espaço e as bordas deixam de coincidir."
+        ]
+      ],
+      "13": [
+        [
+          "Conferir o canhoto bancário",
+          "Uma única baixa no extrato traz a referência compartilhada pelas duas linhas do livro.",
+          "Comparar os números das páginas",
+          "O registro se repete em duas páginas. A primeira foi encerrada pela falha de impressão."
+        ],
+        [
+          "Ouvir a responsável pela liquidação",
+          "“Recebi uma confirmação com a referência das duas linhas. Só houve um débito no fechamento.”",
+          "Ouvir o atendente do terminal",
+          "Ele confirma duas digitações. Não viu a resposta do banco depois da falha."
+        ],
+        [
+          "Recompor o saldo final",
+          "Dois lançamentos de valor igual, uma referência e uma única redução no saldo. Não há estorno ou segunda baixa.",
+          "Somar as linhas antes da conciliação",
+          "O subtotal duplica. Só um dos lançamentos tem efeito adicional sobre o saldo de liquidação."
+        ],
+        [
+          "Consultar a referência no verificador",
+          "O arquivo de liquidação devolve um débito concluído para a chave das duas linhas. Uma transferência distinta teria outra chave.",
+          "Repetir o envio em ambiente de teste",
+          "O terminal aceita dois comandos. Essa possibilidade não cria uma segunda baixa no extrato da ocorrência."
+        ]
+      ],
+      "14": [
+        [
+          "Inspecionar a folha original",
+          "Na via com as divisões intactas, o traço da rubrica cai no campo de trânsito. Os campos de abertura e troca estão vazios.",
+          "Seguir a marca de pressão",
+          "A ponta do traço atravessa a folha seguinte. A marca não coincide com a caixa que autorizaria a abertura."
+        ],
+        [
+          "Ouvir quem assinou",
+          "“Rubriquei apenas o trânsito. Abertura e lacre precisariam de assinaturas próprias. Deixei esses campos vazios.”",
+          "Perguntar sobre o destino da pasta",
+          "A funcionária levou a pasta ao setor dos malotes. A entrega ali não amplia o alcance da rubrica."
+        ],
+        [
+          "Cruzar os protocolos de autorização",
+          "O número da rubrica foi lançado no livro de circulação. Abertura e troca de selo exigem outros protocolos, sem assinatura nessa via.",
+          "Conferir a ordem dos eventos",
+          "A autorização precede a abertura. Um ato posterior também pode ocorrer sem autorização."
+        ],
+        [
+          "Repor a grade da matriz",
+          "Os furos de alinhamento situam a rubrica em circulação. As outras duas áreas permanecem vazias.",
+          "Deslocar o formulário uma linha",
+          "A assinatura parece liberar a troca. Os furos e a margem do número de controle deixam de coincidir."
+        ]
+      ],
+      "15": [
+        [
+          "Ler o laudo da base",
+          "A soma é de R$ 480 mil e todas as notas passaram. O campo de autoria da intervenção não pertence ao laudo de recebimento.",
+          "Procurar o último nome assinado",
+          "A assinatura atesta a conferência das notas. A pessoa assinou depois da intervenção."
+        ],
+        [
+          "Ouvir a equipe da base",
+          "“As cédulas eram autênticas e a soma batia. Sobre quem ordenou a intervenção, as versões ainda se contradiziam.”",
+          "Ouvir a defesa da recomposição",
+          "O saldo foi recomposto. Restabelecer o valor não esclarece quem decidiu agir."
+        ],
+        [
+          "Relacionar os processos encerrados",
+          "Montante e autenticidade foram certificados às 9h31. O expediente de responsabilidade continuou em análise.",
+          "Usar a ordem de encerramento",
+          "A última assinatura bancária encerra a conferência, sem decidir a autoria no outro processo."
+        ],
+        [
+          "Permutar os agentes na réplica",
+          "Duas sequências com pessoas distintas resultam nas mesmas séries válidas e R$ 480 mil conferidos. A soma e a autenticação não separam os agentes.",
+          "Recontar o dinheiro uma terceira vez",
+          "A soma permanece igual. A nova contagem examina as cédulas, não a participação de cada pessoa."
         ]
       ]
     }
+  },
+  "pares": {
+    "manha": {
+      "1": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "2": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "3": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "4": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "5": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "6": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "7": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "8": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "9": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "10": [
+        "01",
+        "02",
+        "12",
+        "13",
+        "23"
+      ],
+      "11": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "12": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "13": [
+        "01",
+        "02",
+        "12",
+        "13",
+        "23"
+      ],
+      "14": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "15": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ]
+    },
+    "captura": {
+      "1": [
+        "01",
+        "02",
+        "03",
+        "13",
+        "23"
+      ],
+      "2": [
+        "01",
+        "02",
+        "12",
+        "13",
+        "23"
+      ],
+      "3": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "4": [
+        "01",
+        "02",
+        "03",
+        "13",
+        "23"
+      ],
+      "5": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "6": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "7": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "8": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "9": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "10": [
+        "01",
+        "02",
+        "12",
+        "13",
+        "23"
+      ],
+      "11": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "12": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "13": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "14": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "15": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ]
+    },
+    "imp": {
+      "1": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "13"
+      ],
+      "2": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "3": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "4": [
+        "01",
+        "02",
+        "03",
+        "13",
+        "23"
+      ],
+      "5": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "6": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "7": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "8": [
+        "01",
+        "02",
+        "03",
+        "13",
+        "23"
+      ],
+      "9": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "10": [
+        "01",
+        "02",
+        "12",
+        "13",
+        "23"
+      ],
+      "11": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "12": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "13": [
+        "01",
+        "02",
+        "03",
+        "12",
+        "23"
+      ],
+      "14": [
+        "02",
+        "03",
+        "12",
+        "13",
+        "23"
+      ],
+      "15": [
+        "01",
+        "03",
+        "12",
+        "13",
+        "23"
+      ]
+    }
+  },
+  "limites": {
+    "manha": {
+      "1": {
+        "13": "O coletor e o ensaio explicam o transporte e o limite da balança. Falta saber se a regional já contou o dinheiro."
+      },
+      "2": {
+        "02": "A bainha azul ficou no chão. A foto do carro não mostra a cor da costura junto à alça."
+      },
+      "3": {
+        "01": "As leituras coincidem em 5,1 kg. Falta a posição dessa medida na faixa em vigor."
+      },
+      "4": {
+        "01": "O corte indica que o selo retirado perdeu o uso. Ainda falta ler o selo que entrou."
+      },
+      "5": {
+        "13": "O intervalo foi medido a partir de uma chamada. Falta a hora dessa chamada para datar o fim da contagem."
+      },
+      "6": {
+        "02": "Preparar a folha antes do lote elimina uma pesagem daquela carga. Falta comprovar de qual informação a faixa foi calculada."
+      },
+      "7": {
+        "13": "Os dois testes afastam um vínculo com as notas. Ainda falta identificar qual das embalagens recebeu o selo."
+      },
+      "8": {
+        "01": "A ruptura está datada. Nenhum dos dois registros fixa a hora em que a boca voltou a ficar presa."
+      },
+      "9": {
+        "02": "Há dois registros do saldo de origem. Falta um inventário de destino ou uma medição do fluxo líquido no mesmo lote."
+      },
+      "10": {
+        "03": "As chamadas têm sons parecidos. Falta ligar os dois relatos à mesma transmissão e verificar se alguém viu o fato."
+      },
+      "11": {
+        "01": "As duas fontes recuperam o código da credencial. A outra coluna ainda precisa ser identificada."
+      },
+      "12": {
+        "02": "As séries J e L foram localizadas. Falta identificar qual delas, ou qual terceira série, pertence ao lote 41."
+      },
+      "13": {
+        "03": "O papel pode ter sido reimpresso. A quantidade de entregas físicas depende do registro da bandeja ou de quem recebeu o dinheiro."
+      },
+      "14": {
+        "02": "Os registros mostram o que aconteceu ao cobrir a lente. Falta testar as duas formas de interrupção da gravação."
+      },
+      "15": {
+        "01": "A abertura deveria ser conferida por denominação. Falta ligar o pedido a um dos dois selos."
+      }
+    },
+    "captura": {
+      "1": {
+        "12": "Um valor declarado e uma abertura filmada não revelam o total contado. Procure a contagem efetiva."
+      },
+      "2": {
+        "03": "As duas marcas aparecem na pasta. Nenhuma das duas observações identifica qual chegou intacta ao destino."
+      },
+      "3": {
+        "01": "Os documentos situam a coleta e a anexação. A hora da conferência fica entre elas."
+      },
+      "4": {
+        "12": "Há duas referências à véspera e nenhuma soma de destino. Um valor declarado não substitui o segundo inventário."
+      },
+      "5": {
+        "02": "O saldo final pode ser reproduzido pelos três ensaios. Para escolher um deles, identifique ao menos um fluxo bruto."
+      },
+      "6": {
+        "13": "O saque está bem identificado, mas ainda falta saber se o maço tem marca capaz de ligá-lo à operação."
+      },
+      "7": {
+        "02": "A ordem das duas mensagens não mostra se o motorista usou a mesma leitura. É preciso localizar a fonte do recado."
+      },
+      "8": {
+        "01": "Os dois registros situam a abertura da porta. A contagem só termina quando o novo lacre prende."
+      },
+      "9": {
+        "13": "A regional fechou sem falta. Confira a contagem da véspera antes de decidir se a outra ponta divergia."
+      },
+      "10": {
+        "03": "A imagem deixa o posto fora de vista. Para saber se a folha é uma escala ou um registro de presença, falta identificar o formulário."
+      },
+      "11": {
+        "01": "Os dois relatos indicam uma troca de lacre. Falta demonstrar que o volume continuou o mesmo nas duas etapas."
+      },
+      "12": {
+        "02": "Uma diferença sem a data da conferência não situa o primeiro registro. Procure um marco anterior à coleta."
+      },
+      "13": {
+        "13": "O trecho mostra o lacre novo depois da falha. Falta conferir se havia imagem antes da ruptura."
+      },
+      "14": {
+        "02": "Só se conhece a natureza do termo. A retificação do valor depende da soma recebida."
+      },
+      "15": {
+        "01": "Os documentos confirmam o total recebido. Falta verificar se o arquivo de origem permite imputar a intervenção a alguém."
+      }
+    },
+    "imp": {
+      "1": {
+        "23": "A passagem pela Eclusa e a planta situam os volumes. Para ligar um deles ao grito ainda falta o gesto ou o vestígio no Arquivo Morto."
+      },
+      "2": {
+        "01": "O corte antigo está identificado. Ainda falta saber se a nova marca foi realmente conferida na Eclusa."
+      },
+      "3": {
+        "01": "Ambas confirmam um valor de massa. Nenhuma indica se a equipe já abriu o volume para a contagem."
+      },
+      "4": {
+        "12": "O acréscimo foi quantificado. Sem o inventário anterior ou a soma final ainda não se pode assinar o total."
+      },
+      "5": {
+        "02": "Os totais têm tamanhos diferentes. A soma menor só indica aumento quando se comprova que ela veio antes."
+      },
+      "6": {
+        "13": "A inscrição está visível. Ainda falta verificar se a cinta estava solta, enrolada ou apenas representada no desenho."
+      },
+      "7": {
+        "01": "As duas passagens citam a rota 1. Para decidir se a segunda também cabe, falta medir sua chegada."
+      },
+      "8": {
+        "12": "O horário e a grade deixam duas possibilidades fora do Rack. Falta comparar o enquadramento da entrega com os apoios das duas portas."
+      },
+      "9": {
+        "13": "Uma volta no segundo 76 não data a saída. Consulte o último instante ocupado ou o primeiro quadro vazio."
+      },
+      "10": {
+        "03": "Há pedido de entrega externa. Falta saber se a caixa chegou dessa forma ou se houve mudança de planos."
+      },
+      "11": {
+        "01": "O som coloca a ordem antes da campainha. Falta situar a cadeira no mesmo instante."
+      },
+      "12": {
+        "02": "A largura dos kits foi identificada. Ainda falta ligar esses kits a pessoas diferentes."
+      },
+      "13": {
+        "13": "Uma repetição de digitação é plausível. Falta confirmar quantas baixas o banco realmente efetuou."
+      },
+      "14": {
+        "01": "Há interesse em circular. A autorização poderia ter outro alcance, por isso falta localizar a rubrica no formulário."
+      },
+      "15": {
+        "02": "O valor confere, mas falta conferir o resultado do exame das cédulas antes de definir a única questão ainda aberta."
+      }
+    }
+  },
+  "desfechos": {
+    "manha": [
+      "A central registra a coleta e encaminha a requisição de contagem.",
+      "A equipe isola o invólucro encontrado e acompanha o volume despachado.",
+      "A pesagem entra na ficha de transporte. A composição será conferida na abertura.",
+      "A regional recebe o identificador que deve encontrar na chegada.",
+      "O livro distingue a hora da contagem da hora de recebimento da notícia.",
+      "O setor registra a referência como estimativa e pede uma medida independente.",
+      "A custódia passa a descrever o invólucro. O conteúdo exige outro registro.",
+      "A auditoria restringe a revisão ao intervalo sem lacre.",
+      "A regional corrige a diferença líquida. A circulação de cada maço continua em exame.",
+      "A central conserva um alerta original e vincula a ele as duas ligações.",
+      "O setor de acesso abre uma verificação de quem portava a credencial.",
+      "A equipe anexa a conferência correspondente à remessa antes de comparar saldos.",
+      "A contabilidade impede uma segunda baixa da mesma movimentação.",
+      "A assistência separa o evento elétrico do comando no painel.",
+      "A ata da manhã segue com o pedido de conferência identificado pela remessa."
+    ],
+    "captura": [
+      "A auditoria retira do aviso a afirmação de perda integral no destino.",
+      "A abertura é vinculada ao selo da coleta naquela manhã.",
+      "A ata recupera o horário do fato e separa a chegada do informe.",
+      "A alteração líquida é anexada à auditoria. O total não identifica quem interveio.",
+      "O exercício passa a registrar entradas e saídas em colunas separadas.",
+      "A auditoria retém a imputação até localizar o vínculo que falta.",
+      "O relatório anexa a transmissão à medida original, sem dobrar a conferência.",
+      "A revisão concentra-se no intervalo sem o novo lacre.",
+      "O grupo pede uma segunda conferência do inventário anterior à coleta.",
+      "A escala volta à pasta de designações. A presença precisa de confirmação.",
+      "O grupo preserva os dois fechamentos sem duplicar a quantidade de remessas.",
+      "A auditoria recua a apuração até a última conferência física.",
+      "A ata identifica os trechos preservados e mantém a lacuna da filmagem.",
+      "A central recebe a correção do valor. A autoria permanece sob investigação.",
+      "A equipe encerra a revisão financeira e encaminha a autoria para exame."
+    ],
+    "imp": [
+      "O alerta é vinculado ao objeto que estava no piso.",
+      "A Eclusa recebe os dois registros com a ordem de abertura e fechamento.",
+      "O volume permanece em quarentena até que a contagem esteja disponível.",
+      "A auditoria incorpora o total da abertura filmada à ata.",
+      "O inventário recebe a diferença líquida e separa o valor da autoria.",
+      "A cinta é preservada sem atribuir a ela o trajeto de todo o dinheiro.",
+      "A equipe repete o percurso viável para conferir a margem de tempo.",
+      "A fotografia localiza a caixa. A identidade de quem a recebeu continua aberta.",
+      "O intervalo de ausência vai para a reconstituição dos deslocamentos.",
+      "A equipe pede confirmação do recebimento da peça antes de descartar um álibi.",
+      "A ordem entra na cronologia. O cumprimento ainda precisa ser verificado.",
+      "A perícia mantém duas pessoas em exame antes de atribuir a intervenção.",
+      "O livro corrige a duplicidade preservando a operação original.",
+      "A ata separa quem autorizou o acesso de quem realizou a passagem.",
+      "A mesa pode discutir a reparação sem encerrar a apuração da responsabilidade."
+    ]
   }
 };
   const cor = livro.cor;
@@ -993,44 +2551,80 @@
     casa=livro.modos[o.modo];menu=livro.bancos[casa.banco];
     arquivo=ler(k);
     if(!arquivo || !Array.isArray(arquivo.historico))arquivo={historico:[],seq:0,pares:[],funcao:0};
-    if(!arquivo.atual || turno!==arquivo.atual.turno) nova();
+    // Cada edição dos autos mantém as assinaturas e arquiva esboços incompatíveis.
+    if(arquivo.edicao!==2){
+      const velha=arquivo.atual;
+      if(velha&&!velha.fim&&velha.leads?.length)arquivo.esboco=velha.leads.map(l=>l.texto);
+      arquivo.pares=arquivo.historico.filter(h=>h.pontos===3&&h.par?.length===2).map(h=>h.par.slice().sort().join('/')).filter((x,i,a)=>a.indexOf(x)===i);
+      arquivo.atual=null; arquivo.edicao=2;
+    }
+    if(!arquivo.atual || turno!==arquivo.atual.turno) nova(arquivo.atual?.fim?(arquivo.atual.indice+1)%menu.length:arquivo.atual?.indice);
     else {ficha=arquivo.atual;ficha.turno=turno;salvar();}
     anterior=o.modo==='noite'&&o.anterior?.parecer ? o.anterior:null;
     return resumo();
   }
-  function nova() {
-    ficha=arquivo.atual={turno:chaveTurno(ctx),indice:arquivo.seq%menu.length,leads:[],rascunho:null,decisao:null,confianca:'',fim:false,desvios:0,par:[],operacoes:[],papel:arquivo.funcao};
+  function nova(indice=arquivo.seq%menu.length) {
+    const abertura=Date.now();
+    ficha=arquivo.atual={turno:chaveTurno(ctx),indice,abriu:abertura,leads:[],rascunho:null,decisao:null,confianca:'',fim:false,desvios:0,par:[],operacoes:[],papel:arquivo.funcao};
+    const visitas=arquivo.historico.filter(x=>x.partida===indice+1).length;
+    ficha.olhar=visitas%3;
     face=0;status='';painel=0;mao=null;salvar();
   }
   function dados(){
-    const v=livro.variantes[String(ctx.variante)]||{};
-    const tags=Object.assign({peso:ctx.peso,atraso:ctx.atraso,margem:60-Number(ctx.atraso||0)},v,livro.bio?.[ctx.personalidade]||{});
+    const v=livro.variantes[String(ctx.variante)]||livro.variantes.base||{};
+    const tags=Object.assign({peso:ctx.peso,atraso:ctx.atraso,margem:60-Number(ctx.atraso||0)},v,livro.bio?.[ctx.personalidade]||livro.bio?.guardia||{});
     const preencher=x=>String(x).replace(/\{(\w+)\}/g,(_,ch)=>tags[ch]??'—');
     const card=menu[ficha.indice].map(preencher);
     const ramos=livro.diligencias[casa.banco]?.[ficha.indice+1]?.map(d=>d.map(preencher));
-    return {ramos,q:card[0],fato:card[1],teses:[card[2],card[3],card[8]],obs:card.slice(4,8)};
+    const consequencia=preencher(livro.desfechos[casa.banco][ficha.indice]);
+    return {consequencia,ramos,q:card[0],fato:card[1],teses:[card[2],card[3],card[8]],obs:card.slice(4,8)};
   }
   function origens(){return [...new Set(ficha.leads.map(l=>l.origem))];}
-  function pontosLivres(){return Math.max(0,(casa.tardia?.includes(ficha.indice)?4:3)-ficha.operacoes.length);}
+  function matriz(){return livro.pares[casa.banco][ficha.indice+1];}
+  function codigoPar(a,b){return [a%4,b%4].sort().join('');}
+  function serve(a,b){
+    if(![a,b].every(n=>Number.isInteger(n)&&n>=0&&n<=7)||a===b)return false;
+    // A diligência suplementar acompanha a pista de origem. As quatro
+    // observações iniciais também permitem confrontos entre vias.
+    return a>=4||b>=4 ? a%4===b%4 : matriz().includes(codigoPar(a,b));
+  }
+  function fragilidade(par=ficha.par){
+    if(par.length<2)return 'Há apenas uma origem citada.';
+    if(serve(...par))return '';
+    if(par.some(n=>n>=4))return 'A diligência complementar precisa acompanhar a pista que deu origem à verificação.';
+    return livro.limites[casa.banco][ficha.indice+1][codigoPar(...par)]||'As duas pistas deixam a mesma questão em aberto.';
+  }
+  function orcamento(){
+    const o=origens(),semPar=o.length>0&&!o.some(a=>o.some(b=>serve(a,b)));
+    if(!ficha.reserva&&semPar&&ficha.operacoes.length>=3)ficha.reserva=true;
+    return (casa.tardia?.includes(ficha.indice)||ficha.desvios>=2||ficha.reserva?4:3)+(ficha.extra||0);
+  }
+  function pontosLivres(){return Math.max(0,orcamento()-ficha.operacoes.length);}
   function chave(i){return (ficha.indice+1)+'·'+['M','T','L','E'][i%4]+(i>=4?'2':'');}
   function tituloFonte(i){return i<4?fonte[i]:dados().ramos[i-4][0];}
   function resumo(){
     if(!ficha) return {estado:'aberto',parecer:'',pontos:0,origens:[],rota:'',confianca:''};
     const card=dados(),o=origens(),assinado=ficha.decisao!=null;
-    const valido=assinado && ficha.decisao===0 && ficha.par.length===2 && ficha.par.every(i=>o.includes(i)) && ficha.par[0]!==ficha.par[1];
+    const valido=assinado && ficha.decisao===0 && ficha.par.length===2 && ficha.par.every(i=>o.includes(i)) && serve(...ficha.par);
     const estado=!assinado?'aberto':!valido&&ficha.decisao!==0?'rever':valido?'sustentado':'hipotese';
     return {estado,parecer:assinado?card.teses[ficha.decisao]:'',pontos:valido?3:0,origens:o.map(chave),rota:rotas[o[0]]||'',confianca:ficha.confianca,
       pergunta:card.q,partida:ficha.indice+1,perfil:funcoes[ficha.papel],desvios:ficha.desvios,acoes:ficha.operacoes.length,
       hipotese:ficha.rascunho==null?'':card.teses[ficha.rascunho],revisao:assinado&&ficha.rascunho!==null&&ficha.decisao!==ficha.rascunho,
-      par:ficha.par.map(chave),inedito:!!ficha.inedito};
+      par:ficha.par.map(chave),inedito:!!ficha.inedito,limite:assinado?fragilidade():'',
+      efeito:!assinado?'':valido?card.consequencia:ficha.decisao===0?'A providência fica suspensa até comprovar o que falta.':'A mesa devolve a conclusão para revisão. Os registros continuam válidos.',
+      fez:ficha.usou||'',oficina:ficha.oficina||null,entrada:ficha.abriu,certezaInicial:ficha.antes||'',
+      angulo:perspectiva().nome,consultas:ficha.leads.map(l=>l.hora),orcamento:orcamento()};
   }
   function gravarAta() {
     if(ficha.fim || ficha.decisao==null)return;
-    const r=resumo(), par=ficha.par.slice().sort().join('/');
+    const r=resumo(), par=r.par.slice().sort().join('/');
     if(r.pontos===3 && !arquivo.pares.includes(par)){ficha.inedito=true;arquivo.pares.push(par);}
     ficha.fim=true;
-    const entry={...resumo(),fontes:ficha.leads.map(l=>({chave:chave(l.origem),titulo:l.eco?'Pista inconclusiva':tituloFonte(l.origem),nota:l.texto})),caminho:ficha.operacoes.slice(),hora:Date.now()};
-    arquivo.historico.push(entry);arquivo.historico=arquivo.historico.slice(-30);arquivo.seq++;salvar();
+    const entry={...resumo(),fontes:ficha.leads.map(l=>({chave:chave(l.origem),titulo:l.eco?'Pista inconclusiva':tituloFonte(l.origem),nota:l.texto})),caminho:ficha.operacoes.slice(),hora:Date.now(),registro:ficha.diario||{},provisorio:ficha.provisorio||'',reuso:!!ficha.reuso};
+    arquivo.historico.push(entry);arquivo.historico=arquivo.historico.slice(-90);arquivo.seq++;
+    arquivo.validas??={};
+    if(entry.pontos===3)arquivo.validas[ficha.indice]=true;
+    salvar();
   }
   function fecharPartida(){
     if(!ctx)return resumo();
@@ -1049,10 +2643,14 @@
       'O total do relatório coincide com o primeiro registro. A planilha apenas importou a mesma linha.',
       'O laudo reproduz o resultado anterior. A oficina não repetiu o ensaio com outro controle.'
     ][i]) : i>=4 ? card.ramos[i-4][1] : card.obs[i];
-    ficha.leads.push({origem:i,eco,texto});
+    ficha.leads.push({origem:i,eco,texto,hora:Date.now()});
     ficha.operacoes.push((eco?'via ':'')+chave(i));
+    if(i<4)ficha.foco=i;
     if(eco)ficha.desvios++;
-    status=eco?(pontosLivres()?'Essa pista não acrescenta uma origem.':'Consultas esgotadas. Confira as origens antes de assinar.'):'';
+    if(ficha.operacoes.length===1)ficha.primeira=i;
+    status=eco?(pontosLivres()?'A pista abriu um desvio. A origem ainda precisa de confirmação.':'Consultas esgotadas. Confira as origens antes de assinar.'):'';
+    if(eco&&ficha.desvios===2)status+=' Uma consulta de revisão foi reservada.';
+    if(ficha.operacoes.length===3&&pontosLivres()&&ficha.reserva)status='Ainda falta um confronto pertinente. Uma consulta de revisão foi reservada.';
     etapa='campo';painel=1;mao=null;delete ficha.minuta;salvar();
   }
   function redigir(i){
@@ -1065,7 +2663,14 @@
     if(ficha.fim || mao===null || !ficha.confianca || !ficha.par.length || bloqueio)return;
     bloqueio=true;ficha.decisao=mao;gravarAta();etapa='fim';bloqueio=false;
   }
+  function esperaAnexo(n=ficha.indice){
+    return !!(casa.requerAnexo?.includes(n+1)&&livro.variantes[ctx.variante]?.tardia&&typeof ctx.anexo==='function'&&!ctx.anexo());
+  }
+  function falta(n){
+    return typeof ctx.capitulo==='function'?Math.max(0,Number(casa.minimo?.[n]||0)-Number(ctx.capitulo()||0)):0;
+  }
   function marcos(){
+    if(esperaAnexo())return 100;
     if(typeof ctx.capitulo!=='function')return 0;
     return Math.max(0,Number(casa.minimo?.[ficha.indice]||0)-Number(ctx.capitulo()||0));
   }
@@ -1077,18 +2682,158 @@
   }
   function relatorio(x){
     const nomes={aberto:'Em aberto',rever:'Rever conclusão',hipotese:'Hipótese sem confronto',sustentado:'Conclusão sustentada'};
-    return '<div class="label">'+nomes[x.estado]+' · '+x.pontos+'/3</div>'+bloco(x.parecer)+inf([x.perfil,x.rota,x.confianca,x.par?.length?'Fontes citadas '+x.par.join(' + '):''].filter(Boolean).join(' · '));
+    return '<div class="label">'+nomes[x.estado]+' · '+x.pontos+'/3</div>'+bloco(x.parecer)+inf([x.perfil,x.rota,x.confianca,x.par?.length?'Fontes citadas '+x.par.join(' + '):''].filter(Boolean).join(' · '))+
+      (x.limite?inf(x.limite):'')+(x.efeito?'<div class="retorno">'+escape(x.efeito)+'</div>':'')+
+      (x.fez?inf('Contribuição · '+x.fez):'')+(x.oficina?inf(x.oficina.modo+' · '+x.oficina.observacao):'');
   }
   function opcoes(card){
     return '<div class="stack">'+misturar([0,1,2],k+'|'+arquivo.seq).map(i=>bot('t'+i,escape(card.teses[i]),mao===i?'ativo':'')).join('')+'</div>';
   }
   function historico(){
-    return '<h2>Memória do caso</h2>'+inf('Neste aparelho · '+arquivo.seq+' pareceres · '+arquivo.pares.length+' pares de rotas distintos.' )+
+    return '<h2>Memória do caso</h2>'+painelSerie()+(arquivo.esboco?'<details><summary>Anotações da edição anterior</summary>'+arquivo.esboco.map(bloco).join('')+'</details>':'')+inf('Neste aparelho · '+arquivo.seq+' pareceres · '+arquivo.pares.length+' pares de rotas distintos.' )+
     (!arquivo.historico.length?bloco('Seu primeiro parecer ficará aqui. Você pode consultar os anteriores sem gastar uma ação.'):
     arquivo.historico.slice().reverse().map(x=>'<details><summary>'+escape(x.partida+' · '+x.pergunta)+'</summary>'+relatorio(x)+
-    inf('Primeira leitura · '+x.hipotese)+inf((x.revisao?'Revisão · ':'')+x.acoes+' ações · '+x.desvios+' desvios')+x.fontes.map(l=>bloco(l.chave+' · '+(l.titulo?l.titulo+' · ':'')+l.nota)).join('')+'</details>').join(''))+
-    bot('campo','Voltar à pergunta','prim');
+    inf('Primeira leitura · '+x.hipotese)+inf((x.revisao?'Revisão · ':'')+x.acoes+' ações · '+x.desvios+' desvios')+(x.registro?.lembranca?inf('Antes de investigar · '+x.registro.lembranca):'')+(x.registro?.motivo?inf('Justificativa · '+x.registro.motivo):'')+(x.registro?.valor?inf('Defendi · '+x.registro.valor):'')+x.fontes.map(l=>bloco(l.chave+' · '+(l.titulo?l.titulo+' · ':'')+l.nota)).join('')+'</details>').join(''))+
+    bot('campo','Voltar à pergunta','prim')+bot('baixar','Salvar meu histórico em JSON','sec');
   }
+  // Cada mediador quer preservar algo. Muda a ordem da consulta, nunca o fato.
+  const interesses={
+    costa:[['A responsável pela casa','“Se essa história circular, alguém pode perder uma casa. Mostre primeiro o que foi visto.”'],
+    ['O encarregado do inventário','“Preciso entregar o inventário hoje. O que é possível registrar sem adivinhar?”'],
+    ['A vizinha','“Conheço essa rotina há anos. Tenho medo de tomar o costume por prova.”']],
+    banco:[['A responsável pela remessa','“A agência espera uma resposta rápida. Quanto desta história posso confirmar?”'],
+    ['O conferente','“Assino pelo que contei. Quero entender o que passou pelo controle.”'],
+    ['A representante da equipe','“Um erro no relatório pode custar um emprego. Qual hipótese ainda cabe?”']],
+    eco:[['A guardiã do acervo','“Eu prometi preservar as lembranças. Investigue sem abrir o conteúdo pessoal.”'],
+    ['O supervisor de turno','“Preciso restabelecer a operação. Qual etapa já está comprovada?”'],
+    ['A representante da equipe','“Conheço quem trabalha aqui. Não quero que minha confiança substitua o registro.”']]
+  };
+  function perspectiva(){
+    const p=interesses[livro.id][(ficha.indice+ficha.olhar+(ctx.modo==='noite'?1:ctx.modo==='solo'?2:0))%3];
+    return {nome:p[0],frase:p[1]};
+  }
+  function voz(){
+    const p=perspectiva();
+    return '<details class="voz"><summary>'+escape(p.nome)+' · ouvir a preocupação</summary>'+bloco(p.frase)+inf('Fala de contexto. Não conta como prova.')+'</details>';
+  }
+  function certeza(){
+    return '<div class="pills"><span class="mi">Primeira leitura</span>'+['Com ressalva','Com segurança'].map((x,i)=>bot('g'+i,x,ficha.antes===x?'ativo':'')).join('')+'</div>';
+  }
+  const recursos=['Mapear as diligências','Contestar minha hipótese','Rastrear a procedência','Recuperar uma consulta','Protocolar minuta'];
+  const ajuda=['Veja as quatro verificações possíveis antes de escolher onde gastar sua próxima ação.',
+    'Registre uma explicação rival e abra uma verificação independente da primeira pista sem consumir outra ação.',
+    'Identifique os registros derivados e confira o alcance do par antes de assinar.',
+    'Reconstrua a ordem de consulta e recupere o custo de um desvio.',
+    'Registre a primeira versão e reserve uma consulta adicional para a retificação.'];
+  function diario(id,legenda){
+    return '<details class="anotar"><summary>'+escape(legenda)+'</summary><label class="mi">Anotação opcional neste aparelho<textarea data-nota="'+id+'" rows="2" maxlength="240" placeholder="Escreva aqui…">'+escape(ficha.diario?.[id]||'')+'</textarea></label></details>';
+  }
+  function escrever(e){
+    const n=e.target?.dataset?.nota;
+    if(!ficha||!['lembranca','motivo','interesse','clareza','participacao','proxima','valor'].includes(n))return;
+    const val=String(e.target.value||'').slice(0,240);
+    if(ficha.fim){
+      const ultima=arquivo.historico.at(-1);
+      if(ultima?.entrada!==ficha.abriu)return;
+      (ultima.registro??={})[n]=val;
+    }
+    (ficha.diario??={})[n]=val;salvar();
+  }
+  function introducao(){
+    const visto=arquivo.historico.filter(x=>x.partida===ficha.indice+1).at(-1);
+    return '<div class="preparar">'+(visto?inf('Você já examinou esta dúvida. A ata anterior continua no histórico.'):'')+
+      diario('lembranca','O que lembra?')+
+      bot('escolher','Outra pergunta','sec')+'</div>';
+  }
+  function painelSerie(){
+    const hs=arquivo.historico;
+    const cont=rotas.map(r=>hs.filter(h=>h.rota===r).length);
+    return '<div class="curso"><strong>'+Object.keys(arquivo.validas||{}).length+' de 15</strong> dúvidas sustentadas neste caso'+
+      '<div class="faixa">'+menu.map((_,i)=>'<i class="'+(arquivo.validas?.[i]?'sim':hs.some(h=>h.partida===i+1)?'talvez':'')+'"></i>').join('')+'</div></div>'+
+      (hs.length?inf(rotas.map((v,i)=>v+' '+cont[i]).join(' · ')):'');
+  }
+  function escolher(){
+    return '<h2>O mesmo caso, outra pergunta</h2>'+painelSerie()+inf('As atas e as observações ficam disponíveis no Histórico. Cada nova pergunta tem seu próprio limite de consultas.')+
+      '<div class="stack perguntas">'+menu.map((l,i)=>{
+        const cap=falta(i),t=esperaAnexo(i);
+        const texto=cap?'A partir do capítulo '+casa.minimo[i]:t?'Aguardando o termo da tarde':l[0].replace(/\{(\w+)\}/g,(_,n)=>livro.variantes[ctx.variante]?.[n]||'…');
+        return bot('q'+i,'<b>'+String(i+1).padStart(2,'0')+'</b> '+escape(texto)+(arquivo.validas?.[i]?' · ✓':''),i===ficha.indice?'ativo':'',!!(cap||t));
+      }).join('')+'</div>'+bot('campo','Voltar','sec');
+  }
+  function contribuicao(){
+    const f=ficha;
+    if(f.papel===0)return dados().ramos.map((r,i)=>bloco(rotas[i]+' · '+r[0])).join('');
+    if(f.papel===1)return bloco('Leitura rival · '+dados().teses[f.rival]);
+    if(f.papel===2)return f.leads.map(l=>inf(chave(l.origem)+' · '+(l.eco?'derivada, sem nova origem':tituloFonte(l.origem)))).join('');
+    if(f.papel===3)return bloco('Ordem de abertura · '+f.operacoes.join(' → '))+inf('Um desvio foi recuperado. O histórico conserva o custo.');
+    return bloco('Minuta · '+f.provisorio)+inf('Uma consulta ficou reservada para revisão.');
+  }
+  function contribuir(){
+    const f=ficha, papel=f.papel;
+    const anterior=anotacao();
+    let acao=bot('papel',recursos[papel],'sec',papel===3&&!f.desvios);
+    if(papel===1){
+      const reserva=(f.primeira??0)+4;
+      acao=origens().includes(reserva)?inf('A verificação independente já foi feita.'):
+        '<div class="stack">'+misturar([0,1,2].filter(i=>i!==f.rascunho),k+f.indice).map(i=>bot('b'+i,escape(dados().teses[i]))).join('')+'</div>';
+    }
+    return '<details class="oficio" '+(f.usou&&f.mostrar?'open':'')+'><summary>'+funcoes[papel]+' · '+(f.usou?'contribuição registrada':recursos[papel])+'</summary>'+
+      inf(ajuda[papel])+(f.usou?contribuicao():acao)+'</details>'+
+      (anterior?bot('trazer','Recuperar registro já consultado · '+anterior.chave,'sec'):'');
+  }
+  function especial(rival){
+    const f=ficha;
+    if(f.usou||f.rascunho===null||f.fim)return;
+    if(f.papel===1){
+      if(![0,1,2].includes(rival)||rival===f.rascunho||origens().includes(f.primeira+4))return;
+      f.rival=rival;f.extra=1;lancar(f.primeira+4);
+    }else if(f.papel===3){
+      if(!f.desvios)return;
+      f.extra=1;
+    }else if(f.papel===4){f.provisorio=dados().teses[f.rascunho];f.extra=1;}
+    f.usou=recursos[f.papel];f.mostrar=true;
+    status=funcoes[f.papel]+' · '+f.usou;salvar();
+  }
+  function anotacao(){
+    if(ficha.reuso||ficha.fim||!origens().length)return;
+    const card=dados();
+    for(const h of arquivo.historico.slice().reverse()){
+      if(h.partida!==ficha.indice+1||h.pergunta!==card.q)continue;
+      for(const l of h.fontes||[]){
+        const i=card.obs.findIndex((t,j)=>t===l.nota&&chave(j)===l.chave);
+        if(i>=0&&!origens().includes(i))return {...l,i};
+      }
+    }
+  }
+  function recuperar(){
+    const a=anotacao();if(!a)return;
+    ficha.reuso=true;
+    ficha.leads.push({origem:a.i,texto:a.nota,hora:Date.now(),arquivo:true});
+    ficha.foco=a.i;status='Origem recuperada da sua ata anterior. Nenhuma consulta gasta.';painel=1;salvar();
+  }
+  function depois(){
+    const p=perspectiva();
+    const valores={
+      costa:[['Conservar o nome em sigilo','Dar acesso ao inventário'],['Manter o quarto como está','Ouvir quem precisa dele'],['Informar a família agora','Aguardar nova vistoria']],
+      banco:[['Avisar a equipe agora','Aguardar a auditoria'],['Preservar a identidade','Ouvir o responsável em separado'],['Priorizar a restituição','Reconstituir primeiro a operação']],
+      eco:[['Preservar o sigilo da lembrança','Pedir consentimento para o exame'],['Reabrir a torre','Concluir a perícia antes'],['Informar a equipe','Ouvir a pessoa afetada primeiro']]
+    }[livro.id][(ficha.indice+ficha.olhar)%3];
+    const escala=(id,t)=>'<label>'+t+'<select data-nota="'+id+'"><option value="">—</option>'+[1,2,3,4,5].map(x=>'<option '+(String(x)===ficha.diario?.[id]?'selected':'')+'>'+x+'</option>').join('')+'</select></label>';
+    return '<details class="opinar"><summary>Decisão da mesa e avaliação</summary>'+bloco(p.frase)+
+      '<label>Que prioridade você defenderia?<select data-nota="valor"><option value="">Deixar em aberto</option>'+valores.map(x=>'<option '+(ficha.diario?.valor===x?'selected':'')+'>'+escape(x)+'</option>').join('')+'</select></label>'+inf('O debate é facultativo e não muda os pontos.')+
+      inf('Sua avaliação é opcional e fica neste aparelho. De 1 (pouco) a 5 (muito).')+
+      escala('clareza','Entendi as consequências')+escala('participacao','Minha ação fez diferença')+escala('interesse','Quero voltar ao caso')+
+      diario('proxima','O que tentaria de outro jeito?')+'</details>';
+  }
+  function exportar(){
+    if(!w.Blob||!w.URL?.createObjectURL){status='O navegador não permite baixar o histórico aqui.';desenhar();return;}
+    const dados={jogo:livro.id,modalidade:ctx.modo,versao:2,pareceres:arquivo.historico};
+    const a=w.document.createElement('a');
+    a.href=w.URL.createObjectURL(new w.Blob([JSON.stringify(dados,null,2)],{type:'application/json'}));
+    a.download='MOSAICO-'+livro.id+'-'+ctx.modo+'.json';a.click();
+    setTimeout(()=>w.URL.revokeObjectURL(a.href),15000);
+  }
+
   function modelo(){
     const i=face, tipo=casa.banco==='casa'&&ficha.indice===0?'convites':livro.id;
     const rot=acesso2D?0:i*-90;
@@ -1099,29 +2844,38 @@
       '<div class="stack">'+bot('plano',acesso2D?'Girar em 3D':'Vistas em 2D','alt')+
       '<div class="label">'+fonte[i]+'</div>'+
       '<p>'+escape(tipo==='convites'?['Inspecione os canhotos do portão.','Pergunte a quem conferiu os convites.','Compare as chegadas com o turno da equipe.','Separe os originais das cópias da cozinha.'][i]:casa.gestos[i])+'</p>'+bot('p'+i,olhou?'Ver fonte '+chave(i):'Consultar · 1 ação','prim',!olhou&&!pontosLivres())+'</div></div>'+
-      '<div class="pills">'+rotas.map((t,j)=>bot('f'+j,(origens().includes(j)?'✓ ':'')+t,i===j?'ativo':'')).join('')+'</div>';
+      '<div class="pills vias">'+rotas.map((t,j)=>bot('f'+j,(origens().includes(j)?'✓ ':'')+t,i===j?'ativo':'')).join('')+'</div>';
   }
   // Uma só origem. Mudar o ângulo, remover a capa ou voltar na linha do tempo
   // nunca conta como outra testemunha. O texto dá a mesma leitura na vista 2D.
   function bancada(){
-    const n=ficha.indice, b=casa.banco, dadosCaso=livro.variantes[ctx.variante]||{};
-    if(!origens().some(i=>i===0||i===3))return '';
-    let tit='',rot=[],vis=[],tipo=livro.id;
-    if(b==='imp' && tipo==='costa' && n===0){
-      tit='Esboços do vigia';rot=['1º clarão','2º clarão','3º clarão'];
-      vis=['Contorno à esquerda, sem feições','Vidro encoberto pela onda','Contorno à direita, sem feições'];
-    }else if(b==='casa' && n===0){
-      tipo='convites';tit='Controle da entrada';rot=['Frente','Verso'];
-      vis=['Três pares de canhotos','Caixa de crachás da equipe à parte'];
-    }else if(tipo==='banco' && ((b==='manha' && n===3)||(b==='captura' && n===1)||(b==='imp' && n===1))){
-      tit='Lacre e invólucro';rot=['Sob a dobra','Comparar a saída'];
-      vis=['Removido · '+(b==='imp'?'ML-8842':dadosCaso.antigo),'Despachado · '+(b==='imp'?'ML-8847':dadosCaso.novo)];
-    }else if(tipo==='eco' && n===4){
-      tit='Mídias sem a capa';rot=['Pessoal','Distribuidor'];
-      vis=['18 g · contatos separados',(18+Number(ctx.peso))+' g · ponte de cobre'];
-    }else return '';
-    const j=Math.min(ficha.pos||0,vis.length-1);
-    return '<details class="bancada"><summary>Examinar · '+escape(tit)+'</summary><div class="label">'+tit+' · inspeção</div><div class="mesa"><div class="arte '+tipo+' a'+([0,2,1][j])+' vista'+j+'" aria-hidden="true"><i></i><i></i><i></i><i></i></div><strong>'+escape(vis[j])+'</strong></div><div class="pills">'+rot.map((r,i)=>bot('z'+i,r,i===j?'ativo':'')).join('')+'</div></details>';
+    const n=ficha.indice, b=casa.banco;
+    if(!origens().length)return '';
+    if(b==='casa' && n===0){
+      return '<details class="bancada"><summary>Examinar o controle da entrada</summary><div class="mesa"><div class="arte convites a0" aria-hidden="true"><i></i><i></i><i></i><i></i></div><strong>'+escape(ficha.pos?'Crachás da equipe em separado':'Três pares de canhotos')+'</strong></div><div class="pills">'+bot('z0','Frente')+bot('z1','Verso')+'</div></details>';
+    }
+    const cena=cenaAtual();
+    if(!cena)return '';
+    return '<div class="pericia">'+bot('oficina',cena,'sec')+(ficha.oficina?inf(ficha.oficina.observacao):'')+'</div>';
+  }
+  function cenaAtual(){
+    const n=ficha.indice,b=casa.banco;
+    if(livro.id==='costa'&&b==='imp'&&n===0)return 'Reconstituir os clarões';
+    if(livro.id==='banco'&&((b==='manha'&&n===3)||(b==='captura'&&n===1)||(b==='imp'&&n===1)))return 'Sobrepor os lacres';
+    if(livro.id==='eco'&&n===4)return 'Inspecionar os dois suportes';
+    return '';
+  }
+  function oficina(){
+    if(!cenaAtual()||!origens().length||marcos())return;
+    const v=livro.variantes[ctx.variante]||{},sessao=ficha;
+    abrirOficina({tipo:livro.id,antigo:v.antigo||'ML-8842',novo:v.novo||'ML-8847',peso:ctx.peso,plano:!!acesso2D,aoFechar:r=>{
+      if(ficha!==sessao||!dialog.open)return;
+      if(r?.concluida&&!ficha.fim){
+        ficha.oficina={modo:r.modo,observacao:r.observacao};
+        status='Observação guardada. A maquete conserva a origem da pista.';salvar();
+      }
+      desenhar(true);root.querySelector('[data-a=oficina]')?.focus();
+    }});
   }
   function notas(){
     return ficha.leads.map(l=>'<div class="nota"><div class="label">'+chave(l.origem)+' · '+(l.eco?'Pista inconclusiva':escape(tituloFonte(l.origem)))+'</div><p>'+escape(l.texto)+'</p></div>').join('');
@@ -1130,22 +2884,23 @@
     if(!root||!dialog||!dialog.open||!ctx)return;
     const c=dados(),o=origens(),livres=pontosLivres(),f=ficha;
     const contador=()=>'<div class="row"><strong>'+livres+' '+(livres===1?'ação restante':'ações restantes')+'</strong>'+(livres&&!painel?bot('notas','Anotações ('+f.leads.length+')','alt'):'')+'</div>';
-    const papel=()=>'<details class="papel"><summary>'+funcoes[f.papel]+' · mudar papel</summary><div class="pills">'+funcoes.map((s,i)=>bot('r'+i,s,i===f.papel?'ativo':'')).join('')+'</div>'+inf(dicas[f.papel])+'</details>';
-    if(f.fim && etapa!=='arquivo' && etapa!=='nova')etapa='fim';
+    const papel=()=>'<details class="papel"><summary>'+funcoes[f.papel]+' · mudar papel</summary><div class="pills">'+funcoes.map((s,i)=>bot('r'+i,s,i===f.papel?'ativo':'')).join('')+'</div>'+inf(ajuda[f.papel])+'</details>';
+    if(f.fim && !['arquivo','nova','escolher'].includes(etapa))etapa='fim';
     let body='',intro='';
     if(etapa==='arquivo')body=historico();
+    else if(etapa==='escolher'){body=escolher();}
     else if(marcos()>0 && !f.fim){
-      body='<h2>Registro ainda lacrado</h2>'+bloco('Esta pergunta depende do capítulo '+casa.minimo[f.indice]+'. Volte ao caderno quando a cena acontecer.')+bot('x','Voltar ao jogo','prim');
+      body='<h2>Registro ainda lacrado</h2>'+bloco(esperaAnexo()?'A regional ainda precisa comunicar a contagem. Consulte o termo na revisão da tarde antes de assinar.':'Esta pergunta depende do capítulo '+casa.minimo[f.indice]+'. Volte ao caderno quando a cena acontecer.')+bot('escolher','Ver perguntas disponíveis','sec')+bot('x','Voltar ao jogo','prim');
     }else if(etapa==='fim'){
       const x=resumo();
-      body='<h2>'+escape(c.q)+'</h2>'+relatorio(x)+
+      body='<h2>'+escape(c.q)+'</h2><section class="lado-ata">'+relatorio(x)+
       (x.estado==='sustentado'?bloco(x.revisao?'Você reviu a primeira leitura. A ata conserva as duas versões.':'O par citado sustenta esta leitura.')+
         (f.inedito?inf('Novo par de rotas registrado no caderno.'):''):
-        bloco(x.estado==='hipotese'?'A afirmação é compatível com o caso. Para sustentá-la faltou citar uma segunda origem independente.':'O confronto permite registrar o seguinte. '+c.teses[0])+
-        inf(x.estado==='hipotese'?x.desvios?'O segundo documento repassou sua hipótese. Os dois registros têm a mesma origem e contam uma vez.':'Tente conferir a fonte por outro caminho na próxima investigação.':'A primeira interpretação precisa de revisão. '+ (c.obs.find((_,i)=>!o.includes(i)) || 'Confira as fontes.')))+
-      '<details><summary>Conferir as quatro vias</summary>'+c.obs.map((obs,i)=>bloco(fonte[i]+' · '+obs)).join('')+'</details>'+
+        bloco(x.estado==='hipotese'?'Sua hipótese é compatível com o caso, mas o par citado não resolve a questão.':'O confronto permite registrar o seguinte. '+c.teses[0])+
+        inf(x.estado==='hipotese'?x.desvios&&f.par.length<2?'O segundo documento repassou sua hipótese. Os dois registros têm a mesma origem e contam uma vez.':'Tente conferir a fonte por outro caminho na próxima investigação.':'A primeira interpretação precisa de revisão. Observe de novo o alcance das fontes citadas.'))+
+      '</section><section class="lado-controle"><details><summary>Rever as fontes consultadas</summary>'+notas()+'</details>'+depois()+
       inf('A ata está salva. O placar principal do jogo continua separado.')+
-      bot('x','Voltar ao jogo','prim')+bot('mais',arquivo.seq%15===0?'Reabrir a série':'Reabrir o caso com outra pergunta','sec');
+      (x.estado!=='sustentado'?bot('rever','Reinvestigar esta dúvida','prim'):'')+bot('x','Voltar ao jogo','prim')+bot('mais','Próxima pergunta','sec')+bot('escolher','Reabrir por outra perspectiva','sec')+'</section>';
     }else if(etapa==='nova'){
       body='<h2>Reabrir o mesmo caso?</h2>'+bloco('As provas anteriores ficam no histórico. A pergunta e o orçamento de ações mudam. A próxima ata substitui o parecer ativo para esta etapa.')+
         bot('iniciar','Investigar a próxima dúvida','prim')+bot('ata','Manter o parecer','sec');
@@ -1154,18 +2909,20 @@
       if(etapa==='ata'){
         intro='<h2>'+escape(c.q)+'</h2>';
         const citadas=f.par.length;
-        body='<details><summary>Rever as anotações ('+f.leads.length+')</summary>'+notas()+'</details>'+
+        body='<section class="lado-ata"><details><summary>Rever as anotações ('+f.leads.length+')</summary>'+notas()+'</details>'+
           '<h3>O que entra na ata?</h3>'+opcoes(c)+
-          '<h3>Quais fontes sustentam a frase? · '+citadas+'/2</h3>'+
+          '</section><section class="lado-controle"><h3>Quais fontes sustentam a frase? · '+citadas+'/2</h3>'+
           '<div class="pills fontes">'+o.map(x=>bot('v'+x,(f.par.includes(x)?'✓ ':'')+chave(x)+' '+escape(tituloFonte(x)),f.par.includes(x)?'ativo':'')).join('')+'</div>'+
-          (citadas<2?inf('Com uma única origem, a assinatura vale como hipótese.'):'')+
+          (o.some(i=>i>=4)?inf('Cite uma diligência extra junto da pista da mesma via ou combine duas pistas iniciais.'):'' )+
+          (citadas<2?inf('Com uma única origem, a assinatura vale como hipótese.'):f.papel===2&&f.usou?inf(fragilidade()||'As duas origens cobrem aspectos complementares.'):'')+
+          diario('motivo','Que fato sustenta a conclusão?')+
           '<div class="pills">'+['Com ressalva','Com segurança'].map((t,j)=>bot('c'+j,t,f.confianca===t?'ativo':'')).join('')+'</div>'+
-          bot('assinar',citadas===1?'Assinar apenas como hipótese':'Assinar e encerrar esta dúvida','prim',mao==null||!f.confianca||!citadas)+bot('campo','Retomar investigação','sec');
+          bot('assinar',citadas===1?'Assinar apenas como hipótese':'Assinar e encerrar esta dúvida','prim',mao==null||!f.confianca||!citadas)+bot('campo','Retomar investigação','sec')+'</section>';
       }else if(!o.length){
         if(anterior)body+='<details><summary>Despacho da manhã</summary>'+bloco(anterior.parecer)+'</details>';
-        body+='<div class="row"><strong>Qual pista investigar?</strong><span class="label">'+livres+' ações</span></div>'+modelo()+papel();
+        body+='<div class="row"><strong>Qual pista investigar?</strong><span class="label">'+livres+' ações</span></div>'+modelo()+papel()+introducao();
       }else if(f.rascunho==null){
-        body=notas()+'<h3>Qual é sua primeira hipótese?</h3>'+inf('Você pode mudar de ideia depois de conferir outra fonte.')+opcoes(c)+bancada();
+        body=notas()+voz()+'<h3>Qual é sua primeira hipótese?</h3>'+certeza()+inf('Você pode mudar de ideia depois de conferir outra fonte.')+opcoes(c)+bancada();
       }else {
         intro='<div class="label">'+escape(casa.nome)+' · '+(f.indice+1)+'/15</div><h2>'+escape(c.q)+'</h2>';
         body=contador();
@@ -1176,17 +2933,18 @@
             body+='<div class="nota"><div class="label">'+chave(ult.origem)+' · '+(ult.eco?'Pista inconclusiva':escape(tituloFonte(ult.origem)))+'</div><p>'+escape(ult.texto)+'</p></div><details><summary>Rever todas as pistas ('+f.leads.length+')</summary>'+notas()+'</details>';
           }else body+=notas();
           if(livres){
-            const i=o.filter(j=>j<4).at(-1);
+            const i=o.filter(j=>j<4).includes(f.foco)?f.foco:o.filter(j=>j<4).at(-1);
             const isDup=f.leads.some(l=>l.eco&&l.origem===i);
             const r=c.ramos?.[i];
             const acts=[];
+            if(o.filter(j=>j<4).length>1)body+='<div class="pills">'+o.filter(j=>j<4).map(j=>bot('u'+j,rotas[j],i===j?'ativo':'')).join('')+'</div>';
             if(r&&!o.includes(i+4))acts.push(bot('p'+(i+4),escape(r[0])+' · 1 ação'));
             if(!isDup&&(o.length>=2||livres>1))acts.push(bot('e'+i,escape(r?.[2]||deriva[i])+' · 1 ação'));
             body+='<div class="stack">'+misturar(acts,k+f.indice+o.length).join('')+'</div>'+bot('outra','Explorar outra via','prim');
           }else body+=inf('As consultas terminaram. Você ainda pode rever as provas e assinar.');
 
         }
-        body+=bot('ata','Redigir parecer',!livres?'prim':'sec')+bancada();
+        body+=bot('ata','Redigir parecer',!livres?'prim':'sec')+bancada()+contribuir();
         if(typeof ctx.maquete==='function' && (!ctx.liberada || ctx.liberada()))body+=bot('maquete','Explorar a maquete do jogo','sec');
         body+='<details><summary>Minha hipótese · '+funcoes[f.papel]+'</summary>'+bloco(c.teses[f.rascunho])+inf(dicas[f.papel])+bloco(c.fato)+'</details>';
       }
@@ -1206,14 +2964,27 @@
   function agir(a){
     if(!ctx||!a)return;
     const i=Number(a.slice(1)),op=a[0];
+    ficha.mostrar=false;
     status='';
     if(a==='x')return sair();
+    if(a==='baixar')return exportar();
+    if(a==='rever'&&ficha.fim){nova(ficha.indice);etapa='campo';desenhar();return;}
+    if(a==='escolher'&&(ficha.fim||!ficha.leads.length)){etapa='escolher';desenhar();return;}
+    if(etapa==='escolher'&&op==='q'&&Number.isInteger(i)&&i>=0&&i<menu.length&&!falta(i)&&!esperaAnexo(i)&&(ficha.fim||!ficha.leads.length)){
+      nova(i);etapa='campo';desenhar();return;
+    }
     if(a==='maquete'&&typeof ctx.maquete==='function'&&(!ctx.liberada||ctx.liberada())){sair();ctx.maquete();return;}
     if(a==='arquivo'||a==='campo'||a==='ata'){etapa=a;if(a==='ata'&&ficha.rascunho===null)etapa='campo';}
     else if(a==='mais'&&ficha.fim){etapa='nova';}
-    else if(a==='iniciar'&&ficha.fim){nova();etapa='campo';}
+    else if(a==='iniciar'&&ficha.fim){nova((ficha.indice+1)%menu.length);etapa='campo';}
     else if(!ficha.fim && !marcos()){
       if(a==='assinar')assinar();
+      else if(a==='oficina')return oficina();
+      else if(a==='papel')especial();
+      else if(op==='b'&&a.length===2&&ficha.papel===1)especial(i);
+      else if(a==='trazer')recuperar();
+      else if(op==='u'&&i<4&&origens().includes(i)){ficha.foco=i;salvar();}
+      else if(op==='g'&&[0,1].includes(i)&&ficha.rascunho===null){ficha.antes=i?'Com segurança':'Com ressalva';salvar();}
       else if(a==='notas')painel=1-painel;
       else if(a==='plano')acesso2D=!acesso2D;
       else if(a==='outra'){painel=0;for(let j=1;j<=4;j++)if(!origens().includes((face+j)%4)){face=(face+j)%4;break;}}
@@ -1239,6 +3010,7 @@
     }
   }
   function sair(){
+    encerrarOficina();
     clearInterval(temporizador);
     if(dialog?.open){if(dialog.close)dialog.close();else dialog.removeAttribute('open');}
     if(origemFoco?.isConnected)origemFoco.focus?.({preventScroll:true});
@@ -1251,6 +3023,8 @@
       const host=d.createElement('div');host.id='mosaico-caderno';root=host.attachShadow({mode:'open'});
       root.innerHTML='<style>'+css+'</style><dialog aria-label="Caderno de provas"><header><div><span>MOSAICO</span><b>Caderno de provas</b></div>'+bot('x','Fechar','alt')+'</header><main></main></dialog>';
       dialog=root.querySelector('dialog');
+      root.addEventListener('input',escrever);
+      root.addEventListener('change',escrever);
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');
         if(!b||b.disabled)return;
@@ -1262,7 +3036,7 @@
           if(item){if(item.tagName==='H2')item.tabIndex=-1;item.focus({preventScroll:false});}
         }
       });
-      root.addEventListener('keydown',e=>{if(e.key==='Escape')sair();e.stopPropagation();});
+      root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.classList.contains('of-aberta'))sair();e.stopPropagation();});
       dialog.addEventListener('cancel',sair);
       dialog.addEventListener('click',e=>{if(e.target===dialog)sair();});
       root.addEventListener('pointerdown',e=>{inicioX=e.target.closest('.scene')?e.clientX:null;});
@@ -1273,13 +3047,407 @@
       if(root.host.parentNode!==pai)pai.appendChild(root.host);
       etapa=ficha.fim?'fim':'campo';face=0;painel=ficha.leads.length?1:0;mao=ficha.minuta??null;status='';origemFoco=d.activeElement;
       if(dialog.showModal)dialog.showModal();else {dialog.setAttribute('open','');dialog.style.zIndex='2147483647';dialog.style.boxShadow='0 0 0 100vmax #040b13d9';}
-      if(typeof ctx.capitulo==='function'){
+      if(typeof ctx.capitulo==='function'||typeof ctx.anexo==='function'){
         let m=marcos();
         temporizador=setInterval(()=>{if(!dialog.open){clearInterval(temporizador);return;}if(m!==marcos()){m=marcos();desenhar();}},800);
       }
     }
     desenhar();return true;
   }
-  const css=":host{all:initial;--oro:#eccc86;--ink:#0f1e29;--edge:#435967;--txt:#f5f1e8;--mut:#bfd0d9}\n*{box-sizing:border-box}\ndialog{padding:0;position:fixed;inset:0;margin:auto;width:min(620px,96vw);max-width:none;max-height:94vh;max-height:94dvh;overflow:hidden;background:linear-gradient(145deg,#172e3a,#0c1620 64%);color:var(--txt);border:1px solid #667e85;border-radius:20px;box-shadow:0 28px 94px #000a;font:16px/1.4 system-ui,sans-serif;color-scheme:dark;text-align:left}\ndialog[open]{display:flex;flex-direction:column}\ndialog::backdrop{background:#040b13d9;backdrop-filter:blur(5px)}\nheader,.row,.vistas,nav,.pills,.insp{display:flex;align-items:center;gap:8px}\nheader,.row{justify-content:space-between}\nheader{padding:13px 20px;background:linear-gradient(125deg,#1e3947,#172732);border-bottom:1px solid var(--edge)}\nheader b,header span{display:block}header b{font:600 22px Georgia,serif}header span,.label{color:var(--oro);text-transform:uppercase;font-weight:750;font-size:12px;letter-spacing:1.4px}\nmain{overflow:auto;overscroll-behavior:contain;padding:14px 20px max(22px,env(safe-area-inset-bottom));scrollbar-width:thin}\nnav{margin:0 0 15px;border-bottom:1px solid var(--edge);padding-bottom:11px}\nbutton,summary{font:600 15px/1.35 system-ui,sans-serif;cursor:pointer;color:inherit;min-height:44px;padding:10px 13px;touch-action:manipulation}\nbutton{border:1px solid #536d7c;box-shadow:0 3px #081521;background:linear-gradient(#2c4657,#1d3444);border-radius:11px;text-align:center;overflow-wrap:anywhere}\nbutton:focus-visible,summary:focus-visible{outline:3px solid var(--oro);outline-offset:2px}\nbutton:not(:disabled):hover{border-color:var(--oro);filter:brightness(1.08)}\nbutton:not(:disabled):active{transform:translateY(2px);box-shadow:none}\nbutton:disabled{opacity:.46;cursor:default}nav button,.pills button{flex:1;padding:7px;font-size:14px}\nnav button,.alt{background:transparent;box-shadow:none}\n.ativo{background:#0c1924;border-color:var(--oro);color:var(--oro);box-shadow:inset 0 -3px var(--oro)}\n.prim,.sec{width:100%;margin:6px 0}.prim{background:var(--oro);color:#12202b;border-color:#fffc;box-shadow:0 3px #08131d;font-weight:800}\nh2{font:600 clamp(22px,4.3vw,29px)/1.12 Georgia,serif;margin:7px 0 13px;text-wrap:balance}\nh3{font-size:16px;margin:15px 0 7px}.mi{color:var(--mut);font-size:14px}p{margin:8px 0 12px;overflow-wrap:anywhere}\n.paper,.aviso,.nota{border-left:3px solid var(--oro);background:#fff1;padding:12px 14px;border-radius:0 10px 10px 0;margin-bottom:12px}\n.aviso{background:#12272a;color:#c5f5e7;border-color:#81d5b8;font-size:14px}\n.nota p{margin-bottom:0}.row{margin:10px 0}.stack{display:grid;gap:8px;flex:1}.stack button:not(.prim){text-align:left}.pills{flex-wrap:wrap;margin:12px 0}.pills button{flex:1 0 auto}\ndetails{margin:9px 0;border-bottom:1px solid var(--edge)}summary{padding-left:0}\n.vistas{justify-content:center;gap:0;isolation:isolate}.flecha{min-width:44px;font:28px/1 Georgia,serif;padding:7px;z-index:2}\n.scene{--tam:150px;--z:75px;width:202px;height:220px;display:grid;place-items:center;perspective:660px;touch-action:pan-y;user-select:none;position:relative}\n.obj{width:var(--tam);height:var(--tam);position:relative;transform-style:preserve-3d;transform:rotateY(var(--graus));}\n.lado{position:absolute;inset:0;transform:rotateY(var(--ang)) translateZ(var(--z));backface-visibility:hidden;background:linear-gradient(140deg,#425969,#0e2131);border:1px solid #9fb5b9;border-radius:9px;box-shadow:inset 0 0 26px #0004;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center}\n.l0{--ang:0deg}.l1{--ang:90deg}.l2{--ang:180deg}.l3{--ang:270deg}\n.lado small{font:11px ui-monospace,monospace;letter-spacing:2px;color:#f4e7c7}\n.lado b{font:600 14px Georgia,serif}.plano .lado{display:none;transform:none}.plano .lado.atual{display:flex}\n.arte{width:97px;height:75px;position:relative;border:3px solid #0f1d26;box-shadow:0 5px 8px #0006,inset 0 0 8px #0008;background:#123144}\n.arte i{display:block;position:absolute}\n.costa{background:linear-gradient(140deg,#a6c1cb,#345a70 60%,#192d3c);border:5px ridge #b68a59}\n.costa i:nth-child(1){width:4px;left:47%;inset-block:0;background:#c29268;z-index:1}\n.costa i:nth-child(2){height:4px;top:39%;inset-inline:0;background:#c29268;z-index:1}\n.costa i:nth-child(3){border-radius:100% 100% 8% 8%;bottom:0;left:23%;width:20px;height:32px;background:#1d3138;box-shadow:0 -13px 0 -3px #1d3138}\n.costa i:nth-child(4){width:50%;height:100%;right:0;background:linear-gradient(108deg,transparent 27%,#fff4 30%,transparent 52%)}\n.costa.a1 i:nth-child(3){left:50%}.costa.a2 i:nth-child(3){opacity:0}.costa.a3 i:nth-child(3){left:38%}\n.banco{border-radius:11px;background:repeating-linear-gradient(30deg,#88785b,#88785b 1px,#726348 2px,#726348 4px);border-color:#ceb589}\n.banco i:nth-child(1){inset:10px -3px auto;height:5px;background:repeating-linear-gradient(90deg,#564c43 0 2px,#e4cf9e 2px 4px)}\n.banco i:nth-child(2){left:29px;top:23px;background:#e8e4cc;width:45px;height:30px;transform:rotate(-4deg);border:1px solid #dec7a1}\n.banco i:nth-child(3){top:4px;left:14px;height:33px;width:9px;background:#cf6254;border:1px solid #ffb497;border-radius:3px;transform:rotate(15deg)}\n.banco i:nth-child(4){background:repeating-linear-gradient(90deg,#121c26 0 2px,transparent 2px 3px);left:35px;top:31px;width:31px;height:14px}\n.banco.a1 i:nth-child(3){transform:rotate(-35deg)}.banco.a2 i:nth-child(2){background:#b7c5bf}.banco.a3 i:nth-child(3){left:69px;background:#c67536}\n.eco{border-color:#92bfdc;border-radius:4px 4px 13px 4px;background:repeating-linear-gradient(90deg,#164768 0 8px,#338194 8px 9px)}\n.eco i:nth-child(1){left:32px;top:12px;width:25px;height:26px;background:#07151e;border:3px inset #4b585d;box-shadow:0 1px 4px #000}\n.eco i:nth-child(2){left:8px;right:8px;bottom:0;height:14px;background:repeating-linear-gradient(90deg,#ecb964 0 5px,#113049 5px 9px)}\n.eco i:nth-child(3){top:8px;left:8px;width:8px;height:8px;border-radius:50%;background:var(--oro);box-shadow:0 0 7px var(--oro)}\n.eco.a2 i:nth-child(4),.eco.a3 i:nth-child(4){bottom:10px;left:14px;width:13px;height:7px;border:2px solid #e1ebff;border-bottom:none}\n@media(max-width:560px){main{padding:10px 14px 20px}header{padding:9px 14px}header b{font-size:19px}.insp{flex-direction:column;gap:0}.scene{height:179px;--tam:139px;--z:69.5px}.insp .stack{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px}.insp .stack p{width:100%;margin:1px 0}.insp .alt{order:1}nav{margin-bottom:10px}.pills button{font-size:13px}.insp .label{order:0}.insp p{order:2}.insp .prim{order:3}.mi{margin:6px 0}.paper{padding:10px}}\n@media(max-height:460px){header{padding:4px 14px}header span{display:none}main{padding-block:6px}}\n\n.bancada{border:1px solid #607582;border-radius:14px;background:#152733;padding:14px 12px;margin-bottom:14px}\n.bancada .mesa{display:flex;align-items:center;gap:18px;justify-content:center;perspective:420px;margin-top:10px}\n.mesa .arte{flex:none;transform:rotateY(16deg) rotateX(8deg);box-shadow:4px 4px #06121a,6px 10px 12px #0005}\n.mesa .vista1{transform:rotateY(-15deg) rotateX(4deg)}\n.mesa .vista2{transform:rotateY(-26deg) rotateX(-3deg)}\n.mesa .banco.a2 i:nth-child(3){left:57px;transform:rotate(-18deg)}\n.bancada .pills{margin-bottom:0}\n.convites{background:linear-gradient(150deg,#483b31,#8f714e);border:2px solid #b1926e;border-radius:7px}\n.convites i{width:72px;height:29px;left:9px;top:22px;background:repeating-linear-gradient(90deg,#e6cca0 0 22px,#876641 22px 23px);border:2px solid #ffe5af;border-radius:3px;box-shadow:0 3px 4px #0006;transform:rotate(10deg)}\n.convites i:nth-child(2){transform:translateY(-8px) rotate(-12deg)}\n.convites i:nth-child(3){transform:translateY(9px) rotate(6deg)}\n.convites i:nth-child(4){width:16px;height:16px;top:30px;left:38px;background:radial-gradient(#cc7553,#993729);border-radius:50%;border:2px solid #c35c3e}\n.convites.a1 i:nth-child(3){transform:rotate(-28deg)}.convites.a2 i:nth-child(3){transform:rotate(0deg) translateY(16px)}.convites.a3 i:nth-child(2){transform:translateY(-18px)}\n.bancada{padding:0 13px}.bancada[open]{padding-bottom:10px}.bancada[open] .label{display:none}\n.pills button{white-space:normal;max-width:100%;overflow-wrap:anywhere}\n.stack,.insp,.insp .stack,.vistas{min-width:0}.stack{grid-template-columns:minmax(0,1fr)}\n.stack .prim{margin-block:3px}.pills.fontes{gap:6px}\n.papel{border:none;margin:3px 0}.papel summary{color:var(--mut);font-size:14px}\ndialog{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px);max-height:min(95dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px))}\n@media(max-width:560px){\n .pills{margin-block:7px}.insp .pills{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}.insp{gap:0}\n .insp .stack{width:100%}.scene{width:min(196px,54vw);height:165px;--tam:129px;--z:64.5px}\n .lado{gap:6px}.label{letter-spacing:1px;font-size:11px}\n .row{margin:7px 0}p{margin:5px 0 8px}.paper,.aviso,.nota{margin-bottom:8px}\n h3{margin:8px 0 6px}h2{font-size:22px;margin:6px 0 9px}nav{padding-bottom:7px;margin-bottom:9px}\n main{padding:10px 12px 14px}header{padding:7px 14px}\n .bancada .mesa{gap:9px;font-size:14px}.bancada .mesa strong{overflow-wrap:anywhere}\n}\n@media(max-height:480px) and (min-width:561px){\n header{padding:4px 16px}header span{display:none}main{padding-top:6px}nav{margin-bottom:6px;padding-bottom:4px}.scene{height:161px;--tam:130px;--z:65px}\n}\nsummary{list-style:none}summary::-webkit-details-marker{display:none}\nsummary:before{content:'›';display:inline-block;width:17px;color:var(--oro);font:bold 20px/1 Georgia}\ndetails[open]>summary:before{transform:rotate(90deg);transform-origin:28% 53%}\n@media(max-height:510px) and (min-width:700px){\n dialog{width:min(95vw,910px)}\n main[data-tela=inicio]{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:5px 19px;align-items:start;padding:7px 15px}\n main[data-tela=inicio] nav{grid-row:1;grid-column:1;margin:0}\n main[data-tela=inicio] .label,main[data-tela=inicio] h2,main[data-tela=inicio] .paper,main[data-tela=inicio] .papel{grid-column:1;margin:1px 0}\n main[data-tela=inicio] h2{font-size:21px}\n main[data-tela=inicio] .paper{padding:7px 10px;font-size:14px}\n main[data-tela=inicio] .row{grid-area:1/2;margin:0;align-self:center}\n main[data-tela=inicio] .insp{display:grid;grid-template-columns:1fr 1fr;grid-area:2/2/6/3;gap:6px}\n main[data-tela=inicio] .insp .vistas{grid-column:1;gap:0}\n main[data-tela=inicio] .scene{width:127px;--tam:104px;--z:52px;height:132px}\n main[data-tela=inicio] .lado{gap:2px}.lado .arte{transform:scale(.88)}\n main[data-tela=inicio] .flecha{min-width:34px;padding:2px}\n main[data-tela=inicio] .insp .stack{gap:4px}\n main[data-tela=inicio] .insp .stack p{margin:0;font-size:13px}\n main[data-tela=inicio] .insp .stack button{font-size:13px;padding:4px;margin:0}\n main[data-tela=inicio] .insp .label{display:none}\n main[data-tela=inicio] .insp .pills{grid-column:1/-1;gap:4px;margin:2px 0}\n main[data-tela=inicio] .insp .pills button{font-size:12px;padding:4px}\n}\n@media(max-width:360px), (max-height:690px) and (max-width:560px){\n header{padding:4px 10px}header span{display:none}header b{font-size:18px}\n main{padding:6px 10px 10px;font-size:14px}h2{font-size:19px;margin:6px 0}\n button{font-size:14px;padding:6px 8px}\n .paper,.aviso,.nota{padding:6px 8px}\n .row,.pills{margin:4px 0}.insp .stack p{font-size:13px}\n .scene{height:127px;--tam:102px;--z:51px}.lado{gap:1px}.lado .arte{transform:scale(.9)}\n main[data-tela=inicio] .insp .pills{display:flex;gap:4px}\n main[data-tela=inicio] .insp .pills button{padding:4px 3px;font-size:12px}\n}\n";
+  function encerrarOficina(){if(typeof fecharOficina==='function')fecharOficina();}
+    // Oficina do Caderno. Uma projeção ortográfica dos mesmos modelos fornece a
+  // planta e a vista elevada. Em RA a inscrição no vídeo é manual, sem rastrear
+  // superfícies, fotografar, transmitir nem gravar a imagem da câmera.
+  let oficinaAtiva = null;
+  function fecharOficina() { if (oficinaAtiva) oficinaAtiva(); }
+  function abrirOficina({tipo, antigo, novo, peso, plano, aoFechar}={}) {
+    if (!dialog?.open || !['costa','banco','eco'].includes(tipo)) return false;
+    fecharOficina();
+    const doc = dialog.ownerDocument, win = doc.defaultView;
+    const casa = tipo==='costa', banco = tipo==='banco';
+    const n = casa ? 'A janela da casa' : banco ? 'Lacres em confronto' : 'Mídias sob a lupa';
+    const selos = [antigo,novo].map(s=>String(s||'').replace(/[^\dA-Za-z-]/g,'').slice(0,12)||'—');
+    const diferenca = Number(peso), temMassa = Number.isFinite(diferenca) && diferenca>0;
+    const origem = root.activeElement;
+    const painel = doc.createElement('section');
+    painel.className='of-lab';
+    painel.setAttribute('aria-label','Oficina de investigação');
+    const botao=(id,t,extra='')=>'<button type="button" data-of="'+id+'" '+extra+'>'+t+'</button>';
+    const pista=(id,rotulo,min,max,valor,passo=1)=>'<label class="of-pista"><span>'+rotulo+'</span><input type="range" aria-label="'+rotulo+'" min="'+min+'" max="'+max+'" value="'+valor+'" step="'+passo+'" data-of="'+id+'"><output></output></label>';
+    const comandos = casa ?
+      pista('posto','Posição',-1,1,-1)+'<div class="of-fila">'+[1,2,3].map(i=>botao('cl'+i,i+'º clarão')).join('')+'</div>'+botao('troca','Simular troca') :
+      banco ? pista('giro','Girar',-35,35,25,5)+pista('registro','Registro',-60,60,-45,5)+botao('alternar','Ver selo anterior') :
+      '<div class="of-fila">'+botao('capaA','Retirar capa A')+botao('capaB','Retirar capa B')+'</div><div class="of-fila">'+botao('girar','Girar peça B')+botao('lupa','Usar lupa')+'</div>';
+    painel.innerHTML=`
+    <style>
+      dialog.of-aberta{width:min(96vw,610px)}
+      dialog.of-aberta>header,dialog.of-aberta>main{display:none!important}
+      .of-lab{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:15px 17px max(16px,env(safe-area-inset-bottom));display:grid;gap:11px;background:radial-gradient(ellipse at 20% -8%,#264458 0,#152735 45%,#0c1924 100%);color:#f4f6f8}
+      .of-lab *{min-width:0}
+      .of-lab [hidden]{display:none!important}
+      .of-lab button{min-height:43px;padding:7px 10px;font-size:14px;font-weight:640;line-height:1.25;border-radius:10px}
+      .of-lab button[aria-pressed=true]{border-color:var(--oro);box-shadow:inset 0 -3px var(--oro);background:#102130;color:var(--oro)}
+      .of-lab button[data-of=voltar]{box-shadow:none;background:#183041}
+      .of-lab button[data-of=guardar]{width:100%;background:var(--oro);color:#0a1924;border:1px solid #fff9;font-weight:800}
+      .of-head,.of-fila,.of-lab .of-pista{display:flex;align-items:center;gap:8px}
+      .of-head{justify-content:space-between}
+      .of-head strong{font:600 clamp(18px,4.8vw,24px)/1.1 Georgia,serif;display:block}
+      .of-head small,.of-lab .of-passos{display:block;color:var(--oro);text-transform:uppercase;font-size:11px;letter-spacing:1.45px;font-weight:750;margin-bottom:4px}
+      .of-fila button{flex:1 1 0}
+      .of-cena,.of-ferramentas{display:grid;gap:10px;align-content:start}
+      .of-palco{position:relative;isolation:isolate;overflow:hidden;border:1px solid #4b6879;border-radius:14px;background:radial-gradient(ellipse at 50% 25%,#1d394c,#061420 88%);box-shadow:inset 0 0 25px #04101b66;aspect-ratio:1.56;user-select:none;-webkit-user-select:none}
+      .of-palco>video,.of-palco>.of-arte,.of-palco svg,.of-reticula{position:absolute;width:100%;height:100%;inset:0}
+      .of-palco>video{object-fit:cover;opacity:.72;pointer-events:none}
+      .of-palco.of-video{touch-action:none;cursor:move}.of-palco.of-volume{touch-action:pan-x;cursor:ns-resize}.of-palco:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+      .of-arte{pointer-events:none}
+      .of-reticula{background:linear-gradient(#89b9cf10 1px,transparent 1px) center/24px 24px,linear-gradient(90deg,#89b9cf10 1px, transparent 1px) center/24px 24px;pointer-events:none}
+      .of-aba button{box-shadow:none;background:#0e2332;color:#d1e6ef}
+      .of-msg,.of-orientar{font-size:14px;line-height:1.34;color:#e2eef1}
+      .of-orientar{font-size:13px;color:#c2dce7}
+      .of-msg{border-left:3px solid var(--oro);padding:6px 10px;border-radius:0 8px 8px 0;background:#040e193f}
+      .of-lab .of-pista{font-size:14px;font-weight:630;line-height:1.2}
+      .of-pista span{flex:0 0 64px}.of-pista output{flex:0 0 56px;font-size:13px;color:var(--oro);text-align:right;font-variant-numeric:tabular-nums}
+      .of-pista input{accent-color:var(--oro);margin:0;flex:1;min-height:39px;cursor:grab;touch-action:pan-y}
+      .of-pista input:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+      .of-lab .of-ar button{padding:4px;min-height:36px}
+      .of-comandos{display:grid;gap:8px}
+      @media(max-height:740px){.of-lab,.of-cena,.of-ferramentas,.of-comandos{gap:6px}.of-lab{padding:9px 12px 12px}.of-head small{display:none}.of-lab button{font-size:13px;min-height:40px}.of-lab .of-pista input{min-height:34px}}
+      @media(max-width:360px){.of-lab{padding:7px 9px 12px}.of-lab button{font-size:13px;padding:7px}.of-msg{font-size:13px}.of-head small{display:none}.of-fila{gap:5px}}
+      @media(max-height:600px) and (max-width:370px){.of-lab .of-palco{height:29dvh;aspect-ratio:auto}.of-lab .of-msg{line-height:1.2}.of-lab .of-passos{margin-bottom:2px}}
+      @media(orientation:landscape) and (min-width:560px) and (max-height:620px){
+        dialog.of-aberta{width:min(97vw,985px)}
+        .of-lab{grid-template-columns:1.05fr 1fr;align-items:center;column-gap:16px}
+        .of-head{grid-column:1/-1}.of-lab .of-palco{aspect-ratio:auto;height:min(56dvh,317px)}
+        .of-lab .of-head strong{font-size:20px}
+        .of-lab .of-msg{font-size:13px}
+      }
+    </style>
+    <div class="of-head"><div><small>MOSAICO · Oficina</small><strong>${n}</strong></div>${botao('voltar','Voltar')}</div>
+    <div class="of-cena">
+      <div class="of-fila of-aba" role="group" aria-label="Visualização">${botao('m2','Planta 2D')}${botao('m3','Modelo 3D')}${botao('mar','Câmera RA')}</div>
+      <div class="of-palco"><video muted playsinline hidden aria-hidden="true"></video><div class="of-reticula"></div><div class="of-arte" role="img"></div></div>
+      <div class="of-orientar" role="status" hidden></div>
+      <div class="of-ar" hidden><div class="of-fila">${botao('reduzir','Reduzir')}${botao('centrar','Centralizar')}${botao('ampliar','Ampliar')}</div></div>
+    </div>
+    <div class="of-ferramentas">
+      <div class="of-msg" role="status" aria-atomic="true"></div>
+      <div class="of-comandos">${comandos}</div>
+      ${botao('guardar','Registrar observação','disabled')}
+    </div>`;
+    const el=(q)=>painel.querySelector(q), ac=(id)=>el('[data-of="'+id+'"]');
+    const palco=el('.of-palco'), arte=el('.of-arte'), video=el('video'), aviso=el('.of-orientar');
+    const seleciona=(id,b)=>ac(id).setAttribute('aria-pressed',String(b));
+    const saida=(id,t)=>{const inp=ac(id);inp.nextElementSibling.textContent=t;inp.setAttribute('aria-valuetext',t);};
+    let modo=plano?'2D':'3D', finalizada=false, observacao='', fechada=false;
+    let luz=1, troca=false, anterior=false, abertaA=false, abertaB=false, girada=false, lupa=false;
+    const vistos=new Set();
+    let camera=null, sessao=0, ponteiro=null, zoom=1, dx=0, dy=0, inclinacao=36;
+    const angulo=()=>modo==='2D'?0:inclinacao*Math.PI/180;
+    const encurtamento=()=>Math.cos(angulo());
+    const limita=(x,a,b)=>Math.max(a,Math.min(b,x));
+    function ajustar(){
+      arte.style.transform=modo==='RA'?'translate('+dx+'%, '+dy+'%) scale('+zoom+')':'';
+    }
+    function recado(msg){
+      aviso.hidden=!msg; aviso.textContent=msg;
+    }
+    function desligar(msg=''){
+      sessao++;
+      const fluxo=camera;camera=null;
+      if(fluxo)fluxo.getTracks().forEach(t=>t.stop());
+      video.srcObject=null; video.hidden=true;
+      palco.classList.remove('of-video'); palco.removeAttribute('tabindex'); palco.removeAttribute('aria-label');
+      el('.of-ar').hidden=true;
+      ac('mar').textContent='Câmera RA';
+      ponteiro=null;
+      if(modo==='RA')modo='3D';
+      ajustar();recado(msg);
+    }
+    async function ligar(){
+      if (camera || ac('mar').textContent==='Cancelar') {desligar();desenho();return;}
+      if(!win.navigator.mediaDevices?.getUserMedia){
+        recado('A câmera está indisponível. Todas as operações podem ser feitas em 2D e 3D.');return;
+      }
+      const minha=++sessao;
+      ac('mar').textContent='Cancelar';
+      recado('Aguardando autorização. O vídeo fica neste aparelho e não é gravado.');
+      try {
+        const fluxo=await win.navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
+        if(fechada || minha!==sessao || doc.hidden || !dialog.open){
+          fluxo.getTracks().forEach(t=>t.stop());return;
+        }
+        camera=fluxo;
+        fluxo.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(camera===fluxo){desligar('Câmera encerrada.');desenho();}},{once:true}));
+        video.muted=true;video.srcObject=fluxo;video.hidden=false;
+        await video.play();
+        if(fechada||minha!==sessao)return;
+        modo='RA';zoom=.86;dx=dy=0;
+        palco.classList.add('of-video');palco.tabIndex=0;palco.setAttribute('aria-label','Alinhe o modelo por arraste ou pelas setas.');
+        el('.of-ar').hidden=false;
+        ac('mar').textContent='Desligar RA';
+        recado('Alinhamento manual sobre vídeo local. Arraste o modelo ou use as setas. Sem gravação nem rastreamento.');
+        desenho();
+      } catch(e) {
+        if(!fechada && minha===sessao){desligar('A câmera não abriu. Continue por qualquer vista sem perder o ensaio.');desenho();}
+      }
+    }
+    const esconder=()=>{if(doc.hidden){desligar();desenho();}};
+    const sumir=()=>{if(!fechada){desligar();desenho();}};
+    function tecla(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();terminar(false);}
+    }
+    // O menu de origem fica oculto, para que o foco nunca escape da oficina.
+    const observa=new win.MutationObserver(()=>{if(!dialog.open || !dialog.isConnected || !painel.isConnected)terminar(null);});
+    function terminar(registrar){
+      if(fechada)return;
+      fechada=true;
+      const resultado={concluida:!!registrar&&finalizada,observacao:registrar&&finalizada?observacao:'',modo};
+      observa.disconnect();desligar();
+      doc.removeEventListener('visibilitychange',esconder);
+      win.removeEventListener('pagehide',sumir);
+      root.removeEventListener('keydown',tecla,true);
+      dialog.removeEventListener('close',cancelar);
+      dialog.classList.remove('of-aberta');painel.remove();
+      oficinaAtiva=null;
+      if(registrar!==null){
+        if(origem?.isConnected)origem.focus({preventScroll:true});
+        if(typeof aoFechar==='function')aoFechar(resultado);
+      }
+    }
+    function cancelar(){terminar(null);}
+    oficinaAtiva=cancelar;
+    doc.addEventListener('visibilitychange',esconder);
+    win.addEventListener('pagehide',sumir);
+    root.addEventListener('keydown',tecla,true);
+    dialog.addEventListener('close',cancelar);
+    observa.observe(dialog,{attributes:true,attributeFilter:['open'],childList:true});
+    if(root.host?.parentNode)observa.observe(root.host.parentNode,{childList:true});
+    painel.addEventListener('pointerdown',e=>e.stopPropagation());
+    painel.addEventListener('pointerup',e=>e.stopPropagation());
+    palco.addEventListener('pointerdown',e=>{
+      if(modo==='2D'||ponteiro)return;
+      palco.setPointerCapture?.(e.pointerId);
+      ponteiro={id:e.pointerId,x:e.clientX,y:e.clientY,a:dx,b:dy,t:inclinacao};
+    });
+    palco.addEventListener('pointermove',e=>{
+      if(ponteiro?.id!==e.pointerId)return;
+      if(modo==='3D'){
+        const prox=limita(Math.round(ponteiro.t+68*(e.clientY-ponteiro.y)/palco.clientHeight),15,57);
+        if(prox!==inclinacao){inclinacao=prox;desenho();}
+        return;
+      }
+      dx=limita(ponteiro.a+100*(e.clientX-ponteiro.x)/palco.clientWidth,-42,42);
+      dy=limita(ponteiro.b+100*(e.clientY-ponteiro.y)/palco.clientHeight,-42,42);ajustar();
+    });
+    for(const evento of ['pointerup','pointercancel','lostpointercapture'])palco.addEventListener(evento,()=>ponteiro=null);
+    palco.addEventListener('keydown',e=>{
+      if(modo==='3D'&&['ArrowDown','ArrowUp'].includes(e.key)){
+        e.preventDefault();e.stopPropagation();inclinacao=limita(inclinacao+(e.key==='ArrowUp'?-6:6),15,57);desenho();return;
+      }
+      if(modo!=='RA'||!e.key.startsWith('Arrow'))return;
+      e.preventDefault();e.stopPropagation();
+      dx=limita(dx+(e.key==='ArrowLeft'?-4:e.key==='ArrowRight'?4:0),-42,42);
+      dy=limita(dy+(e.key==='ArrowUp'?-4:e.key==='ArrowDown'?4:0),-42,42);ajustar();
+    });
+    // Losangos de referência, malha e sólidos projetados em três eixos.
+    const lista=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+    const texto=(x,y,t,tam=18,cor='#e2f3ff',al='middle')=>`<text x="${x}" y="${y}" text-anchor="${al}" fill="${cor}" font-family="system-ui,sans-serif" font-size="${tam}" font-weight="700">${t}</text>`;
+    const defs=`<defs>
+       <linearGradient id="of-aco" x2=".35" y2="1"><stop stop-color="#fcf7cf"/><stop offset=".31" stop-color="#9b7140"/><stop offset=".55" stop-color="#ffdfa0"/><stop offset="1" stop-color="#91603e"/></linearGradient>
+       <linearGradient id="of-tecido" x2=".77" y2=".95"><stop stop-color="#ae8960"/><stop offset=".56" stop-color="#7a5436"/><stop offset="1" stop-color="#452d27"/></linearGradient>
+       <linearGradient id="of-mar" x2="0" y2="1"><stop stop-color="#1e556e"/><stop offset="1" stop-color="#0b283e"/></linearGradient>
+       <linearGradient id="of-azul" x2=".6" y2="1"><stop stop-color="#5086cd"/><stop offset=".56" stop-color="#245198"/><stop offset="1" stop-color="#142f5b"/></linearGradient>
+       <linearGradient id="of-placa" x2=".8" y2="1"><stop stop-color="#23706a"/><stop offset="1" stop-color="#0b2432"/></linearGradient>
+       <linearGradient id="of-luz" x2=".7" y2="1"><stop stop-color="#fff7c6"/><stop offset="1" stop-color="#cb9453"/></linearGradient>
+       <pattern id="of-trama" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 1L7 3M3 0L1 7" stroke="#ffe6ac" stroke-width=".7" opacity=".3"/></pattern>
+    </defs>`;
+    function solido(x,y,larg,prof,altura,ang,face,lateral){
+      const t=ang*Math.PI/180, c=Math.cos(t),s=Math.sin(t),h=Math.sin(angulo())*altura/.59;
+      const k=encurtamento(), a=larg/2,b=prof/2;
+      const vertices=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v])=>[u*c-v*s,k*(u*s+v*c)]);
+      const pontos=vertices.map(([u,v])=>[u+x,v+y]);
+      let lados='';
+      for(let i=0;i<4;i++){
+        const [X,Y]=pontos[i],[U,V]=pontos[(i+1)%4];
+        if(U<X && h)lados+=`<path d="M${X} ${Y}L${U} ${V}v${h}L${X} ${Y+h}Z" fill="${lateral}" stroke="#0a1724" stroke-width="1.2"/>`;
+      }
+      return lados+`<g transform="matrix(${c} ${k*s} ${-s} ${k*c} ${x} ${y})">${face}</g>`;
+    }
+    function janela(){
+      const pos=+ac('posto').value, vigia=pos===0, x=171+pos*114, ocupante=troca&&luz===3?'B':'A';
+      const lado=luz===1?-1:luz===3?1:0, alvo=171+lado*38;
+      const bloqueado=luz===2 || pos!==0;
+      if(vigia)vistos.add(luz===3&&troca?4:luz);
+      const via=['Popa','Vigia','Proa'][pos+1];
+      saida('posto',via);seleciona('troca',troca);
+      ac('troca').textContent=troca?'Desfazer a troca':'Simular a troca';
+      [1,2,3].forEach(i=>seleciona('cl'+i,i===luz));
+      const prox=[1,2,3,4].find(i=>!vistos.has(i));
+      const instr=!vigia?'Mova a mira para o posto do vigia.':
+        prox===4?'Simule a troca e examine o 3º clarão.':
+        prox===3&&troca?'Desfaça a troca e examine o 3º clarão.':
+        prox?'Confira o '+prox+'º clarão na posição do vigia.':'Compare a imagem do 3º clarão com e sem troca.';
+      const visao=luz===2?'A onda encobre o vidro.':vigia?'O vidro revela uma silhueta sem rosto.':'A mira aponta para a parede.';
+      observacao='No ensaio, uma pessoa e duas em revezamento produzem os mesmos contornos no 1º e no 3º clarões. A onda encobre o 2º. O registro não identifica quem estava ali.';
+      finalizada=vistos.size===4;
+      const msg=finalizada?'O mesmo contorno é possível com ou sem troca. O ensaio testa essa possibilidade, sem identificar ninguém.':instr+' '+visao;
+      const silhueta=`<path d="M412 171Q414 133 437 133H459Q483 133 484 171V181H412Z" fill="#172534"/><ellipse cx="448" cy="116" rx="16" ry="21" fill="#172534"/>`;
+      const casa3=solido(171,90,258,118,23,0,`
+        <rect x="-129" y="-59" width="258" height="118" fill="url(#of-tecido)" stroke="#d4b793" stroke-width="3"/>
+        ${lista(11,i=>`<path d="M${-110+i*22} -58v116" stroke="#ffdda84d"/>`)}
+        <path d="M-125 58V-54H125V58M-129 54h66M129 54H63" fill="none" stroke="#ebd2a9" stroke-width="10"/>
+        <path d="M-63 55H63" stroke="#97edf5" stroke-width="6"/>
+        <path d="${troca?'M-38 21Q-85 10 -83 -21 M78 -18Q78 25 38 21':'M-38 21H40'}" stroke="#f0e7c4" stroke-width="2.5" stroke-dasharray="5,5" fill="none"/>
+        <text x="0" y="-20" font-size="18" font-family="system-ui" font-weight="700" fill="#fff4d8" text-anchor="middle">ENSAIO</text>
+        ${luz===2&&troca?`<circle cx="-83" cy="-21" r="18" fill="#152634" stroke="#ffe2a0" stroke-width="2"/>${texto(-83,-15,'A',19)}<circle cx="78" cy="-18" r="18" fill="#164850" stroke="#79ede3" stroke-width="2"/>${texto(78,-12,'B',19)}`:
+          `<circle cx="${lado*38}" cy="21" r="19" fill="${ocupante==='A'?'#152634':'#164850'}" stroke="${ocupante==='A'?'#ffe2a0':'#79ede3'}" stroke-width="3"/>${texto(lado*38,28,ocupante,20)}`}
+      `,'#3e3026');
+      const janelaY=90+54*encurtamento();
+      const svg=`
+      <rect x="18" y="154" width="308" height="170" rx="25" fill="url(#of-mar)"/>
+      ${lista(8,i=>`<path d="M${26+i%2*15} ${171+i*19} q12 -6 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0" stroke="#8dd4ef" opacity=".23" fill="none"/>`)}
+      ${casa3}
+      <path d="M${x} 281 L${vigia?111:x-27} ${janelaY}H${vigia?231:x+27}Z" fill="#fff397" opacity=".26"/>
+      <path d="M${x} 281L${vigia?alvo:x} ${janelaY}" stroke="#ffe9aa" stroke-dasharray="5 5" stroke-width="2.7"/>
+      ${luz===2?'<path d="M28 201Q89 177 152 201T319 190L316 225Q163 223 28 233Z" fill="#4186a8"/><path d="M28 201Q89 177 152 201T319 190" stroke="#d4fbff" stroke-width="9" fill="none"/>':''}
+      <path d="M32 257H270Q299 259 318 280Q304 301 270 304H32Z" fill="#20344a" stroke="#d9e6df" stroke-width="4"/>
+      <path d="M57 266V295M171 266V295M285 266V295" stroke="#8eacc4" stroke-width="5"/>
+      <circle cx="${x}" cy="280" r="15" fill="#ffdb84" stroke="#1e343d" stroke-width="4"/>
+      <g transform="translate(-4,0)">
+      ${texto(438,44,'MIRA FIXA',18,'#edd5a2')}
+      <rect x="355" y="62" width="166" height="135" rx="8" fill="#08131a" stroke="#ac8860" stroke-width="7"/>
+      <rect x="368" y="75" width="140" height="109" fill="url(#of-luz)"/>
+      ${luz===2?`<path d="M368 90Q393 69 424 89T508 86V184H368Z" fill="#4683a0"/><path d="M368 90Q393 69 424 89T508 86" stroke="#e2f3ff" stroke-width="6" fill="none"/>`:bloqueado?'<rect x="368" y="75" width="140" height="109" fill="url(#of-tecido)"/>':`<g transform="translate(${lado*24-10},0)">${silhueta}</g>`}
+      <path d="M438 74V185M366 118H510" stroke="#352f29" stroke-width="6"/>
+      ${texto(438,230,via,20)}${texto(438,262,luz+'º clarão',20,'#b6d0dc')}
+      ${texto(438,298,troca?'A → B':'A → A',23,'#91ebdb')}
+      </g>`;
+      return [svg,msg,via+'. '+luz+'º clarão. '+visao+' Ensaio '+(troca?'com':'sem')+' troca.'];
+    }
+    function malote(){
+      const gir=+ac('giro').value, reg=+ac('registro').value, reto=gir===0, encaixe=reto&&reg===0;
+      const id=anterior?selos[0]:selos[1];
+      saida('giro',gir+'°');saida('registro',reg===0?'Centro':(reg<0?'← ':'→ ')+Math.abs(reg));
+      if(encaixe)vistos.add(anterior?'A':'B');
+      finalizada=vistos.size===2;
+      ac('alternar').textContent=anterior?'Ver selo da saída':'Ver selo anterior';
+      const instr=!reto?'Gire o malote até nivelar a costura branca com a linha tracejada.':
+        !encaixe?'Desloque o registro até os dois anéis cobrirem os rebites.':
+        !finalizada?'As marcas coincidem. Alterne o selo para comparar os códigos no mesmo encaixe.':'Os pontos de fixação coincidem. Os códigos mudam entre os dois registros.';
+      observacao='Os dois pontos da trava coincidem. O lacre '+selos[0]+' foi retirado e '+selos[1]+' seguiu na saída. A troca não demonstra o conteúdo.';
+      const face=`
+        <rect x="-157" y="-77" width="314" height="154" rx="11" fill="url(#of-tecido)" stroke="#d2ab76" stroke-width="3"/>
+        <rect x="-155" y="-75" width="310" height="150" rx="10" fill="url(#of-trama)"/>
+        <path d="M-141 -60H141V59H-141Z" stroke="#d5ba95" stroke-width="2.4" stroke-dasharray="5 4" fill="none"/>
+        <path d="M-105 -75V64M105 -75V64" stroke="#3f2921" stroke-width="21"/>
+        <path d="M-105 -75V65M105 -75V65" stroke="#b9a685" stroke-width="2" stroke-dasharray="8 5"/>
+        <path d="M-69 -13Q-64 -60 0 -57Q64 -60 69 -13" stroke="#37281d" stroke-width="27" fill="none"/>
+        <path d="M-69 -13Q-64 -60 0 -57Q64 -60 69 -13" stroke="#fff7dc" stroke-width="4" stroke-dasharray="6 3" fill="none"/>
+        <path d="M-156 -8H156" stroke="#1c1715" stroke-width="17"/>
+        <path d="M-156 -8H156" stroke="url(#of-aco)" stroke-width="10" stroke-dasharray="4 3"/>
+        <rect x="-87" y="-28" width="174" height="40" rx="9" fill="#283945" stroke="#d4c19a" stroke-width="2"/>
+        ${[-64,64].map(x=>`<circle cx="${x}" cy="-8" r="12" fill="url(#of-aco)"/><circle cx="${x}" cy="-8" r="6" fill="#261e1b"/>`).join('')}
+        <rect x="-52" y="-23" width="104" height="31" rx="7" fill="${anterior?'#8b3636':'#074c51'}" stroke="#fbe8bc" stroke-width="2"/>
+        ${texto(0,0,encaixe?id:'••••',20,'#fff8e8')}
+        <path d="M-118 49H118" stroke="#ffffee" stroke-width="4" stroke-dasharray="7 4"/>
+        <path d="M-84 24H84" stroke="#fff3d025" stroke-width="8"/>
+      `;
+      const k=encurtamento(), c=encaixe?'#77ffe3':'#ffdd8a';
+      const svg=`<ellipse cx="273" cy="200" rx="174" ry="72" opacity=".52" fill="#000a12"/>
+        ${solido(270,161,303,147,31,gir,face,'#423028')}
+        <g transform="translate(${270+reg},161)">
+          <rect x="-165" y="${-k*82}" width="330" height="${k*164}" fill="#86d4e311" stroke="#84dce97f" stroke-width="2" rx="11"/>
+          <path d="M-185 ${k*49}H185" stroke="${c}" stroke-dasharray="10 6" stroke-width="3" fill="none"/>
+          ${[-64,64].map(x=>`<circle cx="${x}" cy="${-8*k}" r="19" stroke="${c}" stroke-width="3" fill="none"/><path d="M${x} ${-8*k-27}v11M${x} ${-8*k+16}v11" stroke="${c}" stroke-width="3"/>`).join('')}
+        </g>
+        <rect x="28" y="10" width="484" height="35" rx="10" fill="#071924"/>
+        ${texto(270,34,'REGISTRO  ·  '+(anterior?'ANTES DO CORTE':'NA SAÍDA'),19,'#cfecf3')}
+        <rect x="104" y="292" width="332" height="44" fill="#08151d" rx="10"/>
+        ${texto(270,321,encaixe?id:'Alinhe as duas marcas',23,c)}`;
+      return [svg,instr,(anterior?'Antes do corte':'Na saída')+'. '+(encaixe?'Selo '+id:instr)];
+    }
+    function midias(){
+      seleciona('capaA',abertaA);seleciona('capaB',abertaB);
+      seleciona('girar',girada);seleciona('lupa',lupa);
+      ac('capaA').textContent=abertaA?'Repor capa A':'Retirar capa A';
+      ac('capaB').textContent=abertaB?'Repor capa B':'Retirar capa B';
+      ac('lupa').textContent=lupa?'Afastar lupa':'Usar lupa';
+      ac('lupa').disabled=!(abertaA&&abertaB&&girada);
+      const ok=abertaA&&abertaB&&girada&&lupa;
+      if(ok)finalizada=true;
+      const instr=!abertaA||!abertaB?'Retire as duas capas. Preserve o conteúdo pessoal.':
+        !girada?'Gire a peça B para alinhar as fileiras de contatos.':
+        !lupa?'Aproxime a lupa das duas fileiras alinhadas.':
+        'Em A há um vão entre os contatos centrais. Em B um fio de cobre liga os dois.';
+      observacao='Só a peça B, do distribuidor, tem uma ponte de cobre entre os contatos centrais.'+(temMassa?' A mídia pessoal pesa 18 g e B pesa '+(18+diferenca)+' g.':'')+' Nenhum conteúdo foi aberto.';
+      const contatos=(b)=>`<path d="M-74 53H74V104H-74Z" fill="#0c222d" stroke="#86a1aa" stroke-width="1.5"/>
+       ${lista(6,i=>`<rect x="${-68+i*24}" y="58" width="16" height="40" rx="3.4" fill="url(#of-aco)" stroke="#f1d697" stroke-width="1.5"/>`)}
+       ${b?'<path d="M-12 74Q0 66 12 74" fill="none" stroke="#391807" stroke-width="11"/><path d="M-12 74Q0 66 12 74" fill="none" stroke="#fc9850" stroke-width="8"/><path d="M-12 73Q0 65 12 73" fill="none" stroke="#ffdbaf" stroke-width="2"/><g fill="#ffefd5" stroke="#cf5827" stroke-width="2"><circle cx="-12" cy="74" r="5"/><circle cx="12" cy="74" r="5"/></g>':''}`;
+      const placa=b=>{
+        const ab=b?abertaB:abertaA, x=b?397:143;
+        const face=ab?`<rect x="-89" y="-111" width="178" height="222" rx="11" fill="url(#of-placa)" stroke="#66aaa0" stroke-width="3"/>
+          ${lista(6,i=>`<path d="M${-60+i*24} 58 v-12 L${-35+i*14} 14V-39" stroke="#64baaa" stroke-width="2.5" fill="none"/>`)}
+          <path d="M-67 25V-64L-42 -88H16M67 25V-82H42" fill="none" stroke="#9ab4ae" stroke-width="2.5"/>
+          ${lista(8,i=>`<path d="M-52 ${-47+i*8}h104" stroke="#d7cd9e" stroke-width="4"/>`)}
+          <rect x="-42" y="-55" width="84" height="76" rx="6" fill="#0c1721" stroke="#719293" stroke-width="2"/>
+          ${texto(0,-8,b?'B':'A',26,'#c3eae4')}
+          <circle cx="-67" cy="25" r="5" fill="#ffdd9b"/><circle cx="67" cy="25" r="5" fill="#ffdd9b"/>
+          ${contatos(b)}`:`<rect x="-90" y="-112" width="180" height="224" rx="14" fill="url(#of-azul)" stroke="#92c6fa" stroke-width="3"/>
+          <rect x="-77" y="-99" width="154" height="198" rx="8" fill="none" stroke="#0f274a" stroke-width="4"/>
+          ${lista(7,i=>`<path d="M${-54+i*18} -80v42" stroke="#163967" stroke-width="10" stroke-linecap="round"/><path d="M${-51+i*18} -79v40" stroke="#6fb3ee" stroke-width="2" stroke-linecap="round"/>`)}
+          ${texto(0,17,b?'B':'A',33,'#bde9fa')}
+          <path d="M-28 57L0 80L28 57Z" fill="#88c4fd"/>`;
+        const massa=ab&&(!b||temMassa)?(18+(b?diferenca:0))+' g':'Capa';
+        return `<rect x="${x-107}" y="7" width="214" height="34" rx="9" fill="#091e2f"/>
+          ${texto(x,31,b?'B · Distribuidor':'A · Pessoal',20)}
+          <ellipse cx="${x}" cy="254" rx="107" ry="36" fill="#020d16" opacity=".7"/>
+          ${solido(x,167,169,212,20,b&&!girada?180:0,face,'#0d2938')}
+          ${ok?`<g transform="translate(${x} 186)"><rect x="-120" y="-54" width="240" height="108" rx="40" stroke="#c6eafa" stroke-width="4" fill="#0c1b27"/><g transform="scale(1.52) translate(0,-78)">${contatos(b)}</g></g>`:''}
+          <rect x="${x-64}" y="296" width="128" height="39" rx="9" fill="#0a1b28"/>
+          ${texto(x,323,massa,23,'#9ce4d6')}`;
+      };
+      return [placa(false)+placa(true),instr,'A, mídia pessoal. B, distribuidor. '+(ok?observacao:instr)];
+    }
+    function desenho(){
+      if(fechada)return;
+      seleciona('m2',modo==='2D');seleciona('m3',modo==='3D');seleciona('mar',modo==='RA');
+      palco.classList.toggle('of-volume',modo==='3D');
+      ac('m3').textContent=modo==='3D'?'Inclinar 3D':'Modelo 3D';
+      if(modo==='3D'){
+        palco.tabIndex=0;palco.setAttribute('aria-label','Inclinação de '+inclinacao+' graus. Arraste na vertical ou use as setas para cima e para baixo.');
+      } else if(modo==='2D'){palco.removeAttribute('tabindex');palco.removeAttribute('aria-label');}
+      const [grafico,msg,descricao]=casa?janela():banco?malote():midias();
+      arte.setAttribute('aria-label',descricao);
+      arte.innerHTML=`<svg viewBox="0 0 540 346" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}${grafico}</svg>`;
+      el('.of-msg').innerHTML='<span class="of-passos">'+(finalizada?'Observação disponível':casa?'Ensaio · '+vistos.size+'/4':banco?'Ajuste · '+vistos.size+'/2':'Inspeção sem leitura')+'</span>'+msg;
+      ac('guardar').disabled=!finalizada;
+      ajustar();
+    }
+    painel.addEventListener('input',e=>{if(e.target.type==='range')desenho();});
+    painel.addEventListener('click',e=>{
+      e.stopPropagation();
+      const b=e.target.closest('button[data-of]');
+      if(!b||b.disabled)return;
+      const op=b.dataset.of;
+      if(op==='voltar'||op==='guardar'){terminar(op==='guardar');return;}
+      if(op==='mar'){ligar();return;}
+      if(op==='m3'&&modo==='3D'){inclinacao=inclinacao<30?36:inclinacao<43?53:16;}
+      else if(op==='m2'||op==='m3'){desligar();modo=op==='m2'?'2D':'3D';}
+      if(op==='reduzir'||op==='ampliar')zoom=limita(zoom+(op==='reduzir'?-.13:.13),.45,1.95);
+      if(op==='centrar'){zoom=.86;dx=dy=0;}
+      if(/^cl[123]$/.test(op))luz=+op[2];
+      if(op==='troca')troca=!troca;
+      if(op==='alternar')anterior=!anterior;
+      if(op==='capaA'){abertaA=!abertaA;lupa=false;}
+      if(op==='capaB'){abertaB=!abertaB;lupa=false;}
+      if(op==='girar'){girada=!girada;lupa=false;}
+      if(op==='lupa')lupa=!lupa;
+      desenho();
+    });
+    dialog.appendChild(painel);dialog.classList.add('of-aberta');
+    desenho();ac('voltar').focus({preventScroll:true});return true;
+  }
+
+  const css=":host{all:initial;--oro:#eccc86;--ink:#0f1e29;--edge:#435967;--txt:#f5f1e8;--mut:#bfd0d9}\n*{box-sizing:border-box}\ndialog{padding:0;position:fixed;inset:0;margin:auto;width:min(620px,96vw);max-width:none;max-height:94vh;max-height:94dvh;overflow:hidden;background:linear-gradient(145deg,#172e3a,#0c1620 64%);color:var(--txt);border:1px solid #667e85;border-radius:20px;box-shadow:0 28px 94px #000a;font:16px/1.4 system-ui,sans-serif;color-scheme:dark;text-align:left}\ndialog[open]{display:flex;flex-direction:column}\ndialog::backdrop{background:#040b13d9;backdrop-filter:blur(5px)}\nheader,.row,.vistas,nav,.pills,.insp{display:flex;align-items:center;gap:8px}\nheader,.row{justify-content:space-between}\nheader{padding:13px 20px;background:linear-gradient(125deg,#1e3947,#172732);border-bottom:1px solid var(--edge)}\nheader b,header span{display:block}header b{font:600 22px Georgia,serif}header span,.label{color:var(--oro);text-transform:uppercase;font-weight:750;font-size:12px;letter-spacing:1.4px}\nmain{overflow:auto;overscroll-behavior:contain;padding:14px 20px max(22px,env(safe-area-inset-bottom));scrollbar-width:thin}\nnav{margin:0 0 15px;border-bottom:1px solid var(--edge);padding-bottom:11px}\nbutton,summary{font:600 15px/1.35 system-ui,sans-serif;cursor:pointer;color:inherit;min-height:44px;padding:10px 13px;touch-action:manipulation}\nbutton{border:1px solid #536d7c;box-shadow:0 3px #081521;background:linear-gradient(#2c4657,#1d3444);border-radius:11px;text-align:center;overflow-wrap:anywhere}\nbutton:focus-visible,summary:focus-visible{outline:3px solid var(--oro);outline-offset:2px}\nbutton:not(:disabled):hover{border-color:var(--oro);filter:brightness(1.08)}\nbutton:not(:disabled):active{transform:translateY(2px);box-shadow:none}\nbutton:disabled{opacity:.46;cursor:default}nav button,.pills button{flex:1;padding:7px;font-size:14px}\nnav button,.alt{background:transparent;box-shadow:none}\n.ativo{background:#0c1924;border-color:var(--oro);color:var(--oro);box-shadow:inset 0 -3px var(--oro)}\n.prim,.sec{width:100%;margin:6px 0}.prim{background:var(--oro);color:#12202b;border-color:#fffc;box-shadow:0 3px #08131d;font-weight:800}\nh2{font:600 clamp(22px,4.3vw,29px)/1.12 Georgia,serif;margin:7px 0 13px;text-wrap:balance}\nh3{font-size:16px;margin:15px 0 7px}.mi{color:var(--mut);font-size:14px}p{margin:8px 0 12px;overflow-wrap:anywhere}\n.paper,.aviso,.nota{border-left:3px solid var(--oro);background:#fff1;padding:12px 14px;border-radius:0 10px 10px 0;margin-bottom:12px}\n.aviso{background:#12272a;color:#c5f5e7;border-color:#81d5b8;font-size:14px}\n.nota p{margin-bottom:0}.row{margin:10px 0}.stack{display:grid;gap:8px;flex:1}.stack button:not(.prim){text-align:left}.pills{flex-wrap:wrap;margin:12px 0}.pills button{flex:1 0 auto}\ndetails{margin:9px 0;border-bottom:1px solid var(--edge)}summary{padding-left:0}\n.vistas{justify-content:center;gap:0;isolation:isolate}.flecha{min-width:44px;font:28px/1 Georgia,serif;padding:7px;z-index:2}\n.scene{--tam:150px;--z:75px;width:202px;height:220px;display:grid;place-items:center;perspective:660px;touch-action:pan-y;user-select:none;position:relative}\n.obj{width:var(--tam);height:var(--tam);position:relative;transform-style:preserve-3d;transform:rotateY(var(--graus));}\n.lado{position:absolute;inset:0;transform:rotateY(var(--ang)) translateZ(var(--z));backface-visibility:hidden;background:linear-gradient(140deg,#425969,#0e2131);border:1px solid #9fb5b9;border-radius:9px;box-shadow:inset 0 0 26px #0004;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center}\n.l0{--ang:0deg}.l1{--ang:90deg}.l2{--ang:180deg}.l3{--ang:270deg}\n.lado small{font:11px ui-monospace,monospace;letter-spacing:2px;color:#f4e7c7}\n.lado b{font:600 14px Georgia,serif}.plano .lado{display:none;transform:none}.plano .lado.atual{display:flex}\n.arte{width:97px;height:75px;position:relative;border:3px solid #0f1d26;box-shadow:0 5px 8px #0006,inset 0 0 8px #0008;background:#123144}\n.arte i{display:block;position:absolute}\n.costa{background:linear-gradient(140deg,#a6c1cb,#345a70 60%,#192d3c);border:5px ridge #b68a59}\n.costa i:nth-child(1){width:4px;left:47%;inset-block:0;background:#c29268;z-index:1}\n.costa i:nth-child(2){height:4px;top:39%;inset-inline:0;background:#c29268;z-index:1}\n.costa i:nth-child(3){border-radius:100% 100% 8% 8%;bottom:0;left:23%;width:20px;height:32px;background:#1d3138;box-shadow:0 -13px 0 -3px #1d3138}\n.costa i:nth-child(4){width:50%;height:100%;right:0;background:linear-gradient(108deg,transparent 27%,#fff4 30%,transparent 52%)}\n.costa.a1 i:nth-child(3){left:50%}.costa.a2 i:nth-child(3){opacity:0}.costa.a3 i:nth-child(3){left:38%}\n.banco{border-radius:11px;background:repeating-linear-gradient(30deg,#88785b,#88785b 1px,#726348 2px,#726348 4px);border-color:#ceb589}\n.banco i:nth-child(1){inset:10px -3px auto;height:5px;background:repeating-linear-gradient(90deg,#564c43 0 2px,#e4cf9e 2px 4px)}\n.banco i:nth-child(2){left:29px;top:23px;background:#e8e4cc;width:45px;height:30px;transform:rotate(-4deg);border:1px solid #dec7a1}\n.banco i:nth-child(3){top:4px;left:14px;height:33px;width:9px;background:#cf6254;border:1px solid #ffb497;border-radius:3px;transform:rotate(15deg)}\n.banco i:nth-child(4){background:repeating-linear-gradient(90deg,#121c26 0 2px,transparent 2px 3px);left:35px;top:31px;width:31px;height:14px}\n.banco.a1 i:nth-child(3){transform:rotate(-35deg)}.banco.a2 i:nth-child(2){background:#b7c5bf}.banco.a3 i:nth-child(3){left:69px;background:#c67536}\n.eco{border-color:#92bfdc;border-radius:4px 4px 13px 4px;background:repeating-linear-gradient(90deg,#164768 0 8px,#338194 8px 9px)}\n.eco i:nth-child(1){left:32px;top:12px;width:25px;height:26px;background:#07151e;border:3px inset #4b585d;box-shadow:0 1px 4px #000}\n.eco i:nth-child(2){left:8px;right:8px;bottom:0;height:14px;background:repeating-linear-gradient(90deg,#ecb964 0 5px,#113049 5px 9px)}\n.eco i:nth-child(3){top:8px;left:8px;width:8px;height:8px;border-radius:50%;background:var(--oro);box-shadow:0 0 7px var(--oro)}\n.eco.a2 i:nth-child(4),.eco.a3 i:nth-child(4){bottom:10px;left:14px;width:13px;height:7px;border:2px solid #e1ebff;border-bottom:none}\n@media(max-width:560px){main{padding:10px 14px 20px}header{padding:9px 14px}header b{font-size:19px}.insp{flex-direction:column;gap:0}.scene{height:179px;--tam:139px;--z:69.5px}.insp .stack{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px}.insp .stack p{width:100%;margin:1px 0}.insp .alt{order:1}nav{margin-bottom:10px}.pills button{font-size:13px}.insp .label{order:0}.insp p{order:2}.insp .prim{order:3}.mi{margin:6px 0}.paper{padding:10px}}\n@media(max-height:460px){header{padding:4px 14px}header span{display:none}main{padding-block:6px}}\n\n.bancada{border:1px solid #607582;border-radius:14px;background:#152733;padding:14px 12px;margin-bottom:14px}\n.bancada .mesa{display:flex;align-items:center;gap:18px;justify-content:center;perspective:420px;margin-top:10px}\n.mesa .arte{flex:none;transform:rotateY(16deg) rotateX(8deg);box-shadow:4px 4px #06121a,6px 10px 12px #0005}\n.mesa .vista1{transform:rotateY(-15deg) rotateX(4deg)}\n.mesa .vista2{transform:rotateY(-26deg) rotateX(-3deg)}\n.mesa .banco.a2 i:nth-child(3){left:57px;transform:rotate(-18deg)}\n.bancada .pills{margin-bottom:0}\n.convites{background:linear-gradient(150deg,#483b31,#8f714e);border:2px solid #b1926e;border-radius:7px}\n.convites i{width:72px;height:29px;left:9px;top:22px;background:repeating-linear-gradient(90deg,#e6cca0 0 22px,#876641 22px 23px);border:2px solid #ffe5af;border-radius:3px;box-shadow:0 3px 4px #0006;transform:rotate(10deg)}\n.convites i:nth-child(2){transform:translateY(-8px) rotate(-12deg)}\n.convites i:nth-child(3){transform:translateY(9px) rotate(6deg)}\n.convites i:nth-child(4){width:16px;height:16px;top:30px;left:38px;background:radial-gradient(#cc7553,#993729);border-radius:50%;border:2px solid #c35c3e}\n.convites.a1 i:nth-child(3){transform:rotate(-28deg)}.convites.a2 i:nth-child(3){transform:rotate(0deg) translateY(16px)}.convites.a3 i:nth-child(2){transform:translateY(-18px)}\n.bancada{padding:0 13px}.bancada[open]{padding-bottom:10px}.bancada[open] .label{display:none}\n.pills button{white-space:normal;max-width:100%;overflow-wrap:anywhere}\n.stack,.insp,.insp .stack,.vistas{min-width:0}.stack{grid-template-columns:minmax(0,1fr)}\n.stack .prim{margin-block:3px}.pills.fontes{gap:6px}\n.papel{border:none;margin:3px 0}.papel summary{color:var(--mut);font-size:14px}\ndialog{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px);max-height:min(95dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px))}\n@media(max-width:560px){\n .pills{margin-block:7px}.insp .pills{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}.insp{gap:0}\n .insp .stack{width:100%}.scene{width:min(196px,54vw);height:165px;--tam:129px;--z:64.5px}\n .lado{gap:6px}.label{letter-spacing:1px;font-size:11px}\n .row{margin:7px 0}p{margin:5px 0 8px}.paper,.aviso,.nota{margin-bottom:8px}\n h3{margin:8px 0 6px}h2{font-size:22px;margin:6px 0 9px}nav{padding-bottom:7px;margin-bottom:9px}\n main{padding:10px 12px 14px}header{padding:7px 14px}\n .bancada .mesa{gap:9px;font-size:14px}.bancada .mesa strong{overflow-wrap:anywhere}\n}\n@media(max-height:480px) and (min-width:561px){\n header{padding:4px 16px}header span{display:none}main{padding-top:6px}nav{margin-bottom:6px;padding-bottom:4px}.scene{height:161px;--tam:130px;--z:65px}\n}\nsummary{list-style:none}summary::-webkit-details-marker{display:none}\nsummary:before{content:'›';display:inline-block;width:17px;color:var(--oro);font:bold 20px/1 Georgia}\ndetails[open]>summary:before{transform:rotate(90deg);transform-origin:28% 53%}\n@media(max-height:510px) and (min-width:700px){\n dialog{width:min(95vw,910px)}\n main[data-tela=inicio]{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:5px 19px;align-items:start;padding:7px 15px}\n main[data-tela=inicio] nav{grid-row:1;grid-column:1;margin:0}\n main[data-tela=inicio] .label,main[data-tela=inicio] h2,main[data-tela=inicio] .paper,main[data-tela=inicio] .papel{grid-column:1;margin:1px 0}\n main[data-tela=inicio] h2{font-size:21px}\n main[data-tela=inicio] .paper{padding:7px 10px;font-size:14px}\n main[data-tela=inicio] .row{grid-area:1/2;margin:0;align-self:center}\n main[data-tela=inicio] .insp{display:grid;grid-template-columns:1fr 1fr;grid-area:2/2/6/3;gap:6px}\n main[data-tela=inicio] .insp .vistas{grid-column:1;gap:0}\n main[data-tela=inicio] .scene{width:127px;--tam:104px;--z:52px;height:132px}\n main[data-tela=inicio] .lado{gap:2px}.lado .arte{transform:scale(.88)}\n main[data-tela=inicio] .flecha{min-width:34px;padding:2px}\n main[data-tela=inicio] .insp .stack{gap:4px}\n main[data-tela=inicio] .insp .stack p{margin:0;font-size:13px}\n main[data-tela=inicio] .insp .stack button{font-size:13px;padding:4px;margin:0}\n main[data-tela=inicio] .insp .label{display:none}\n main[data-tela=inicio] .insp .pills{grid-column:1/-1;gap:4px;margin:2px 0}\n main[data-tela=inicio] .insp .pills button{font-size:12px;padding:4px}\n}\n@media(max-width:360px), (max-height:690px) and (max-width:560px){\n header{padding:4px 10px}header span{display:none}header b{font-size:18px}\n main{padding:6px 10px 10px;font-size:14px}h2{font-size:19px;margin:6px 0}\n button{font-size:14px;padding:6px 8px}\n .paper,.aviso,.nota{padding:6px 8px}\n .row,.pills{margin:4px 0}.insp .stack p{font-size:13px}\n .scene{height:127px;--tam:102px;--z:51px}.lado{gap:1px}.lado .arte{transform:scale(.9)}\n main[data-tela=inicio] .insp .pills{display:flex;gap:4px}\n main[data-tela=inicio] .insp .pills button{padding:4px 3px;font-size:12px}\n}\n\ntextarea,select{font:inherit;color:var(--txt);background:#0b1720;border:1px solid var(--edge);border-radius:9px;padding:10px;min-height:44px}\ntextarea{display:block;width:100%;margin:5px 0 10px;resize:vertical}\nselect{min-width:72px}\n.opinar label:not(.mi){display:flex;align-items:center;gap:8px;justify-content:space-between;margin:5px 0}\n.curso{margin:12px 0;color:var(--mut);font-size:14px}\n.curso strong,.pericia button,.preguntas b,.perguntas b{color:var(--oro)}\n.faixa{display:flex;gap:4px;margin-top:7px}\n.faixa i{flex:1;height:6px;border-radius:3px;background:#445663}\n.faixa .sim{background:var(--oro)}\n.faixa .talvez{background:#a4b5c1}\n.retorno{margin:12px 0;padding:12px 16px;border:1px solid #70bea7;border-radius:10px;color:#d4ffed;background:#17413870}\n.anotar,.voz,.oficio{margin:1px 0;border-color:#344e5d}\n.anotar summary,.voz summary,.oficio summary{font-size:14px;color:var(--mut)}\n.oficio summary{color:var(--oro)}.pills .mi{font-size:13px}\n.perguntas b{margin-right:6px;font:600 14px system-ui}\n.papel summary,.anotar summary,.voz summary,.oficio summary,button,summary{min-height:44px}\n@media(max-height:470px) and (min-width:600px){\n dialog{width:min(820px,98vw)}\n main[data-tela=inicio]{display:grid;grid-template-columns:40% minmax(0,1fr);column-gap:14px;align-content:start}\n main[data-tela=inicio] nav{grid-column:1/-1;grid-row:1;margin:0 0 4px;padding:0}\n main[data-tela=inicio]>.label{grid-column:1;grid-row:2}\n main[data-tela=inicio]>h2{grid-column:1;grid-row:3;font-size:19px}\n main[data-tela=inicio]>.paper{grid-column:1;grid-row:4;font-size:14px}\n main[data-tela=inicio]>.row{grid-column:2;grid-row:2;margin:0}\n main[data-tela=inicio]>.insp{grid-column:2;grid-row:3/7;display:grid;grid-template-columns:minmax(150px,1fr) 1fr;gap:4px}\n main[data-tela=inicio]>.insp .pills{grid-column:1/-1;gap:4px;margin:2px 0}\n main[data-tela=inicio]>.insp .pills button{padding:4px;font-size:12px}\n main[data-tela=inicio]>.insp .scene{height:123px;--tam:96px;--z:48px}\n main[data-tela=inicio]>.insp .arte{transform:scale(.78)}\n main[data-tela=inicio]>.insp .stack p{margin:0;font-size:13px}\n main[data-tela=inicio]>.insp .stack .label{display:none}\n main[data-tela=inicio]>.insp .stack button{margin:0;padding:4px;font-size:13px}\n main[data-tela=inicio] .lado{gap:1px}main[data-tela=inicio] .flecha{padding:1px}\n main[data-tela=inicio]>.papel{grid-column:1;grid-row:5}\n main[data-tela=inicio]>.anotar{grid-column:1;grid-row:6}\n}\n.preparar{display:flex;align-items:start;justify-content:space-between;gap:8px}\n.preparar>details{min-width:0;flex:1;border-bottom:0}\n.preparar>button{max-width:49%;margin:0}\n.preparar:has(>p),.preparar:has(details[open]){display:block}\n.preparar:has(>p)>button,.preparar:has(details[open])>button{max-width:100%}\n.opinar label:has(select[data-nota=valor]){display:block}\nselect[data-nota=valor]{display:block;width:100%;max-width:100%;margin-top:8px}\n.lado-ata,.lado-controle{min-width:0}\nmain[data-tela=fim] .lado-controle .mi{margin-block:6px}\nmain[data-tela=fim] .lado-controle button{margin:4px 0}\n@media(min-width:850px) and (min-height:490px), (min-width:700px) and (max-height:490px){\n dialog:has(main[data-tela=ata]),dialog:has(main[data-tela=fim]){width:min(920px,96vw)}\n main[data-tela=ata],main[data-tela=fim]{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start}\n main:is([data-tela=ata],[data-tela=fim])>:is(nav,h2,.aviso){grid-column:1/-1}\n}\n@media(min-width:700px) and (max-height:490px){\n main:is([data-tela=ata],[data-tela=fim]){font-size:14px;padding-block:4px}\n main:is([data-tela=ata],[data-tela=fim]) h2{font-size:19px;margin:3px 0}\n main:is([data-tela=ata],[data-tela=fim]) :is(button,summary){font-size:13px;padding:4px 8px}\n main:is([data-tela=ata],[data-tela=fim]) :is(details,.pills,h3,.mi,.paper,.retorno){margin-block:3px}\n main[data-tela=inicio]>.vias{grid-column:2;grid-row:5;gap:4px;margin:0}\n main[data-tela=inicio]>.vias button{padding-inline:4px;font-size:12px}\n main[data-tela=inicio]>.insp{grid-area:3/2/5/3}\n main[data-tela=inicio]>.preparar{grid-column:2;grid-row:6}\n main[data-tela=inicio]>.papel{grid-row:5/7;align-self:center}\n main[data-tela=inicio]>.row{grid-column:2;grid-row:1}\n main[data-tela=inicio]>nav{grid-column:1;grid-row:1}\n main[data-tela=inicio]>.insp{grid-row:2/5}\n main[data-tela=inicio]>.insp .flecha{min-width:44px}\n main[data-tela=inicio]>.insp .scene{min-width:100px;width:108px}\n}\n@media(max-width:560px) and (min-width:361px) and (max-height:880px){\n main[data-tela=inicio] .scene{height:147px;--tam:121px;--z:60.5px}\n main[data-tela=inicio] .lado{gap:3px}\n main[data-tela=inicio] .paper{padding:8px 10px;font-size:15px}\n main[data-tela=inicio] .row{margin:3px 0}\n}\n@media(max-width:360px){\n main[data-tela=inicio] .vias{display:grid;grid-template-columns:1fr 1fr;gap:5px}\n .preparar>button{padding-inline:4px;font-size:13px}\n}\n";
   w.MosaicoCaso=Object.freeze({iniciar,abrir,fecharPartida,resumo,fechar:sair});
 })(window);

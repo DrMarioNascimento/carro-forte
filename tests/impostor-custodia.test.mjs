@@ -52,6 +52,11 @@ test('Três pares de origens convergem em cada caso. Duas cópias não sustentam
   for(const par of [['sola','leitor'],['vidro','sola'],['leitor','vidro']]){
     estado.citados=par;estado.lidos=[];assert.ok(!m.sustenta(laudos,estado,imp));
     par.forEach(k=>assert.ok(m.consultar(laudos,estado,k)));
+    delete estado.confronto;
+    assert.equal(m.sustenta(laudos,estado,imp),false);
+    estado.confronto={pessoa:imp,registro:'g_'+imp,frase:m.confrontos[imp][1]};
+    assert.equal(m.sustenta(laudos,estado,imp),false);
+    estado.confronto.frase=m.confrontos[imp][0];
     assert.ok(m.sustenta(laudos,estado,imp));
     assert.deepEqual(ids.filter(id=>m.sustenta(laudos,estado,id)),[imp]);
   }
@@ -77,7 +82,12 @@ test('Retorno à ata e julgamento após a acusação. Ato errado conserva pontos
  for(const k of ['sola','leitor']){
    const sel='[data-laudo="'+k+'"]';click(sel);click(sel)
  }
- assert.ok(t.validarAutoria());
+ assert.equal(t.validarAutoria(),false);
+ const seletor=doc.querySelector('#gavetaFinal');seletor.value=t.IMP;
+ seletor.dispatchEvent(new w.Event('change'));
+ const escolher=(n)=>[...doc.querySelectorAll('[data-contestar]')].find(b=>b.textContent.includes(p.confrontos[t.IMP][n])).click();
+ escolher(1);assert.equal(t.validarAutoria(),false);
+ escolher(0);assert.ok(t.validarAutoria());
  click('#confirmarLaudos');
  function responder(){for(const q of t.CAPS[8].perg){
    const correta=Array.from(doc.querySelectorAll('[data-op]')).find(b=>b.querySelector('span').textContent===t.T(q.opcoes[0]));
