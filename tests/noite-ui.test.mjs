@@ -35,7 +35,10 @@ function citar(w,i,id,acertar) {
   abrir();
   const espera=w.document.querySelector('[data-consulta]').dataset.consulta==='turno';
   tocar(w,'[data-consulta]');
-  if(espera){abrir();tocar(w,'[data-consulta="0"]');}
+  if(espera){
+    assert.equal(w.document.getElementById('adiantarMao').hidden,false);
+    tocar(w,'#adiantarMao');abrir();tocar(w,'[data-consulta="0"]');
+  }
   const resposta=w.MosaicoCore.getSnapshot().answers[i];
   const opcao=[...w.document.querySelectorAll('[data-a]')].find(b=>acertar===(decodeURIComponent(b.dataset.a)===resposta));
   assert.ok(opcao);
@@ -46,6 +49,7 @@ test('A Noite · decisão demonstrada, revisão após erro e saldo esgotado',()=
   try{
     tocar(w,'#enterBtn');tocar(w,'[data-pace="60"]');
     assert.equal(w.testargs.variante,'v02');
+    assert.equal(w.testargs.contextoNoite,'continuacao');
     tocar(w,'#verMinuta');tocar(w,'#modalClose');
     citar(w,0,'copia',true);
     assert.equal(w.MosaicoCore.getSnapshot().burned.length,1);
@@ -262,4 +266,153 @@ test('Captura · impasse com duas pessoas reabre o trecho, mostra a proposta ant
   assert.equal(mesa.coletivas[0].length,2);
   assert.equal(host.MosaicoCore.getSnapshot().locked.length,1);
  }finally{host.encerrarNavegador();visitante.encerrarNavegador()}
+});
+
+// O relógio avança mesmo se o navegador suspender os intervalos da aba.
+function relogio(w,agora){
+  const intervalos=new Set();
+  w.Date.now=()=>agora;
+  w.setInterval=fn=>{intervalos.add(fn);return fn};
+  w.clearInterval=fn=>intervalos.delete(fn);
+  return ms=>{agora+=ms;for(const tick of [...intervalos])tick();};
+}
+async function entrarSemCartas(w,mesa,pedidos){
+  w.MOSAICO_ROOM={role:'guest',code:'ABC234',players:[{id:'alfa'},{id:'beta'}]};
+  w.MosaicoSalaPartida={atual:'peso',mestre:false,ritmoAtual:30,ritmo:async()=>30,
+    abrir:async()=>({pergunta:'peso',variacao:'v02',jogadores:2})};
+  w.MosaicoTelao={
+    distribuir:async()=>({uid:'alfa',inicio:mesa.distribuidoEmMs,mao:[],pool:[],meuNome:'Ana',jogadores:[{uid:'beta',nome:'Bia'}]}),
+    ouvirMesa:fn=>fn(mesa,'alfa'),pedir:async(tipo,dados)=>{pedidos.push({tipo,...dados});return true},
+  };
+  tocar(w,'#enterBtn');
+  await new Promise(resolve=>setImmediate(resolve));
+}
+function reservar(w,campo,id){
+  tocar(w,'[data-action=risk]');tocar(w,'[data-field="'+campo+'"]');tocar(w,'[data-doc="'+id+'"]');
+  tocar(w,'[data-consulta="turno"]');
+  assert.equal(w.document.querySelector('#modal').open,false);
+  assert.equal(w.document.querySelectorAll('[data-action]:disabled').length,3);
+  assert.match(w.document.querySelector('#avisoAta').textContent,/próxima mão/);
+}
+test('Captura · sem moedas e sem cartas, a reserva atravessa uma recarga e só vale na virada da sala',async()=>{
+  const inicio=1800000000000;
+  const mesa={maos:{alfa:[],beta:['F16']},pool:[],distribuidoEmMs:inicio};
+  const pedidos=[],w=carregar(),retorno=carregar();
+  try {
+    const passar=relogio(w,inicio+7000);
+    w.eval(ler('a-noite/layout-compacto.js'));
+    await entrarSemCartas(w,mesa,pedidos);
+    assert.equal(w.MosaicoCore.getSnapshot().humanHand.length,0);
+    assert.equal(w.MosaicoCore.getSnapshot().left,23);
+    // Duas citações sem carta e dois erros consomem as dez moedas iniciais.
+    citar(w,1,'copia',true);citar(w,1,'posto',true);
+    assert.equal(w.document.getElementById('coins').textContent,'0');
+    assert.equal(w.MosaicoCore.getSnapshot().left,23);
+    reservar(w,0,'regional');
+    w.next();w.atenderReserva();w.risk();w.document.querySelector('#adiantarMao').click();
+    assert.equal(w.document.querySelector('#adiantarMao').hidden,true);
+    assert.equal(w.document.querySelector('#modal').open,false);
+    assert.equal(w.MosaicoCore.getSnapshot().left,23);
+    tocar(w,'#verMinuta');tocar(w,'[data-ver=regional]');tocar(w,'#modalClose');
+    passar(4000);
+    assert.equal(w.MosaicoCore.getSnapshot().left,19);
+    assert.equal(w.document.querySelectorAll('[data-action]:disabled').length,3);
+    for(const k of Object.keys(w.sessionStorage))retorno.sessionStorage.setItem(k,w.sessionStorage.getItem(k));
+    const avancar=relogio(retorno,inicio+11000);
+    await entrarSemCartas(retorno,mesa,pedidos);
+    assert.equal(retorno.MosaicoCore.getSnapshot().left,19);
+    avancar(18999);retorno.next();retorno.risk();
+    assert.equal(retorno.document.querySelector('#modal').open,false);
+    assert.equal(retorno.document.querySelectorAll('[data-action]:disabled').length,3);
+    assert.equal(pedidos.length,0);
+    avancar(1);
+    assert.equal(retorno.MosaicoCore.getSnapshot().left,30);
+    assert.match(retorno.document.querySelector('#avisoAta').textContent,/Fonte disponível/);
+    assert.equal(retorno.document.getElementById('horaAta').textContent,'Até 22h · 19:30');
+    citar(retorno,0,'regional',true);
+    assert.equal(pedidos.length,1);
+    assert.equal(pedidos[0].tipo,'fechar');
+    assert.equal(pedidos[0].fonte,'regional');
+    assert.equal(retorno.document.getElementById('coins').textContent,'0');
+  }finally{w.encerrarNavegador();retorno.encerrarNavegador()}
+});
+
+test('Captura · a entrada avulsa só adianta a reserva se descontar o resto da mão do prazo',()=>{
+  const w=carregar('');
+  try{
+    const avancar=relogio(w,1800000000000);
+    tocar(w,'#enterBtn');tocar(w,'[data-pace="60"]');
+    assert.equal(w.testargs.contextoNoite,'avulsa');
+    const snap=w.MosaicoCore.getSnapshot();
+    const id=Object.values(snap.questionData.docs).find(d=>!d.cartas.some(c=>snap.humanHand.includes(c))).id;
+    avancar(7500);reservar(w,0,id);
+    w.next();w.risk();
+    assert.equal(w.document.querySelector('#modal').open,false);
+    assert.equal(w.MosaicoCore.getSnapshot().left,53);
+    assert.equal(w.document.getElementById('adiantarMao').hidden,false);
+    tocar(w,'#adiantarMao');
+    assert.equal(w.document.getElementById('horaAta').textContent,'Até 22h · 19:00');
+    assert.equal(w.document.getElementById('coins').textContent,'12');
+    assert.equal(w.document.getElementById('adiantarMao').hidden,true);
+    tocar(w,'[data-action=risk]');tocar(w,'[data-field="0"]');tocar(w,'[data-doc="'+id+'"]');
+    tocar(w,'[data-consulta="0"]');assert.ok(w.document.querySelector('[data-a]'));
+  }finally{w.encerrarNavegador()}
+});
+
+test('Captura · no Solo Lab a reserva espera os outros sete dossiês',()=>{
+  const w=carregar('?soloLab=1');
+  try{
+    tocar(w,'#enterBtn');tocar(w,'[data-pace="30"]');
+    const snap=w.MosaicoCore.getSnapshot();
+    const id=Object.values(snap.questionData.docs).find(d=>!d.cartas.some(c=>snap.humanHand.includes(c))).id;
+    reservar(w,0,id);
+    for(let i=1;i<8;i++){
+      assert.equal(w.MosaicoCore.getSnapshot().turn,i);
+      assert.equal(w.document.getElementById('adiantarMao').hidden,true);
+      w.risk();assert.equal(w.document.querySelector('#modal').open,false);
+      w.MosaicoCore.solo.finishTurn('Observou.');
+    }
+    assert.equal(w.MosaicoCore.getSnapshot().turn,0);
+    tocar(w,'[data-action=risk]');tocar(w,'[data-field="0"]');tocar(w,'[data-doc="'+id+'"]');
+    tocar(w,'[data-consulta="0"]');assert.ok(w.document.querySelector('[data-a]'));
+  }finally{w.encerrarNavegador()}
+});
+
+test('Captura · livro e parecer repetem a mesma origem e o arquivo permite outra conferência',async()=>{
+  const pedidos=[],w=carregar();
+  try{
+    await entrarSemCartas(w,{maos:{alfa:[],beta:[]},pool:[],coletivas:{3:[]},distribuidoEmMs:Date.now()},pedidos);
+    tocar(w,'[data-action=risk]');tocar(w,'[data-field="3"]');
+    tocar(w,'[data-juntar=balanco]');tocar(w,'[data-juntar=revisao]');
+    assert.match(w.document.getElementById('balancoProposta').textContent,/mesma origem/);
+    assert.equal(w.document.querySelectorAll('[data-juntos]').length,0);
+    assert.equal(pedidos.length,0);
+    tocar(w,'[data-juntar=revisao]');tocar(w,'[data-juntar=arquivo]');
+    const resposta=w.MosaicoCore.getSnapshot().answers[3];
+    const acerto=[...w.document.querySelectorAll('[data-juntos]')].find(b=>decodeURIComponent(b.dataset.juntos)===resposta);
+    assert.ok(acerto);acerto.click();
+    assert.equal(pedidos.length,1);
+    assert.equal(pedidos[0].fonte,'balanco');assert.equal(pedidos[0].segunda,'arquivo');
+    assert.equal(pedidos[0].coletiva,true);
+  }finally{w.encerrarNavegador()}
+});
+
+test('Captura · parecer e reabertura identificam a origem mesmo sem parecer do Caderno',()=>{
+  for(const [url,rotulo] of [['','Partida avulsa'],['?from=celular&pergunta=peso&var=v02','Continuação da manhã']]){
+    const w=carregar(url);
+    try{
+      const avancar=relogio(w,1800000000000);
+      w.MosaicoCaso.fecharPartida=()=>null;
+      tocar(w,'#enterBtn');tocar(w,'[data-pace="30"]');
+      assert.equal(w.MosaicoCore.origemDaPauta(w.MosaicoCore.getSnapshot().question),rotulo);
+      tocar(w,'#verMinuta');
+      assert.ok(w.document.getElementById('modalBody').textContent.includes(rotulo));
+      tocar(w,'#modalClose');
+      avancar(1200000);
+      assert.ok(w.MosaicoCore.getSnapshot().encerrada);
+      assert.ok(w.document.getElementById('modalBody').textContent.includes(rotulo));
+      tocar(w,'#modalClose');tocar(w,'#verMinuta');
+      assert.ok(w.document.getElementById('modalBody').textContent.includes(rotulo));
+    }finally{w.encerrarNavegador()}
+  }
 });

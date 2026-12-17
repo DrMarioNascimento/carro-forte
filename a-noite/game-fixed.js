@@ -49,42 +49,77 @@ function nota(texto) {
   state.log.push({ at: Date.now(), texto: String(texto) });
   if (state.log.length > 150) state.log.shift();
 }
+function outrosJogam() {
+  return !state.naMesa && (localLab() || !!window.MosaicoSoloBots);
+}
+const adiantarMao = document.getElementById('adiantarMao');
+function mostrarVez() {
+  const aguardando=state.turn===0 && !!state.reserva;
+  turnPlayer.textContent=aguardando?'Em espera':actorName();
+  adiantarMao.hidden=!aguardando || state.naMesa || outrosJogam();
+  document.querySelectorAll('[data-action]').forEach(b=>b.disabled=!rodando());
+}
+function atualizarTempo() {
+  const seg=Math.max(0,Math.ceil((state.fimMao-Date.now())/1000));
+  state.left=seg;
+  turnTimer.textContent=String(Math.floor(seg/60)).padStart(2,'0')+':'+String(seg%60).padStart(2,'0');
+}
 function timer() {
   clearInterval(state.timer);
   if(fimDado||state.esperando)return;
-  state.left = state.pace;
-  turnTimer.textContent = `00:${state.left}`;
-  state.timer = setInterval(() => {
-    horaAtual();conferirFim();if(fimDado)return;
-    state.left--;
-    turnTimer.textContent = `00:${String(Math.max(0, state.left)).padStart(2, '0')}`;
-    if (state.left <= 0) {
-      clearInterval(state.timer);
-  if(fimDado||state.esperando)return;
+  const agora=Date.now(),duracao=state.pace*1000;
+  // Em sala, a distribuição fixa as viradas para todos, inclusive após recarga.
+  state.fimMao=state.naMesa
+    ? state.inicio+(Math.floor(Math.max(0,agora-state.inicio)/duracao)+1)*duracao
+    : agora+duracao;
+  if(state.reserva && state.turn===0 && agora<state.prazo) {
+    if(agora>=state.reserva.liberarEm) atenderReserva();
+    else avisarEspera();
+  }
+  mostrarVez();atualizarTempo();
+  state.timer=setInterval(()=>{
+    horaAtual();conferirFim();if(fimDado||state.esperando)return;
+    atualizarTempo();
+    if(state.left>0)return;
+    if(!state.reserva){
       close();
       nota(actorName() + ': tempo esgotado.');
-      next();
     }
-  }, 1000);
-}
-function outrosJogam() {
-  return (
-    localLab() ||
-    !!window.MosaicoSoloBots
-  );
+    next();
+  },1000);
 }
 function next() {
-  if(fimDado)return;gravar();
-  if (!outrosJogam()) {
-    state.turn = 0;
-    turnPlayer.textContent = actorName();
-    timer();
-    return;
-  }
-  state.turn = (state.turn + 1) % state.players;
-  turnPlayer.textContent = actorName();
+  if(fimDado||state.esperando)return;
+  gravar();
+  if((state.naMesa || (state.reserva && !outrosJogam())) && Date.now()<state.fimMao)return;
+  state.turn=outrosJogam()?(state.turn+1)%state.players:0;
   timer();
 }
+function avisarEspera(){
+  const {campo,id}=state.reserva;
+  avisar('Reserva para a próxima mão · '+consulta().fields[campo]+' · '+consulta().docs[id].titulo+
+    '. Enquanto espera, consulte a minuta ou o Caderno.');
+}
+function atenderReserva(){
+  if(!state.reserva || state.turn!==0 || Date.now()<state.reserva.liberarEm || Date.now()>=state.prazo)return;
+  const {campo,id}=state.reserva;
+  state.reserva=null;
+  if(state.locked.has(campo) || state.coletivas[campo]){
+    avisar('A situação do trecho mudou durante a espera. Confira a ata antes de assinar.');
+  }else{
+    state.espera[campo]=id;
+    avisar('Fonte disponível · '+consulta().docs[id].titulo+'. Em Assinar, escolha “'+consulta().fields[campo]+'”.');
+  }
+  gravar();render();
+}
+// Só no ensaio sem adversários é possível gastar de uma vez o tempo restante.
+adiantarMao.onclick=()=>{
+  if(fimDado||!state.reserva||state.naMesa||outrosJogam())return;
+  const agora=Date.now();
+  state.prazo-=Math.max(0,state.fimMao-agora);
+  state.reserva.liberarEm=state.fimMao=agora;
+  horaAtual();conferirFim();next();
+};
 function render() {
   coins.textContent = state.coins;
   handCount.textContent = state.hand.length;
@@ -99,7 +134,7 @@ function render() {
     fields.innerHTML = q.fields
       .map(
         (f, i) =>
-          `<div class="field-row ${state.locked.has(i) ? 'locked' : ''}"><div><b>${f}</b><span>${state.locked.has(i) ? `FECHADO · ${PT(state.lockedBy.get(i) || '')}` : state.coletivas?.[i] ? (state.solicitados.has(i)?'PROPOSTA ENTREGUE':'REVISÃO COLETIVA') : state.burned.has(i) ? 'REVISÃO DISPONÍVEL' : state.espera?.[i] ? 'FONTE RESERVADA' : 'ABERTO'}</span></div><span>${state.locked.has(i) ? '✓' : '○'}</span></div>`,
+          `<div class="field-row ${state.locked.has(i) ? 'locked' : ''}"><div><b>${f}</b><span>${state.locked.has(i) ? `FECHADO · ${PT(state.lockedBy.get(i) || '')}` : state.coletivas?.[i] ? (state.solicitados.has(i)?'PROPOSTA ENTREGUE':'REVISÃO COLETIVA') : state.reserva?.campo===i ? 'AGUARDANDO A PRÓXIMA MÃO' : state.espera?.[i] ? 'FONTE DISPONÍVEL' : state.burned.has(i) ? 'REVISÃO DISPONÍVEL' : 'ABERTO'}</span></div><span>${state.locked.has(i) ? '✓' : '○'}</span></div>`,
       )
       .join('');
   opponents.innerHTML = state.opponents
@@ -129,7 +164,7 @@ function conferirFim(){
     q.fields.forEach((f,i)=>{if(!state.locked.has(i)){state.locked.add(i);state.ressalvas.add(i);}});
   }
   if(state.locked.size<q.fields.length)return;
-  fimDado=true; clearInterval(state.timer);gravar();
+  fimDado=true; clearInterval(state.timer);state.reserva=null;adiantarMao.hidden=true;gravar();
   turnPlayer.textContent='Encerrada';turnTimer.textContent='00:00';
   verMinuta.textContent='Rever parecer';
   document.querySelector('.action-dock')?.classList.add('ata-encerrada');
@@ -144,6 +179,7 @@ function mostrarFim(p,q){
   const ata=state.continuidade?.ata;
   const reconstituicao=window.CarroVariacoes?.dados()?.variacoes[state.variacao]?.partidas[state.question]?.answer;
   modal('PARECER DA AGÊNCIA · '+q.data,pendentes?'Ata com ressalvas':'Minuta retificada',
+    '<p><b>'+origemDaPartida()+'</b> · '+PT(q.title)+'</p>'+
     '<p>'+PT(pendentes?'As questões abertas seguem para conferência. Suspender a imputação até a verificação.':q.parecer)+'</p>'+
     q.fields.map((f,i)=>{
       const doc=q.docs[state.citados[i]],outra=q.docs[state.segundas[i]];
@@ -449,9 +485,15 @@ function capture() {
 /* O parecer é coletivo, as consultas e o orçamento são de cada participante. */
 const PT = (s) => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nomeLocal = () => state.meuNome || 'Investigador';
+const origemDaPartida = (h=state.continuidade) => h?'Continuação da manhã':'Partida avulsa';
+function continuidadeDaPauta(pergunta) {
+  const h=window.MosaicoCelularParaNoite?.resolveHandoff?.();
+  return h && h.variacao===state.variacao && h.pergunta===pergunta ? h : null;
+}
 const consulta = () => QUESTIONS[state.question];
 const localLab = () => !!window.MOSAICO_ROOM?.local && new URLSearchParams(location.search).get('soloLab') === '1';
-const rodando = () => !fimDado && !state.esperando && state.turn===0 && state.prazo>Date.now();
+const rodando = () => !fimDado && !state.esperando && !state.reserva && state.turn===0 &&
+  state.prazo>Date.now() && state.fimMao>Date.now();
 const avisar = texto => {avisoAta.textContent=texto;nota(texto);};
 const fonte = (d) => d.via+' · '+d.hora+' · '+d.titulo;
 const acesso = d => d.cartas.some(id=>state.hand.some(c=>c.id===id));
@@ -461,7 +503,7 @@ function gravar() {
   try {
     sessionStorage.setItem(state.chave,JSON.stringify({
       coins:state.coins, revisoes:state.revisoes, tentativas:state.tentativas, retomada:state.retomada,
-      lidos:[...state.lidos], citados:state.citados, espera:state.espera,
+      lidos:[...state.lidos], citados:state.citados, espera:state.espera, reserva:state.reserva,
       prazo:state.prazo, queimados:[...state.burned],
     }));
   } catch {}
@@ -471,6 +513,7 @@ function iniciarAta(uid,instante,retomar) {
   const chave = [window.MOSAICO_ROOM?.code||'local',state.variacao,state.question,instante].join('-');
   state.chave='cf:ata:'+chave+':'+uid;
   state.coletivas={};state.segundas={};state.solicitados=new Set();state.retomada={concluida:false,passos:[]};state.tentativas={}; state.revisoes={};state.lidos=new Set();state.citados={};state.espera={};
+  state.inicio=instante;state.reserva=null;
   state.prazo=instante+20*60*1000;
   if(retomar)try {
     const r=JSON.parse(sessionStorage.getItem(state.chave));
@@ -478,12 +521,16 @@ function iniciarAta(uid,instante,retomar) {
       state.coins=r.coins;state.revisoes=r.revisoes;state.tentativas=r.tentativas;
       if(Array.isArray(r.retomada?.passos))state.retomada=r.retomada;
       state.lidos=new Set(r.lidos);state.citados=r.citados;state.espera=r.espera;state.burned=new Set(r.queimados);
+      const pendente=r.reserva;
+      if(pendente && consulta().fields[pendente.campo] && consulta().docs[pendente.id] &&
+        Number.isFinite(pendente.liberarEm))state.reserva=pendente;
     }
   } catch {}
-  const h=window.MosaicoCelularParaNoite?.resolveHandoff?.();
-  state.continuidade=h?.variacao===state.variacao && h.pergunta===state.question ? h : null;
+  state.continuidade=continuidadeDaPauta(state.question);
   state.esperando=retomar;
-  window.MosaicoCaso?.iniciar({modo:'noite',id:state.variacao,variante:state.variacao,pessoa:uid,rodada:chave,anterior:state.continuidade?.caderno});
+  nota(origemDaPartida()+' · '+consulta().title);
+  window.MosaicoCaso?.iniciar({modo:'noite',id:state.variacao,variante:state.variacao,pessoa:uid,rodada:chave,
+    contextoNoite:state.continuidade?'continuacao':'avulsa',anterior:state.continuidade?.caderno});
   abrirCaderno.hidden=!window.MosaicoCaso;
   abrirCaderno.onclick=()=>window.MosaicoCaso?.abrir();
   horaAtual();
@@ -508,7 +555,7 @@ function verAta(){
   const anteriores=dialogEl().open ? [modalBody.scrollTop,dialogEl().scrollTop] : [0,0];
   const declaracao=h?.ata?.declaracao || Object.entries(h?.final||{}).map(([k,v])=>k+' • '+v).join(' · ');
   modal('REUNIÃO · '+q.data,'Minuta da auditoria',
-   '<p>'+PT(q.question)+'</p>'+
+   '<p><b>'+origemDaPartida()+'</b></p><p>'+PT(q.question)+'</p>'+
    (declaracao?'<div class="ata-doc"><b>Sua declaração da manhã</b><p>'+PT(declaracao)+'</p><small>'+PT(h.ata?.confianca||'')+'</small>'+
      (h.ata?.origens||[]).map(id=>byId(id)).filter(Boolean).map(f=>'<details><summary>'+PT(f.title)+'</summary>'+PT(f.text)+'</details>').join('')+'</div>':
    '<p>O alarme veio às 8h02. O saco encontrado no corredor estava vazio. O volume da coleta foi pesado às 8h06. A minuta ainda está em discussão.</p>')+
@@ -612,7 +659,7 @@ function revisarJuntos(i){
     state.lidos.add(id);gravar();
     b.setAttribute('aria-pressed',String(fontes.has(id)));
     b.querySelector('span').textContent=(fontes.has(id)?'✓ Selecionado · ':'')+d.texto;
-    const ok=new Set([...fontes].map(k=>q.docs[k].raiz)).size===2;
+    const ok=fontes.size===2 && AtaNoite.independentes(q,...fontes);
     aviso.textContent=ok?'Escolha a declaração abaixo.':fontes.size===2?'As duas vias têm a mesma origem. Troque uma delas.':fontes.size+' de 2 registros.';
     decidir.hidden=!ok;decidir.innerHTML='';
     if(!ok)return;
@@ -638,7 +685,7 @@ function riskField(i) {
     document.getElementById('ressalvar').onclick=()=>ressalvarCampo(i);
     return;
   }
-  const docs=Object.values(q.docs).filter(d=>!ult || d.raiz!==q.docs[ult.id]?.raiz);
+  const docs=Object.values(q.docs).filter(d=>!ult || AtaNoite.independentes(q,d.id,ult.id));
   const espera=state.espera[i];
   modal(ult?'REABRIR · OUTRA FONTE':'CONSULTAR E CITAR',q.fields[i],
     '<p>'+PT(q.perguntas[i])+'</p>'+
@@ -652,27 +699,34 @@ function riskField(i) {
 function verFonte(i,d) {
   const q=consulta();
   if(!rodando()||state.locked.has(i))return;
-  const gratis=state.espera[i]===d.id||(!state.burned.has(i)&&acesso(d));
+  const gratis=()=>state.espera[i]===d.id||(!state.burned.has(i)&&acesso(d));
+  const haOutraMao=outrosJogam()||state.fimMao<state.prazo;
   state.lidos.add(d.id);gravar();
   modal(d.via+' · '+d.hora,d.titulo,'<p class="ata-doc">'+PT(d.texto)+'</p><p>'+PT(q.perguntas[i])+'</p>'+
     '<div class="choice-list">'+
-    (gratis?'<button class="choice-item" data-consulta="0"><b>Citar este registro</b><span>Sem custo adicional</span></button>':
+    (gratis()?'<button class="choice-item" data-consulta="0"><b>Citar este registro</b><span>Sem custo adicional</span></button>':
       (state.coins>=2?'<button class="choice-item" data-consulta="2"><b>Solicitar agora · 2 moedas</b></button>':'')+
-      '<button class="choice-item" data-consulta="turno"><b>Reservar para a próxima mão</b><span>Consome esta vez, sem custo em moedas.</span></button>')+
+      (haOutraMao?'<button class="choice-item" data-consulta="turno"><b>Reservar para a próxima mão</b><span>Você cede o restante da vez. A fonte fica disponível na sua próxima mão, sem gastar moedas.</span></button>':
+       '<p>Esta é a última mão. O prazo termina antes de outra reserva.</p>'))+
     '<button class="choice-item" data-voltar><b>Consultar outra fonte</b></button></div>');
   modalBody.querySelector('[data-voltar]').onclick=()=>riskField(i);
   modalBody.querySelectorAll('[data-consulta]').forEach(b=>b.onclick=()=>{
     if(!rodando()||state.locked.has(i))return;
     const tipo=b.dataset.consulta;
+    if(tipo==='turno'){
+      if(!haOutraMao)return;
+      // Uma reserva ainda não é uma autorização de citação. No Solo Lab,
+      // o retorno à vez humana, depois dos bots, determina a entrega.
+      state.reserva={campo:i,id:d.id,liberarEm:outrosJogam()?Date.now():state.fimMao};
+      close();avisarEspera();gravar();render();mostrarVez();
+      if(outrosJogam())next();
+      return;
+    }
+    if(tipo==='0'&&!gratis())return verFonte(i,d);
     if(tipo==='2'&&state.coins<2)return;
     if(tipo==='2')state.coins-=2;
     state.espera[i]=d.id;
-    avisar('Fonte reservada para '+q.fields[i]+' · '+fonte(d));gravar();render();
-    if(tipo==='turno'){
-      // No ensaio individual, saltar esta mão também gasta o tempo restante.
-      if(!state.naMesa&&!localLab())state.prazo-=Math.max(0,state.left)*1000;
-      close();horaAtual();conferirFim();if(!fimDado)next();return;
-    }
+    avisar('Fonte disponível para '+q.fields[i]+' · '+fonte(d));gravar();render();
     assinar(i,d);
   });
 }
@@ -739,8 +793,10 @@ function ressalvarCampo(i){
   render();conferirFim();if(!fimDado)next();
 }
 window.MosaicoCore = {
+  origemDaPauta: id => origemDaPartida(continuidadeDaPauta(id)),
   getSnapshot: () => ({
     question: state.question, encerrada:fimDado,
+    contextoNoite:state.continuidade?'continuacao':'avulsa',
     questionData: state.question ? QUESTIONS[state.question] : null,
     pace: state.pace,
     turn: state.turn,

@@ -100,7 +100,7 @@
     const q = banco[id];
     if (!q) return false;
     publicar({
-      'publicState.questionTitle': [q.title, q.nature].filter(Boolean).join(' · '),
+      'publicState.questionTitle': [q.title, q.nature, window.MosaicoCore?.origemDaPauta?.(id)].filter(Boolean).join(' · '),
       'publicState.questionText': q.question || '',
       'publicState.perguntaId': id,
       'publicState.atualizadoEmMs': Date.now(),
@@ -537,8 +537,8 @@
         // Uma proposta por participante. Um toque atrasado da etapa individual
         // não vale como nova proposta. A reserva não altera o relógio.
         if(a.tipo!=='fechar'||a.coletiva!==true||rodadaFinal.some(x=>x.uid===a.jogadorId))return false;
+        if(!window.AtaNoite.independentes(q,a.fonte,a.segunda)||!q.options[i].includes(a.valor))return false;
         const d=q.docs[a.fonte], e=q.docs[a.segunda];
-        if(!d||!e||!d.raiz||!e.raiz||d.raiz===e.raiz||!q.options[i].includes(a.valor))return false;
         const nomes=String(a.nome||'Investigador').slice(0,48);
         rodadaFinal.push({uid:a.jogadorId,nome:nomes,fonte:d.id,segunda:e.id,valor:a.valor});
         if(window.AtaNoite.julgar(q,i,d.id,a.valor)&&window.AtaNoite.julgar(q,i,e.id,a.valor)){

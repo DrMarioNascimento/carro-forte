@@ -869,7 +869,7 @@ button:active,.caixa:active,.redondo:active,.chip:active{
 /* o ícone das peças da RA fica no canto de cima: o título longo (três linhas) subia por baixo dele */
 .peca{padding-top:48px}
 </style>
-<script src="../investigar.js?v=20261217-r5"></script>
+<script src="../investigar.js?v=20261217-r6"></script>
 <script src="parecer0688.js?v=20261217-r4"></script>
 <script src="../assistencia-telas.js?v=assistencia-20261103"></script><meta name="author" content="Prof. Mário César Nascimento, PhD e Osana Melo Nascimento"><meta name="application-name" content="Studio Dragon Games · Universo MOSAICO"></head>
 <body>
@@ -1214,10 +1214,17 @@ var FORMA=(function(){var r={},q=TESTE?Q.get('formas'):null;
     if(!v)v=gerador(PARTIDA+'|forma|'+id)()<0.5?'f':'m';
     r[id]=v});return r})();
 Object.keys(NOMES2).forEach(function(id){P[id].n=NOMES2[id][FORMA[id]==='f'?1:0];P[id].a=FORMA[id]==='f'?'a':'o'});
-if(!GRUPO||MP)window.MosaicoCaso?.iniciar({modo:'impostor',id:PARTIDA,variante:IMP,pessoa:EU_PAPEL,rodada:PARTIDA,maquete:function(){abrirMaquete()},liberada:function(){return !!(PECAS||[]).find(p=>p.id==='maquete'&&p.aberta)},capitulo:function(){return capitulo||0}});
-var chaveContexto='cfi:trabalho:'+JSON.stringify([PARTIDA,IMP,EU_PAPEL,CASA,MP?SALA:'',FORMA[EU_PAPEL]]);
-var chaveAcervo='cfi:acervo:'+JSON.stringify([PARTIDA,IMP,EU_PAPEL,CASA]);
-var acervoAnterior=lerLocal(chaveAcervo,{rodadas:0,lidos:[],citados:[]});
+var chaveContexto, chaveAcervo, acervoAnterior={rodadas:0,lidos:[],citados:[]};
+function abrirAcervo() {
+  var pessoa=pessoaCaderno();
+  chaveContexto='cfi:trabalho:'+JSON.stringify([PARTIDA,IMP,EU_PAPEL,CASA,MP?SALA+'|'+mpUid:'',FORMA[EU_PAPEL]]);
+  chaveAcervo='cfi:acervo:'+JSON.stringify([PARTIDA,IMP,pessoa,CASA]);
+  acervoAnterior=lerLocal(chaveAcervo,acervoAnterior);
+  window.MosaicoCaso?.iniciar({modo:'impostor',id:PARTIDA,variante:IMP,pessoa:pessoa,personagem:EU_PAPEL,
+    rodada:MP ? PARTIDA+'|'+SALA : PARTIDA,maquete:function(){abrirMaquete()},
+    liberada:function(){return !!(PECAS||[]).find(p=>p.id==='maquete'&&p.aberta)},capitulo:function(){return capitulo||0}});
+}
+if(!GRUPO)abrirAcervo();
 var laudos=parecer.criar(IMP,PRESENTES,gerador(PARTIDA+'|laudos'));
 var vistoria={lidos:[],citados:[]},vistaAtual=null,parecerFinal=null;
 function registrarCaso(){
@@ -1477,7 +1484,7 @@ function janela(rot,txt,depois){
   if(!$('#janela').hidden){filaJanelas.push([rot,txt,depois]);return}
   $('#janelaRot').textContent=rot;$('#janela').hidden=false;var completar=digitar($('#janelaTxt'),txt,12);
   $('#janelaOk').onclick=function(){completar();$('#janela').hidden=true;if(depois)depois();var prox=filaJanelas.shift();if(prox)setTimeout(function(){janela(prox[0],prox[1],prox[2])},250)}}
-function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);/* o aviso nasce logo abaixo das abas (não cobre a aba que ele aponta) e empilha se já houver outro */try{var oo=document.querySelector('.orelhas'),ro=oo&&oo.getBoundingClientRect(),y=(ro&&ro.height&&ro.bottom>0&&ro.bottom<innerHeight*.5)?ro.bottom+8:110;Array.prototype.forEach.call(document.querySelectorAll('.toast'),function(o){if(o!==d){var r=o.getBoundingClientRect();if(r.height&&r.bottom+6>y)y=r.bottom+6}});d.style.top=Math.round(y)+'px'}catch(e){}setTimeout(function(){d.remove()},2600)}
+function toast(t){var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);/* o aviso nasce logo abaixo das abas (não cobre a aba que ele aponta) e empilha se já houver outro */try{var oo=document.querySelector('.orelhas'),ro=oo&&oo.getBoundingClientRect(),y=(ro&&ro.height&&ro.bottom>0&&ro.bottom<innerHeight*.5)?ro.bottom+8:110;Array.prototype.forEach.call(document.querySelectorAll('.toast'),function(o){if(o!==d){var r=o.getBoundingClientRect();if(r.height&&r.bottom+6>y)y=r.bottom+6}});d.style.top=Math.round(y)+'px'}catch(e){}setTimeout(function(){d.remove()},2600)}
 function liberarAba(a){var o=document.querySelector('[data-aba="'+a+'"]');o.classList.remove('muda');o.classList.add('nasce');setTimeout(function(){o.classList.remove('nasce')},3400)}
 function glow(a,on){var o=document.querySelector('[data-aba="'+a+'"]');if(o)o.classList.toggle('glow',!!on)}
 
@@ -1486,16 +1493,27 @@ var MSGS={},seqMsg=0,marcas=[],MAX_MARCAS=3,treinoMarca=false,ensinouMarca=false
 function idMsg(m){if(!m._id){m._id=++seqMsg;MSGS[m._id]=m}return m._id}
 function limpo(h){var d=document.createElement('div');d.innerHTML=h||'';return (d.textContent||'').trim()}
 function marcasDoCap(c){return marcas.filter(function(x){return x.cap===c})}
-function alternarMarca(id){var m=MSGS[id];if(!m)return;
+
+// Sem origem explícita, uma marca antiga poderia ser de uma conversa particular.
+function marcasPublicas(lista) {
+  return (Array.isArray(lista) ? lista : []).filter(function (x) {
+    return x && x.canal === 'grupo' && Number.isInteger(x.cap) && x.cap > 0 &&
+      typeof x.quem === 'string' && typeof x.txt === 'string';
+  });
+}
+function alternarMarca(id){var m=MSGS[id];
+  if(!m){if(id<0){marcas=marcas.filter(function(x){return x.id!==id});guardarTrabalho();pintarSusp()}return}
   if(m.marca){m.marca=false;marcas=marcas.filter(function(x){return x.id!==id});toast('Fala desmarcada.')}
   else{if(marcasDoCap(capitulo).length>=MAX_MARCAS){toast('Você já marcou '+MAX_MARCAS+' falas. Desmarque uma na aba Nota.');return}
-    m.marca=true;marcas.push({id:id,cap:capitulo,quem:m.sis?'Narrador':(m.de===EU?'Você':'···'+m.de),txt:limpo(m.sis||m.txt)});
+    m.marca=true;marcas.push({ id:id, cap:capitulo, canal:grupo.includes(m) ? 'grupo' : 'privada', de:m.de || null, quem:m.sis?'Narrador':(m.de===EU?'Você':'···'+m.de),txt:limpo(m.sis||m.txt)});
     if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
     if(treinoMarca){treinoMarca=false;liberarAba('suspeitos');glow('suspeitos',true);
       janela('FALA MARCADA','Pronto: a fala ganhou um alfinete 📌 e foi para a aba Nota, em "Falas marcadas". Toque e segure de novo para desmarcar. No prólogo é treino: a marcação some quando o Capítulo 1 começar. Abra a aba Nota para ver o seu caderno.')}
-    else toast('Fala marcada 📌 ('+marcasDoCap(capitulo).length+' de '+MAX_MARCAS+')')}
+    else toast(marcas[marcas.length-1].canal === 'grupo'
+      ? 'Fala marcada 📌 (' + marcasDoCap(capitulo).length + ' de ' + MAX_MARCAS + ')'
+      : 'Fala particular marcada. Ela sai da Nota ao recarregar.');}
   pintarGrupo();if(abertaPriv)pintarConv();if(aba==='suspeitos')pintarSusp()}
-function listaMarcas(c,comBotao){return marcasDoCap(c).map(function(x){return '<div class="marcada-item"><span>📌 <b>'+x.quem+'</b> '+x.txt+'</span>'+(comBotao?'<button type="button" data-desmarcar="'+x.id+'" aria-label="Desmarcar">✕</button>':'')+'</div>'}).join('')}
+function listaMarcas(c,comBotao){return marcasDoCap(c).map(function(x){return '<div class="marcada-item"><span>📌 <b>'+textoSeguro(x.quem)+'</b> '+textoSeguro(x.txt)+'</span>'+(comBotao?'<button type="button" data-desmarcar="'+x.id+'" aria-label="Desmarcar">✕</button>':'')+'</div>'}).join('')}
 (function(){
   document.head.insertAdjacentHTML('beforeend','<style>[data-mid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sistema.marcada,.msg .bolha.marcada{outline:2px solid var(--gold);outline-offset:2px}.sistema.marcada::before,.msg .bolha.marcada::before{content:"📌";position:absolute;top:-10px;right:-6px;font-size:15px}.sistema{position:relative}.segurando{transform:scale(.97);transition:transform .45s}.marcadas{border:1px solid var(--gold);border-radius:10px;padding:8px 10px;margin:0 0 12px;background:#1a1609}.marcadas h3{margin:0 0 6px;font:600 13px var(--sans);color:var(--gold);letter-spacing:.04em}.marcadas p{margin:0;color:var(--muted);font-size:12.5px}.marcada-item{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:6px 0;border-top:1px solid #3a3320;font-size:13px;line-height:1.35}.marcada-item:first-of-type{border-top:0}.marcada-item button{flex:0 0 32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#0d1a24;color:var(--ink)}.guia-marca{animation:guiaMarca 1.2s ease-in-out infinite}@keyframes guiaMarca{50%{box-shadow:0 0 0 3px var(--gold)}}</style>');
   var t=null,alvo=null,segurou=false;
@@ -1543,10 +1561,13 @@ function pintarListaPriv(){
     '<p style="padding:14px;color:var(--muted);font-size:12.5px;text-align:center">Todos do grupo estão aqui. Toque num número para escrever só para ele.</p>';
   var total=fs.reduce(function(a,f){return a+(privadas[f]?privadas[f].nao:0)},0);
   $('#nPriv').hidden=!total;$('#nPriv').textContent=total;glow('privadas',total>0&&aba!=='privadas')}
-function abrirPriv(f){if(!privadas[f])privadas[f]={nao:0,msgs:[]};abertaPriv=f;privadas[f].nao=0;$('#listaPriv').hidden=true;$('#convPriv').hidden=false;
+function abrirPriv(f){
+  if(!NUMEROS.includes(f) || f===EU)return;
+  if(f!==abertaPriv)$('#respPriv').hidden=true;
+  if(!privadas[f])privadas[f]={nao:0,msgs:[]};abertaPriv=f;privadas[f].nao=0;$('#listaPriv').hidden=true;$('#convPriv').hidden=false;
   $('#convNome').innerHTML=nomeDe(f);$('#convAvatar').innerHTML=SIL;$('#convNome').style.color=CORES[f];pintarConv();pintarListaPriv()}
 function pintarConv(){var posLeitura=posicaoLeitura($('#chatPriv'),abertaPriv);var el=$('#chatPriv');el.innerHTML=privadas[abertaPriv].msgs.map(bolha).join('')||'<div class="dia">CONVERSA PRIVADA</div>';restaurarLeitura(el,posLeitura)}
-$('#voltarPriv').onclick=function(){abertaPriv=null;$('#convPriv').hidden=true;$('#listaPriv').hidden=false;pintarListaPriv()};
+$('#voltarPriv').onclick=function(){$('#respPriv').hidden=true;abertaPriv=null;$('#convPriv').hidden=true;$('#listaPriv').hidden=false;pintarListaPriv()};
 function chegaPrivada(id,txt){if(!presente(id)||id===EU_PAPEL)return;var f=SLOT_DE[id];if(!privadas[f])privadas[f]={nao:0,msgs:[]};
   /* SUBSTITUIDO 09/10 (Mario): personagem humano e do sistema aparecem iguais na tela; o jogador não distingue. Antes: MP&&MP_HUM[id]?{sis:'...escreveu só para você...'}:{de:...} */
   privadas[f].msgs.push({de:f,txt:T(txt),h:hora()});privadas[f].ordem=++ordemPriv;if(!(aba==='privadas'&&abertaPriv===f))privadas[f].nao++;if(abertaPriv===f)pintarConv();pintarListaPriv()}
@@ -1562,8 +1583,19 @@ document.querySelectorAll('.orelha').forEach(function(o){o.onclick=function(){if
 var TXT_ENVIOS='Cada capítulo você tem 3 envios (o ✉ no alto). Cada mensagem ou anexo que você manda gasta 1. Você decide o que compartilhar. Há envios extras escondidos nas peças: cada um achado vale +1.';
 var avisouLivre=false,enviosExtras=0;
 function pintarEnvios(){$('#envios').textContent=envios}
-function gastarEnvio(){if(capitulo===0){if(!avisouLivre){avisouLivre=true;toast('No prólogo, mandar é livre: é treino.')}return true}
-  if(envios<=0){toast('Sem envios neste capítulo.');return false}envios--;pintarEnvios();return true}
+function podeEnviar() {
+  if(escuroAtivo){toast('No escuro, ninguém escreve.');return false}
+  if(capitulo && capituloFechado[capitulo]){toast('O capítulo fechou.');return false}
+  if(capitulo && envios<=0){toast('Sem envios neste capítulo.');return false}
+  return true;
+}
+function gastarEnvio() {
+  if(!capitulo) {
+    if(!avisouLivre){avisouLivre=true;toast('No prólogo, mandar é livre. É um treino.')}
+    return;
+  }
+  envios--;enviosNoCap++;pintarEnvios();
+}
 function achouEnvio(){enviosExtras++;envios++;pintarEnvios();var p=$('#enviosPill');p.classList.add('nasce');setTimeout(function(){p.classList.remove('nasce')},2400);
   janela('UM ENVIO EXTRA','Você achou um envio escondido: +1, que vai com você para o Capítulo 1. Há outros pelas peças do caso.')}
 $('#enviosPill').onclick=function(){janela('OS ENVIOS',TXT_ENVIOS)};
@@ -1578,13 +1610,26 @@ function replicaGrupo(txt){
   if(!capitulo){var r=REPLICA[txt];if(r&&!r.feita&&presente(r[0])&&!(r[0]===EU_PAPEL&&!MP)){r.feita=true;setTimeout(function(){falar(r[0],r[1])},2500)}return}
   var C=CAPS[capitulo],q=C&&C.rep[txt];if(q&&typeof q!=='string'&&typeof q!=='function'){var w=primeiro(q[0]);if(w)setTimeout(function(){falar(w,q[1])},2500+Math.random()*1500)}}
 var REPLICA={'Quem mais está na agência?':['operadora','Todo mundo que está no grupo. A Central registra cada um.'],'O carro-forte chegou cedo, não?':['caixa_veterano','Uma hora antes. Em vinte e sete anos, não lembro de outra assim.']};
-function montarRespostas(id,lista,destino){var el=$('#'+id);
+function montarRespostas(id,lista,destino){
+  var el=$('#'+id), para=destinoDaConversa(destino==='grupo');
   el.innerHTML=lista.map(function(t){return '<button class="chip">'+t+'</button>'}).join('');
-  el.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){if(!gastarEnvio())return;var m={de:EU,txt:c.textContent,h:hora()};
-    if(destino==='grupo'){grupo.push(m);pintarGrupo();replicaGrupo(c.textContent);mpEnviar(m,'grupo')}
-    else{privadas[abertaPriv].msgs.push(m);privadas[abertaPriv].ordem=++ordemPriv;pintarConv();pintarListaPriv();
-      var f=abertaPriv;mpEnviar(m,f);/* SUBSTITUIDO 09/10: if(!(MP&&HUM_SLOT[f])) — todo personagem responde igual */setTimeout(function(){var id2=ID_DE[f];if(!privadas[f].resp&&id2){privadas[f].resp=true;chegaPrivada(id2,'Agora não dá. Depois a gente fala.')}},3000)}
-    el.hidden=true}})}
+  el.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
+    var m={de:EU,txt:c.textContent,h:hora()};
+    mpEnviar(m,para,function(){
+      if(c.isConnected)el.hidden=true;
+      if(para==='grupo'){replicaGrupo(m.txt);return}
+      var autor=ID_DE[para];
+      if(!capitulo){
+        setTimeout(function(){if(!privadas[para].resp && autor){privadas[para].resp=true;chegaPrivada(autor,'Agora não dá. Depois a gente fala.')}},3000);
+        return;
+      }
+      var r=CAPS[capitulo].rep[m.txt];
+      if(typeof r==='function')r=r(autor);
+      if(typeof r==='undefined' && autor)r=falaDoTipo(autor);
+      if(typeof r==='string')setTimeout(function(){chegaPrivada(autor,r)},2500+Math.random()*1500);
+    });
+  }});
+}
 document.querySelectorAll('[data-respostas]').forEach(function(b){b.onclick=function(){var id=b.dataset.respostas,el=$('#'+id);
   if(el.hidden){montarRespostas(id,id==='respGrupo'?RESP_GRUPO:RESP_PRIV,id==='respGrupo'?'grupo':'priv');el.hidden=false}else el.hidden=true}});
 
@@ -1592,13 +1637,18 @@ document.querySelectorAll('[data-respostas]').forEach(function(b){b.onclick=func
 function folha(html){$('#folha').innerHTML=html+'<button class="fechar" data-fechar>Fechar</button>';$('#veu').hidden=false;$('#folha [data-fechar]').onclick=fecharFolha}
 function fecharFolha(){$('#veu').hidden=true}
 $('#veu').onclick=function(e){if(e.target.id==='veu')fecharFolha()};
-document.querySelectorAll('[data-anexo]').forEach(function(b){b.onclick=function(){var destino=b.dataset.anexo;
+document.querySelectorAll('[data-anexo]').forEach(function(b){b.onclick=function(){var para=destinoDaConversa(b.dataset.anexo==='grupo');
   folha('<h2>Inventário</h2><p class="sub">“Ver” abre o item. “Anexar” manda na conversa e gasta 1 envio'+(capitulo===0?' (no prólogo, é livre)':'')+'.</p>'+
     (INVENTARIO.length?'':'<p class="sub">Nada ainda. O que você achar nas peças aparece aqui.</p>')+
     INVENTARIO.map(function(it,i){return '<div class="item"><span style="font-size:24px">'+it.ico+'</span><span style="flex:1"><b>'+it.nome+'</b><span>'+it.desc+'</span></span>'+(it.img?'<button class="mini" data-ver-it="'+i+'">Ver</button>':'')+'<button class="mini ok" data-it="'+i+'">Anexar</button></div>'}).join(''));
   document.querySelectorAll('[data-ver-it]').forEach(function(x){x.onclick=function(){var it=INVENTARIO[+x.dataset.verIt];verDocumento(it.nome,it.img)}});
-  document.querySelectorAll('[data-it]').forEach(function(x){x.onclick=function(){if(!gastarEnvio())return;var it=INVENTARIO[+x.dataset.it],m={de:EU,anexo:it.nome,img:it.img,h:hora()};
-    if(destino==='grupo'){grupo.push(m);pintarGrupo();mpEnviar(m,'grupo')}else{privadas[abertaPriv].msgs.push(m);privadas[abertaPriv].ordem=++ordemPriv;pintarConv();pintarListaPriv();mpEnviar(m,abertaPriv)}fecharFolha()}})}});
+  document.querySelectorAll('[data-it]').forEach(function(x){x.onclick=function(){
+    var it=INVENTARIO[+x.dataset.it], m={de:EU,anexo:it.nome,img:it.img,h:hora()};
+    mpEnviar(m,para,function(){
+      if(x.isConnected)fecharFolha();
+    });
+  }});
+}});
 var zoomDoc=1;
 function verDocumento(nome,img){fecharFolha();zoomDoc=innerWidth<innerHeight?1.6:1;$('#docTitulo').textContent=nome;var im=$('#docImg');im.src=img;im.style.width=(zoomDoc*100)+'%';$('#visorDoc').hidden=false;$('#docArea').scrollTo(0,0)}
 function zoom(d){zoomDoc=Math.max(1,Math.min(4,zoomDoc+d));$('#docImg').style.width=(zoomDoc*100)+'%'}
@@ -1922,7 +1972,7 @@ function relogio(){if(relogioLigado)return;relogioLigado=true;setInterval(functi
   if(resta>0){resta--;if(resta===0)fimDoCapitulo();
     if(resta===Math.min(60,Math.floor(TOTAL/4))&&!enviosNoCap&&!avisouMinimo){avisouMinimo=true;janela('FALTA 1 MINUTO','Faltam sessenta segundos. Você pode guardar os envios restantes e rever as pistas.')}}
   $('#relogio').textContent=('0'+Math.floor(resta/60)).slice(-2)+':'+('0'+resta%60).slice(-2);$('#barra').style.width=(resta/TOTAL*100)+'%';$('#tempo').classList.toggle('pouco',resta<60)},1000)}
-var _gastar=gastarEnvio;gastarEnvio=function(){var ok=_gastar();if(ok&&capitulo)enviosNoCap++;return ok};
+
 
 var C1=[
  [0,'n','dentro','O saco vazio parecia respirar. A corrente de ar do corredor erguia e baixava uma das abas de lona com um roçar seco, quase orgânico. Ninguém atravessou a porta do Arquivo Morto. {caixa_novato} continuava no limiar, com a pasta azul apertada contra o peito e os lábios sem cor. O cheiro de eucalipto do piso se misturava ao gesso úmido.','8h02'],
@@ -2018,13 +2068,8 @@ document.querySelectorAll('[data-respostas]').forEach(function(b){var antigo=b.o
   if(!capitulo){antigo();return}
   var C=CAPS[capitulo],id=b.dataset.respostas,el=$('#'+id),lista=liberadas(id==='respGrupo'?C.rg:C.rp);
   if(!el.hidden){el.hidden=true;return}
-  el.innerHTML=lista.map(function(t){return '<button class="chip">'+t+'</button>'}).join('');el.hidden=false;
-  el.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){if(capituloFechado[capitulo]){toast('O capítulo fechou.');return}if(!gastarEnvio())return;
-    var txt=c.textContent,m={de:EU,txt:txt,h:hora()},r=C.rep[txt];el.hidden=true;
-    if(id==='respGrupo'){grupo.push(m);pintarGrupo();replicaGrupo(txt);mpEnviar(m,'grupo')}
-    else{var f=abertaPriv;privadas[f].msgs.push(m);privadas[f].ordem=++ordemPriv;pintarConv();pintarListaPriv();mpEnviar(m,f);
-      /* SUBSTITUIDO 09/10 (Mario): personagem humano e do sistema aparecem iguais na tela; o jogador não distingue. Antes: if(MP&&HUM_SLOT[f])return; — o silêncio no privado denunciava o humano */
-      if(typeof r==='function')r=r(ID_DE[f]);if(typeof r==='string')setTimeout(function(){chegaPrivada(ID_DE[f],r)},2500+Math.random()*1500)}}})}});
+  montarRespostas(id,lista,id==='respGrupo'?'grupo':'priv');el.hidden=false;
+}});
 
 /* ── Fim do capítulo: debate, perguntas, aposta ─────────────────────── */
 var CONF=[{id:'certeza',nome:'Com certeza',dica:'Os fatos fecham'},{id:'sem',nome:'Sem certeza',dica:'Parece, mas falta algo'},{id:'naosei',nome:'Não sei',dica:'Ainda não dá para dizer'}];
@@ -3028,7 +3073,7 @@ var C8B_SEQ=[
    :'O que o registro desmente: o sensor da porta lateral, aberta às seis e trinta e seis, quando nenhum crachá tinha passado, e o crachá '+(P[IMP].a==='a'?'dela':'dele')+', às '+V8.cracha+', que pretendia ser a chegada; os dígitos do cartão {g:IMP:dela|dele} no rádio; o saque em nome {g:IMP:dela|dele} na 0392; a farinha da padaria na barra da calça; a luva rasgada no cesto e uma fita cuja largura também era compatível com a de outra pessoa.'],
  ['cond','caixa_veterano','n','todos',PCOD==='V'?'Antes que {auditora} terminasse, {caixa_veterano} disse, em voz baixa, como quem assina o livro: <i>"Fui eu."</i>':''],
  ['n','todos','Quem ajudou, sem saber: '+(function(){var a=[na(AJ)+', que assinou sem contar'];if(IMP!=='seguranca_interno')a.push('{seguranca_interno}, que deixou o rádio fora do carregador');if(presente('seguranca_veiculo')&&IMP!=='seguranca_veiculo')a.push('{seguranca_veiculo}, que conferiu a tela');if(IMP!=='limpeza')a.push('{limpeza}, que transformou o descarte numa cena');return a.slice(0,-1).join('; ')+(a.length>1?'; ':'')+a[a.length-1]+'.'})()],
- /* SUBSTITUIDO 11/10 (a tinta lilás no lugar do esmalte, e sem o impostor na lista): 
+ /* SUBSTITUIDO 11/10 (a tinta lilás no lugar do esmalte, e sem o impostor na lista):
  ['n','todos','E por que os outros pareceram culpados: '+na('tecnico')+' tinha a conta, a chave e o segredo de uma caixa sem nota; {caixa_novato} tinha uma pasta trocada e um pânico sem testemunha; '+(presente('estagiaria')?'{estagiaria} guardava uma senha e uma cópia; ':'')+'{operadora} tinha um esmalte e uma omissão; {cliente_cofre}, uma planta; '+(EU_PAPEL==='auditora'?'você mesma':'a própria Auditora')+', um guarda-chuva e um passado.'+V8.gerenteCabo], */
  ['n','todos','E por que os outros pareceram culpados: '+(function(){var a=[];
    if(IMP!=='tecnico')a.push(na('tecnico')+' tinha a conta, a chave e o segredo de uma caixa sem nota');
@@ -3293,12 +3338,6 @@ function tipoDe(id){if(!tipoCache[id])tipoCache[id]=TIPOS6[Math.floor(gerador(PA
 function falaDoTipo(id){var L=FALA_TIPO[tipoDe(id)],k=tipoConta[id]||0;tipoConta[id]=k+1;return L[k%L.length]}
 /* a privada que não tinha resposta: no prólogo e nos capítulos */
 var _chegaPrivTipo=chegaPrivada;chegaPrivada=function(id,txt){if(txt==='Agora não dá. Depois a gente fala.')txt=falaDoTipo(id);_chegaPrivTipo(id,txt)};
-document.addEventListener('click',function(e){var c=e.target.closest('#respPriv .chip');if(!c||!capitulo||!abertaPriv)return;
-  var C=CAPS[capitulo],f=abertaPriv,id=ID_DE[f];if(!C||!id||C.rep[c.textContent]!==undefined||capituloFechado[capitulo])return;   /* SUBSTITUIDO 09/10: ||(MP&&HUM_SLOT[f]) */
-  /* o handler do chip (depois deste) gasta o envio e põe a frase na conversa; aqui só a resposta, se a frase saiu */
-  var n0=privadas[f]?privadas[f].msgs.length:0;
-  setTimeout(function(){var ms=privadas[f]&&privadas[f].msgs;if(ms&&ms.length>n0&&ms[n0].de===EU)chegaPrivada(id,falaDoTipo(id))},2600+Math.random()*1500)},true);
-
 /* ── A aposta: num número ou num personagem ── */
 var apostaModo='num',votoPers=null;
 var _ccAposta=comecarCapitulo;comecarCapitulo=function(n){apostaModo='num';votoPers=null;_ccAposta(n)};
@@ -3555,7 +3594,7 @@ function escuroComeca(){if(escuroAtivo)return;escuroAtivo=true;var d=$('#escuro'
 function escuroAcaba(){if(!escuroAtivo)return;escuroAtivo=false;clearTimeout(escuroTimer);var d=$('#escuro');d.classList.add('saindo');setTimeout(function(){d.hidden=true;if(aba==='grupo')pintarGrupo()},1300)}
 var _executarEscuro=executar;executar=function(e){if(e[1]==='escuro'){if(percebe('dentro'))escuroComeca();return}_executarEscuro(e)};
 var _pausadoEscuro=pausado;pausado=function(){return escuroAtivo||_pausadoEscuro()};
-var _gastarEscuro=gastarEnvio;gastarEnvio=function(){if(escuroAtivo){toast('No escuro, ninguém escreve.');return false}return _gastarEscuro()};
+
 (function(){var C=CAPS[5]&&CAPS[5].rot;if(!C)return;for(var i=0;i<C.length;i++)if(C[i][0]===72&&C[i][1]==='n'){C.splice(i,0,[70,'escuro']);break}})();
 
 /* ── Prólogo: uma privada de exemplo, para quem nunca recebeu uma ── */
@@ -3758,7 +3797,7 @@ var _executarM=executar;executar=function(e){if(e[1]==='passagem')MAQ_REV.passag
 var mpCapAplicado=0,mpEsperando=null,mpAvancando={},mpInicio=Date.now(),mpUid='',mpLigado=false,mpFinalizado=false,mpMeuResumo=null,mpNomes={},mpPassouPrologo=false;
 var processoEncerrado=false;
 function guardarTrabalho(){
- if(processoEncerrado||capitulo===0||(!MP&&GRUPO))return;
+ if(processoEncerrado||capitulo===0||!chaveContexto)return;
  try{sessionStorage.setItem(chaveContexto,JSON.stringify({
   cap:capitulo,notas:notas,argumentos:argumentos,apostas:apostas,respostas:respostas,estilo:ESTILO,
   ritmo:{t:tRot,pos:iRot,resta:resta,fase:faseFinal,fechado:!!capituloFechado[capitulo],hora:relogioJogo,
@@ -3767,13 +3806,14 @@ function guardarTrabalho(){
   malote:maloteVistos,fragmento:fragmentoVisivel,vistos:PECA_VISTOS,flags:PECA_FLAGS,vistoria:vistoria,suspeita:suspeita,rotulo:rotulo,
   abertas:PECAS.filter(function(p){return p.aberta&&p.id!=='maquete'}).map(function(p){return p.id}),
   inventario:INVENTARIO.map(function(x){return {ico:x.ico,nome:x.nome,desc:x.desc}}),
-  anotacoes:marcas.map(function(m){return {cap:m.cap,id:m.id,quem:m.quem,txt:m.txt,h:m.h}})
+  anotacoes:marcasPublicas(marcas)
  }))}catch(e){}
 }
 var retomada0688=null;
 function restaurarTrabalho(){
  var r;try{r=JSON.parse(sessionStorage.getItem(chaveContexto))}catch(e){}
  if(!r||!r.cap||r.cap>8||r.cap<1)return 0;
+ r.anotacoes=marcasPublicas(r.anotacoes).map(function(x,i){return {...x,id:-(i+1)}});
  retomada0688=r;
  if(r.ritmo){
   enviosExtras=r.ritmo.extras||0;PECA_ENVIO=r.ritmo.marcas||{};maloteEnvio=!!r.ritmo.borda;
@@ -3782,7 +3822,7 @@ function restaurarTrabalho(){
  respostas=r.respostas||{};apostas=r.apostas||{};argumentos=r.argumentos||{};ESTILO=r.estilo;
  maloteVistos=r.malote||{};fragmentoVisivel=!!r.fragmento;PECA_FLAGS=r.flags||{};PECA_VISTOS=r.vistos||{};notas=r.notas||{};suspeita=r.suspeita||{};rotulo=r.rotulo||{};
  INVENTARIO=r.inventario||[];marcas=r.anotacoes||[];vistoria=r.vistoria||vistoria;
- seqMsg=Math.max(seqMsg,...marcas.map(function(m){return m.id||0}));
+
  (r.abertas||[]).forEach(abrirPecaCap);
  if(PECA_FLAGS.passagem){PASSAGEM_VISIVEL=true;MAQ_REV.passagem=true}
  return r.cap
@@ -3823,23 +3863,109 @@ window.addEventListener('pagehide',guardarTrabalho);
 document.addEventListener('visibilitychange',function(){if(document.hidden)guardarTrabalho()});
 
 function mpSala(){return window.DragonSala||null}
+function uidDaMesa() {
+  var sala=mpSala();
+  return sala?.uid || sala?.auth?.currentUser?.uid || '';
+}
+function pessoaCaderno() {
+  return MP ? 'uid:'+mpUid : EU_PAPEL;
+}
+var distribuicao;
+function mesmaMesa(room) {
+  var sala=mpSala(), papeis=room?.oi?.papeis;
+  return mpLigado && !!mpUid && uidDaMesa()===mpUid && (!sala.codigo || sala.codigo===SALA) &&
+    (!room?.oi?.partida || room.oi.partida===PARTIDA) && !!papeis &&
+    Object.keys(papeis).length===Object.keys(distribuicao).length &&
+    Object.keys(distribuicao).every(function (id) { return papeis[id]===distribuicao[id]; });
+}
 function mpHumanos(room,players){var pp=room&&room.oi&&room.oi.papeis||{};return (players||[]).filter(function(p){return pp[p.id]})}
-/* as imagens do inventário são blob: deste aparelho; vão pela rede como data: */
-function mpImagem(url,cb){if(!url){cb('');return}if(/^data:/.test(url)){cb(url);return}
-  try{fetch(url).then(function(r){return r.blob()}).then(function(b){var fr=new FileReader();fr.onload=function(){cb(String(fr.result))};fr.onerror=function(){cb('')};fr.readAsDataURL(b)}).catch(function(){cb('')})}catch(e){cb('')}}
-function mpEnviar(m,para){if(!MP||!mpLigado)return;if(para!=='grupo'&&!HUM_SLOT[para])return;
-  var d={slot:EU,para:para,cap:capitulo};
-  if(m.txt)d.txt=String(m.txt).slice(0,600);
-  if(m.anexo){d.anexo=String(m.anexo).slice(0,120);
-    mpImagem(m.img,function(img){if(img&&img.length<=700000)d.img=img;mpSala().adicionar('mensagens',d)});return}
-  mpSala().adicionar('mensagens',d)}
+// O inventário inclui plantas e documentos em SVG local. A outra ponta só
+// recebe imagens estáticas, inclusive quando a origem é um blob: desta aba.
+function imagemDeMensagem(img) {
+  return typeof img==='string' && img.length<=700000 &&
+    /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(img);
+}
+async function mpImagem(url) {
+  if(imagemDeMensagem(url))return url;
+  var foto=new Image();
+  foto.src=url;
+  await foto.decode();
+  if(!foto.naturalWidth || !foto.naturalHeight)return '';
+  var tela=document.createElement('canvas');
+  for(var lado of [1600,1200,900]){
+    var escala=lado/Math.max(foto.naturalWidth,foto.naturalHeight);
+    tela.width=Math.max(1,Math.round(escala*foto.naturalWidth));
+    tela.height=Math.max(1,Math.round(escala*foto.naturalHeight));
+    tela.getContext('2d').drawImage(foto,0,0,tela.width,tela.height);
+    var img=tela.toDataURL('image/webp',0.91);
+    if(imagemDeMensagem(img))return img;
+  }
+  return '';
+}
+// Fixar o destino ao abrir a lista. Mudar de conversa nunca redireciona um rascunho.
+function destinoDaConversa(grupoAberto) {
+  return grupoAberto ? 'grupo' : abertaPriv;
+}
+var enviando=false;
+async function mpEnviar(m,para,confirmar,livre) {
+  if(enviando){toast('Aguarde a confirmação do envio anterior.');return}
+  if(!livre && !podeEnviar())return;
+  var particular=para!=='grupo';
+  if(particular && (!para || para===EU || !privadas[para] || para!==abertaPriv)){
+    toast('Escolha novamente a conversa privada.');return;
+  }
+  var cap=capitulo;
+  var sala=mpSala();
+  if(MP && (!mesmaMesa(sala?.sala) || sala.sala.ativa===false)){
+    toast('Recarregue a página para confirmar os papéis da mesa.');return;
+  }
+  if(MP && (!particular || HUM_SLOT[para])) {
+    if(para!=='grupo' && typeof sala.protegerMensagens!=='function'){
+      toast('Envio indisponível. Recarregue a página para reconectar.');return;
+    }
+    enviando=true;
+    var demora=setTimeout(function(){toast('Aguardando confirmação da sala…')},1800);
+    try {
+      var d={slot:EU,para:para,cap:cap};
+      if(m.txt)d.txt=String(m.txt).slice(0,600);
+      if(m.anexo){
+        d.anexo=String(m.anexo).slice(0,120);
+        if(m.img){
+          var img=await mpImagem(m.img);
+          if(!img){
+            toast('Não foi possível preparar a imagem. Envio preservado.');return;
+          }
+          d.img=img;
+        }
+      }
+      if(!mesmaMesa(sala.sala) || sala.sala.ativa===false || cap!==capitulo ||
+          !(await sala.adicionar('mensagens',d)) || !mesmaMesa(sala.sala)) {
+        toast('Envio sem confirmação. Confira a conexão e tente de novo.');return;
+      }
+    } catch(_) {
+      toast('Falha no envio. Confira a conexão e tente de novo.');return;
+    } finally {clearTimeout(demora);enviando=false}
+  }
+  if(!livre && cap===capitulo)gastarEnvio();
+  if(particular){
+    privadas[para].msgs.push(m); privadas[para].ordem=++ordemPriv;
+    if(abertaPriv===para)pintarConv();
+    pintarListaPriv();
+  }else{
+    grupo.push(m);
+    pintarGrupo();
+  }
+  if(confirmar && cap===capitulo)confirmar();
+}
 function mpRecebeMsgs(lista){lista.sort(function(a,b){return (a.ms||0)-(b.ms||0)}).forEach(function(m){
   /* o que chegou antes desta página abrir ficou para trás (recarga) */
   if(m.de===mpUid||(m.ms||0)<mpInicio-3000)return;
-  var de=m.slot;if(!de||!HUM_SLOT[de]||de===EU)return;
+  var de=m.slot;
+    if(!mesmaMesa(mpSala()?.sala) || !de || !HUM_SLOT[de] || de===EU ||
+        distribuicao[m.de]!==HUM_SLOT[de] || (m.para!=='grupo' && !mpSala().protegerMensagens))return;
   var b={de:de,h:hora(),escolhida:true};
   if(m.txt)b.txt=textoSeguro(m.txt);
-  if(m.anexo){b.anexo=textoSeguro(m.anexo).replace(/"/g,'&quot;');if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.img||''))b.img=m.img}
+  if(m.anexo){b.anexo=textoSeguro(m.anexo).replace(/"/g,'&quot;');if(imagemDeMensagem(m.img))b.img=m.img}
   if(m.para==='grupo'){grupo.push(b);if(aba==='grupo')pintarGrupo();else glow('grupo',true);
     /* a resposta do sistema a uma frase pronta sai igual em todos os celulares */
     if(m.txt&&m.cap===capitulo&&CAPS[capitulo]?.rg?.some(function(item){return item[1]===m.txt}))replicaGrupo(m.txt)}
@@ -3909,9 +4035,21 @@ function mpPintarPlacar(){var el=$('#mpPlacar');if(!el)return;var S=mpSala(),roo
   var falta=total-feitos.length;
   el.innerHTML='<h2>Ranking da mesa</h2><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#4dba7c"><td></td><td>Jogador</td><td>Personagem</td><td style="text-align:right">pontos</td></tr>'+linhas+'</table>'+
     (falta>0?'<p class="lede">Aguardando '+falta+(falta>1?' jogadores':' jogador')+' terminar a acusação.</p>':'')}
-function mpIniciar(d){mpUid=mpSala().uid;mpLigado=true;
+function mpIniciar(d) {
+  mpUid=uidDaMesa(); mpLigado=true;
+  distribuicao=Object.assign({},d.room.oi.papeis);
+  abrirAcervo();
+  mpSala().protegerMensagens?.(Object.assign({},HUM_SLOT,{[EU]:EU_PAPEL}),[],toast);
+
   mpSala().ouvirColecao('mensagens',mpRecebeMsgs);
-  mpSala().aoMudar(function(room,players){mpChecar(room,players);if(mpFinalizado)mpPintarPlacar()});
+  mpSala().aoMudar(function(room,players){
+    if(!mesmaMesa(room)){
+      mpLigado=false;
+      $('#voltarPriv').click(); fecharFolha();
+      mpFaixa('A distribuição dos papéis mudou. Recarregue a página antes de enviar mensagens.');
+      return;
+    }
+    mpChecar(room,players);if(mpFinalizado)mpPintarPlacar()});
   mpChecar(d.room,d.players||mpSala().jogadores)}
 /* O sorteio da sala (decisão 4), feito no celular do Mestre quando ele toca em Iniciar:
    a partida entre as que têm lugar para todos; a casa, a menor que cabe; os
@@ -3968,7 +4106,7 @@ if(GRUPO&&!MP)window.DragonSalaAntesDeIniciar=function(ctx){var ps=(ctx.players|
    Abrir / Entrar. Na página da partida (depois do sorteio), entra direto. */
 function cfiCarregarSala(){if(cfiCarregarSala.feito)return;cfiCarregarSala.feito=true;
   var q=document.createElement('script');q.src='../comum/js/qr.js';document.head.appendChild(q);
-  var m=document.createElement('script');m.type='module';m.src=(window.CFI_SALA_SRC||'../firebase-room.js?v=20261011-cf');
+  var m=document.createElement('script');m.type='module';m.src=(window.CFI_SALA_SRC||'../firebase-room.js?v=20261217-r6');
   var d={project:'carroforte',root:'mosaico',case:'carro-forte-impostor',title:'A Manhã do Carro-Forte · O Impostor',papelCamada:'nao',retomar:'sim'};
   Object.keys(d).forEach(function(k){m.dataset[k]=d[k]});document.body.appendChild(m)}
 /* O botão Sala do Mestre fica no alto, junto da ficha (o flutuante cobriria a barra
@@ -3980,8 +4118,13 @@ if(MP&&MPCFG.mestre){var bS=document.createElement('button');bS.type='button';bS
 /* Liberada a partida: a primeira vez, a página reabre já com o que a sala sorteou;
    depois (e em cada recarga), a mesa liga. */
 window.addEventListener('mosaico-room-ready',function(e){var d=e.detail||{};if(!d.code||!d.room)return;
-  if(MP){mpIniciar(d);return}
-  var oi=d.room.oi,uid=mpSala()&&mpSala().uid,papel=oi&&oi.papeis&&oi.papeis[uid];
+ 
+  var oi=d.room.oi, uid=uidDaMesa(), papel=uid && oi?.papeis?.[uid];
+  if(MP && d.code===SALA && papel && papel===EU_PAPEL && (!oi.partida || oi.partida===PARTIDA) &&
+      JSON.stringify(Object.values(oi.papeis).sort())===JSON.stringify((MPCFG.hum||[]).slice().sort())) {
+    if(!distribuicao)mpIniciar(d);
+    return;
+  }
   if(!papel){janela('A MESA JÁ COMEÇOU','Esta partida começou sem o seu lugar. Peça ao Mestre para abrir uma mesa nova.');return}
   var hum=Object.keys(oi.papeis).map(function(k){return oi.papeis[k]});
   try{sessionStorage.setItem('cfi:mp:'+d.code,JSON.stringify({p:oi.p,partida:oi.partida,humanos:oi.humanos,casa:oi.casa,papel:papel,hum:hum,formas:oi.formas||{},mestre:d.role==='master'}))}

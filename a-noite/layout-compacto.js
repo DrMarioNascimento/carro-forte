@@ -8,7 +8,7 @@
   const buttons=document.createElement('div');buttons.className='action-buttons';[...dock.children].filter(el=>el.classList?.contains('action')).forEach(b=>buttons.appendChild(b));dock.append(status,buttons);
   const salaMirror=status.querySelector('#hudSalaMirror');salaMirror.onclick=(e)=>{e.preventDefault();e.stopPropagation();document.getElementById('dragonSalaBtn')?.click()};
   function mirror(){const sourceTurn=document.getElementById('hudTurn'),sourceTimer=document.getElementById('hudTimer'),sourceCoins=document.getElementById('hudCoins'),sourceSala=document.getElementById('hudSala'),mTurn=document.getElementById('hudTurnMirror'),mTimer=document.getElementById('hudTimerMirror'),mCoins=document.getElementById('hudCoinsMirror');if(mTurn)mTurn.textContent=sourceTurn?.textContent||'—';if(mTimer)mTimer.textContent=sourceTimer?.textContent||'--:--';if(mCoins)mCoins.textContent=sourceCoins?.textContent||'--';if(salaMirror)salaMirror.hidden=sourceSala?.hidden!==false;
-    const table=document.querySelector('[data-screen="table"]')?.classList.contains('active');let minhaVez=false;try{minhaVez=table&&window.MosaicoCore?.getSnapshot?.().turn===0}catch(e){}if(minhaVez)document.querySelectorAll('.action-dock [data-action]').forEach(b=>{b.disabled=false;b.classList.remove('turn-disabled')});
+    // O painel espelha a vez. Só o jogo habilita as ações depois de uma reserva.
   }
   mirror();window.setInterval(mirror,120);
 })();

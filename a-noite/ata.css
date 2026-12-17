@@ -13,7 +13,7 @@
 .action-dock.ata-encerrada{display:none!important}
 #reabrirNoite[hidden],#abrirCaderno[hidden]{display:none!important}
 #modalBody{overscroll-behavior:contain}
-@media(max-width:520px){.ata-tools button{flex:1}.ata-tools #horaAta{width:100%;text-align:right}}
+@media(max-width:520px){.ata-tools button{flex:1}.ata-tools #adiantarMao{flex:1 0 100%}.ata-tools #horaAta{width:100%;text-align:right}}
 
 #modalBody [data-juntar][aria-pressed="true"] {border-color:#9fe8cd;box-shadow:0 0 0 1px #9fe8cd inset;background:linear-gradient(#173e36,#0d2727)}
 #modalBody #decidirJuntos[hidden]{display:none!important}
