@@ -1,6 +1,6 @@
 /* MOSAICO — Solo Lab: bots identificados por perfil, com custódia única e estado público em tempo real. */
 (function () {
-  if (new URLSearchParams(location.search).get('soloLab') !== '1') return;
+  if (!window.MOSAICO_ROOM?.local || new URLSearchParams(location.search).get('soloLab') !== '1') return;
   const defs = [
       ['Bot Analítico', 'analítico', [2, 4], '#55b8ff'],
       ['Bot Cauteloso', 'cauteloso', [1, 3], '#70d6a0'],
@@ -83,8 +83,8 @@
     c.dataset.slot = b.slot;
     c.innerHTML = `<b class="participant-name">${b.name}</b><span class="participant-fragments">${b.hand.length} ${b.hand.length === 1 ? 'fragmento' : 'fragmentos'}</span><span class="participant-state">${b.hypothesis}</span>`;
   }
-  function strength(b) {
-    const key = new Set(['F10', 'F11', 'F13', 'F14', 'F15']),
+  function strength(b, q, field) {
+    const key = new Set(Object.values(q.docs).filter(d=>d.origem===q.fontes[field]).flatMap(d=>d.cartas)),
       strong = b.hand.filter((x) => key.has(x)).length;
     return Math.min(0.18, strong * 0.035) + Math.min(0.08, Math.max(0, b.hand.length - 1) * 0.02);
   }
@@ -147,7 +147,7 @@
               explorador: 0.46,
               impulsivo: 0.36,
             }[b.profile] || 0.45,
-          skill = Math.min(0.92, base + strength(b)),
+          skill = Math.min(0.92, base + strength(b,snap.questionData,field)),
           correct = Math.random() < skill,
           result = core.solo.risk(b.slot, field, correct);
         b.coins -= 3;
@@ -189,7 +189,7 @@
     serial++;
     const [a, z] = b.decision;
     targetLeft = a + Math.floor(Math.random() * (z - a + 1));
-    targetLeft = Math.max(1, Math.min(left - 1, targetLeft));
+    targetLeft = Math.max(1, left - Math.min(left - 1, targetLeft));
     b.hypothesis = 'Analisando a jogada';
     BOTS.forEach(update);
     LAB.log('bot-thinking', {
@@ -201,6 +201,7 @@
   }
   function tick() {
     const table = document.querySelector('[data-screen="table"]');
+    if(window.MosaicoCore?.getSnapshot()?.encerrada)return;
     if (!table?.classList.contains('active')) {
       activeSlot = 0;
       armed = false;

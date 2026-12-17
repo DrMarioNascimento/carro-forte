@@ -70,6 +70,8 @@
   /* Cache do rodízio da sala — convidados leem `fechadas`/`saco` daqui, sem
      cada um inventar o próprio localStorage. Atualizado em escolher/ouvir. */
   let rodizioSala = null;
+  // A mesma pergunta pode voltar em outra manhã ou em outra rodada da sala.
+  let rodadaPauta = 0;
   function lembrarRodizio(r) {
     if (r && typeof r === 'object') rodizioSala = r;
     return rodizioSala;
@@ -88,20 +90,15 @@
 
      Devolve sempre `{pergunta, opcoes}`; `opcoes` é null quando não veio da
      sala — aparelho solto e ensaio seguem com o que estiver na tela. */
-  async function escolher(sortear, novaRodada, opcoes, avancar) {
+  async function escolher(sortear, novaRodada, opcoes, avancar, reabrir) {
     const code = codigo();
     if (!code) return { pergunta: sortear(), opcoes: null };
 
-    let fs, db;
-    try {
-      ({ fs, db } = await firebase());
-    } catch (e) {
-      console.error('MOSAICO: sem Firebase para combinar a pauta; sorteio local.', e);
-      return { pergunta: sortear(), opcoes: null };
-    }
+    const {fs,db}=await firebase();
     const ref = fs.doc(db, COLECAO, code);
     const doDoc = (d) => {
       lembrarRodizio(d?.partida?.rodizio || null);
+      rodadaPauta=Number(d?.partida?.abertaEmMs || 0);
       return {
         pergunta: d?.partida?.pergunta || null,
         opcoes: d?.partida?.opcoes || null,
@@ -111,13 +108,8 @@
     };
 
     if (souMestre()) {
-      let atual = null;
-      try {
-        const snap = await fs.getDoc(ref);
-        atual = doDoc(snap.exists() ? snap.data() : null);
-      } catch (e) {
-        console.error('MOSAICO: não consegui ler a pauta antes de sortear.', e);
-      }
+      const snap = await fs.getDoc(ref);
+      const atual = doDoc(snap.exists() ? snap.data() : null);
       /* Pergunta já congelada e isto NÃO é rodada nova → não redesenha
          (PADRAO-SALA §5 / sala-partida.js). `novaRodada` é o id que acabou;
          se a sala ainda tem exatamente esse id, a próxima precisa sair. */
@@ -147,7 +139,8 @@
       const combinado = { ...(opcoes || {}), telao: usouTelao };
       /* 11/10/2026 (Tarefa 4): a variação da solução sai junto com a pergunta, escolhida aqui,
          uma vez, pela menos jogada desta mesa (variacoes-carro.js). */
-      const variacao = window.CarroVariacoes ? window.CarroVariacoes.escolher(code + '|' + Date.now()) : null;
+      const variacao = reabrir && atual?.variacao ? atual.variacao :
+        (window.CarroVariacoes ? window.CarroVariacoes.escolher(code + '|' + Date.now(), atual?.variacao) : null);
       const patch = {
         'partida.pergunta': id,
         'partida.variacao': variacao,
@@ -156,18 +149,15 @@
         /* O fecho e a fase da rodada passada não podem sobreviver à nova:
            sem zerar, o telão abriria a partida seguinte com o pódio da
            anterior e os aparelhos obedeceriam um prazo já vencido. */
+        'partida.atividade': null,
         'partida.fecho': null,
         'partida.fase': null,
         'partida.placar': null,
       };
       if (rodizioNovo) patch['partida.rodizio'] = rodizioNovo;
-      try {
-        await fs.updateDoc(ref, patch);
-      } catch (e) {
-        /* A mesa continua jogando com a pergunta sorteada; quem perde é a
-           sincronia, não a partida de quem está com o aparelho na mão. */
-        console.error('MOSAICO: não consegui gravar a pauta na sala.', e);
-      }
+      // Em sala jamais cair em sorteios independentes se a gravação falhar.
+      await fs.updateDoc(ref, patch);
+      rodadaPauta=patch['partida.abertaEmMs'];
       return { pergunta: id, opcoes: combinado, variacao };
     }
 
@@ -176,22 +166,17 @@
        `ultima`. Com teto: mesa que não responde não pode deixar ninguém
        olhando para uma tela parada. */
     const ultima = novaRodada || null;
-    try {
-      const snap = await fs.getDoc(ref);
-      const lido = doDoc(snap.exists() ? snap.data() : null);
-      if (lido.pergunta && lido.pergunta !== ultima) return lido;
-    } catch (e) {
-      console.error('MOSAICO: não consegui ler a pauta da sala.', e);
-      return { pergunta: sortear(), opcoes: null };
-    }
+    const snap = await fs.getDoc(ref);
+    const lido = doDoc(snap.exists() ? snap.data() : null);
+    if (lido.pergunta && lido.pergunta !== ultima) return lido;
     return new Promise((resolve) => {
       let pronto = false;
       const acabou = (v) => { if (pronto) return; pronto = true; resolve(v); };
       const un = fs.onSnapshot(ref, (s) => {
         const lido = doDoc(s.exists() ? s.data() : null);
         if (lido.pergunta && lido.pergunta !== ultima) { un(); acabou(lido); }
-      }, (e) => { console.error('MOSAICO: perdi a sala ao esperar a pauta.', e); acabou({ pergunta: sortear(), opcoes: null }); });
-      setTimeout(() => { un(); acabou({ pergunta: sortear(), opcoes: null }); }, 30000);
+      }, (e) => { console.error('MOSAICO: perdi a sala ao esperar a pauta.', e); acabou(null); });
+      setTimeout(() => { un(); acabou(null); }, 30000);
     });
   }
 
@@ -480,7 +465,7 @@
      precisa saber como se chama, e a sala é a única fonte que não pode
      discordar dela mesma. Uma leitura a mais por partida, uma vez. */
   async function entregarNota(pontos, partida) {
-    const code = codigo();
+    const code = codigo(), rodada=rodadaPauta;
     if (!code) return false;
     try {
       const { fs, db } = await firebase();
@@ -494,7 +479,7 @@
         console.error('MOSAICO: não consegui ler meu nome na sala.', e);
       }
       await fs.addDoc(fs.collection(db, COLECAO, code, 'acoes'), {
-        jogadorId: uid, tipo: 'placar', nome,
+        jogadorId: uid, tipo: 'placar', nome, rodada,
         pontos: Number(pontos) || 0, partida: partida || null,
         pedidoEmMs: Date.now(), atendido: false,
       });
@@ -530,36 +515,40 @@
     if (!code || !souMestre() || unsubNotas) return;
     const { fs, db } = await firebase();
     const ref = fs.doc(db, COLECAO, code);
-    let ocupado = false;
+    // Uma chegada durante outra gravação entra na fila. A nota e o recibo
+    // são confirmados juntos, inclusive quando o Mestre reabre a página.
+    let fila=Promise.resolve();
     unsubNotas = fs.onSnapshot(
       fs.query(fs.collection(db, COLECAO, code, 'acoes'), fs.orderBy('pedidoEmMs')),
-      async (snap) => {
-        if (ocupado) return;
-        const fila = snap.docs.filter((d) => {
-          const a = d.data() || {};
-          return a.tipo === 'placar' && !a.atendido;
-        });
-        if (!fila.length) return;
-        ocupado = true;
-        try {
-          const atual = await fs.getDoc(ref);
-          const placar = { ...((atual.exists() && atual.data()?.partida?.placar) || {}) };
-          for (const d of fila) {
-            const a = d.data() || {};
-            if (!placar[a.jogadorId]) placar[a.jogadorId] = { nome: a.nome, pontos: a.pontos };
-            await fs.updateDoc(d.ref, { atendido: true, atendidoEmMs: Date.now() });
-          }
-          await fs.updateDoc(ref, { 'partida.placar': placar });
-          const total = await quantosNaMesa();
-          aoFechar(
-            Object.values(placar).sort((x, y) => y.pontos - x.pontos),
-            Object.keys(placar).length,
-            total,
-          );
-        } catch (e) {
-          console.error('MOSAICO: falhei ao arquivar uma nota.', e);
-        } finally {
-          ocupado = false;
+      (snap) => {
+        for(const {doc:d,type} of snap.docChanges()){
+          const dados=d.data();
+          if(type==='removed'||dados?.tipo!=='placar'||dados.atendido)continue;
+          fila=fila.then(async()=>{
+            const resultado=await fs.runTransaction(db,async trx=>{
+              const a=(await trx.get(d.ref)).data();
+              if(!a||a.atendido||a.tipo!=='placar')return;
+              const sala=(await trx.get(ref)).data();
+              const p=sala?.partida;
+              trx.update(d.ref,{atendido:true,atendidoEmMs:Date.now()});
+              if(!p || !sala.ativa || p.fecho?.fase || p.pergunta!==a.partida ||
+                  Number(p.abertaEmMs||0)!==Number(a.rodada||0))return;
+              const placar={...(p.placar||{})};
+              if(!placar[a.jogadorId]){
+                placar[a.jogadorId]={
+                  nome:String(a.nome||'Investigador').slice(0,24),
+                  pontos:Math.max(0,Math.min(100,Math.round(Number(a.pontos)||0)))
+                };
+                trx.update(ref,{'partida.placar':placar});
+              }
+              return {placar,rodada:Number(p.abertaEmMs||0)};
+            });
+            if(!resultado)return;
+            const total=await quantosNaMesa();
+            if(resultado.rodada!==rodadaPauta)return;
+            const notas=Object.values(resultado.placar).sort((x,y)=>y.pontos-x.pontos);
+            aoFechar(notas,notas.length,total);
+          }).catch(e=>console.error('MOSAICO: falhei ao arquivar uma nota.',e));
         }
       },
       (e) => console.error('MOSAICO: perdi a fila de notas.', e),
@@ -604,6 +593,7 @@
       /* Zera o fim da partida anterior: sem isto a resolução e o placar da
          rodada passada ficariam na tela grande durante a rodada nova. */
       'publicState.resposta': '',
+      'publicState.encerradaEmMs': null,
       'publicState.placar': [],
     });
   }
@@ -623,6 +613,6 @@
     escolher, abertura, abrirAtividade, abrirFase, ouvirPartida,
     entregarNota, arbitrarPlacar, publicarFecho, quantosNaMesa,
     souMestre, temSala: () => !!codigo(), publicarPergunta, publicarFim,
-    marcarFechadaSala, rodizio: () => rodizioSala,
+    marcarFechadaSala, rodizio: () => rodizioSala, rodadaAtual: () => rodadaPauta,
   };
 })();

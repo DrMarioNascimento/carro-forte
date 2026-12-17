@@ -54,7 +54,9 @@ if (sala && !sala.local && sala.code) {
       const id = String(p.get('pergunta') || '')
         .trim()
         .toLowerCase();
-      if (id && !estado.pergunta) estado.pergunta = id;
+      // Somente uma pergunta publicada com a variante pode liberar a sala.
+      const vid=p.get('var');
+      if(id && estado.pergunta===id && !estado.variacao && /^v\d{2}$/.test(vid||''))estado.variacao=vid;
       const local = window.MosaicoCelularParaNoite?.readHandoffLocal?.({
         sala: sala.code,
         pergunta: id || estado.pergunta,
@@ -75,23 +77,23 @@ if (sala && !sala.local && sala.code) {
         if (p.jogadores) estado.jogadores = p.jogadores;
         if (p.handoff) estado.handoff = p.handoff;
         if (p.variacao) estado.variacao = p.variacao;
-        recebeu('pergunta', p.pergunta);
+        if (estado.variacao && p.pergunta===estado.pergunta && esperando.pergunta.length)
+          while(esperando.pergunta.length)esperando.pergunta.shift()(estado.pergunta);
+        if(estado.variacao)recebeu('pergunta', p.pergunta);
         recebeu('ritmo', p.ritmo);
       },
       (erro) => console.error('MOSAICO: perdi a sala de vista.', erro),
     );
 
     const gravar = (patch) =>
-      updateDoc(ref, { ...patch, 'partida.atualizadaEmMs': Date.now() }).catch((erro) => {
-        console.error('MOSAICO: não consegui gravar na sala.', erro);
-      });
+      updateDoc(ref, { ...patch, 'partida.atualizadaEmMs': Date.now() });
 
     /* A pauta da noite e quantos a discutem. O Mestre sorteia e grava na
        primeira vez; todos os outros — e o próprio Mestre ao reconectar —
        recebem o que já está lá. O número de investigadores é quem estava na
        sala quando ela começou, não um seletor por aparelho. */
     function abrir(ids, jogadoresNaSala) {
-      if (estado.pergunta)
+      if (estado.pergunta && estado.variacao)
         return Promise.resolve({ pergunta: estado.pergunta, jogadores: estado.jogadores, variacao: estado.variacao });
       if (!mestre) {
         return new Promise((resolve) =>
@@ -163,6 +165,7 @@ if (sala && !sala.local && sala.code) {
       ritmo,
       definirRitmo,
       mestre,
+      get ritmoAtual(){ return estado.ritmo; },
       get atual() {
         return estado.pergunta;
       },

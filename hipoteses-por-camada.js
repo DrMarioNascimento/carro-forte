@@ -47,6 +47,7 @@
     var id = normalizarCaso(caso);
     /* 11/10/2026 (Tarefa 4): na Casa com variação aplicada, hipóteses e perguntas são as da variação
        (o catálogo embutido é a verdade única antiga) */
+    if (id === "carro-forte" && typeof window !== "undefined" && window.CarroCasoAtivo) return window.CarroCasoAtivo;
     var vivo = typeof window !== "undefined" && window.CASO;
     if (id === "casa-da-costa" && vivo && vivo.variacao && vivo.partidas && vivo.hipoteses) return { hipoteses: vivo.hipoteses, partidas: vivo.partidas };
     return (CATALOG.casos && CATALOG.casos[id]) || null;
@@ -326,7 +327,8 @@
     var c = normalizarCaso(caso);
     var p = opts.partidaId ? String(opts.partidaId) : "_";
     var player = opts.playerId ? String(opts.playerId) : "local";
-    return STORAGE_SCAFFOLD + ":" + c + ":" + p + ":" + player;
+    var banco = c === "carro-forte" && typeof window !== "undefined" && window.CarroCasoAtivo;
+    return STORAGE_SCAFFOLD + ":" + c + ":" + p + ":" + player + (banco ? ":" + banco.id : "");
   }
 
   function carregarScaffold(caso, opts) {

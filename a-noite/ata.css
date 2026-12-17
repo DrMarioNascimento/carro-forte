@@ -1,0 +1,16 @@
+/* A Noite · folha de conferência */
+.ata-tools {display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0 5px}
+.ata-tools button,#reabrirNoite {color:#bff5d9;background:linear-gradient(160deg,#184438,#10241e);border:1px solid #439f78;border-radius:9px;padding:10px;box-shadow:0 3px 0 #030a09;font:700 13px/1.2 system-ui;min-height:44px;cursor:pointer}
+#horaAta{color:#ffe3a3;font:700 12px/1.5 var(--mono);margin-left:auto;font-variant-numeric:tabular-nums}
+#avisoAta {font-size:13px;line-height:1.45;margin:9px 0;color:#b6dfdc;overflow-wrap:anywhere}
+.ata-doc {border-left:3px solid #d5ac58;background:#172734;border-radius:4px 10px 10px 4px;padding:12px 14px;line-height:1.48;margin:10px 0;color:#eaf5ff;overflow-wrap:anywhere}
+.ata-doc summary{cursor:pointer;color:#f5d479;margin-top:6px;padding:6px 0}
+.ata-doc p{margin:5px 0}
+#modalBody .choice-item{min-height:46px;white-space:normal;overflow-wrap:anywhere}
+#modalBody .choice-item span{font:400 14px/1.45 system-ui;color:#c1d9e0}
+#modalBody .choice-item b{font:650 15px/1.35 system-ui}
+#modalBody .choice-item:focus-visible,.ata-tools button:focus-visible{outline:2px solid #fff09a;outline-offset:2px}
+.action-dock.ata-encerrada{display:none!important}
+#reabrirNoite[hidden],#abrirCaderno[hidden]{display:none!important}
+#modalBody{overscroll-behavior:contain}
+@media(max-width:520px){.ata-tools button{flex:1}.ata-tools #horaAta{width:100%;text-align:right}}

@@ -29,8 +29,9 @@
   /* ── a escolha (Mestre) ── */
   function lerUso() { try { return JSON.parse(localStorage.getItem(CHAVE_USO) || "{}") || {}; } catch (e) { return {}; } }
   function marcarUso(id) { var u = lerUso(); u[id] = (u[id] || 0) + 1; try { localStorage.setItem(CHAVE_USO, JSON.stringify(u)); } catch (e) {} }
-  function escolher(semente) {
+  function escolher(semente, anterior) {
     var ids = Object.keys(D.variacoes), uso = lerUso();
+    if(ids.length>1 && anterior) ids=ids.filter(function(id){return id!==anterior;});
     var menor = Math.min.apply(null, ids.map(function (i) { return uso[i] || 0; }));
     var cand = mist(ids.filter(function (i) { return (uso[i] || 0) === menor; }), rng((semente || Date.now()) + "|carro-variacao"));
     marcarUso(cand[0]);

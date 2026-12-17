@@ -4,6 +4,20 @@
 
 **Studio Dragon Games · Universo MOSAICO** — identidade criativa da família MOSAICO. **Criação e Desenvolvimento:** Prof. Mário César Nascimento, PhD e Osana Melo Nascimento.
 
+## Investigação · 17/12/2026
+
+A Mesa termina com um despacho. Na continuação, cada participante decide se mantém, retifica ou completa a própria declaração à luz das evidências da Noite. A versão avulsa também permite conferir a ata. Em O Impostor, a agência 0688 separa pesagem, contagem e identificação de quem interveio.
+
+### Caderno de provas
+
+Durante o jogo, abra **Caderno de provas**. Escolha uma via de investigação e consulte a primeira pista. Registre a hipótese e confira outra origem. Uma cópia custa uma ação e continua ligada à fonte original. Ao redigir o parecer, marque os registros usados e o grau de confiança. É possível corrigir a leitura inicial. A assinatura com uma única origem fica registrada como hipótese.
+
+Cada modalidade permite explorar 15 perguntas no mesmo caso. O Caderno registra o percurso no navegador do participante e tem pontuação própria. Abra **Histórico** para reler os pareceres. A opção **Reabrir o caso com outra pergunta** preserva o histórico. A limpeza dos dados do navegador apaga as anotações locais.
+
+### Verificação técnica
+
+Com as dependências instaladas por `npm ci`, rode `npm test`. Para repetir a distribuição dos dossiês e a conferência das atas, execute também `node tests/mesa-ata.cjs` e `node tests/noite-ata.cjs`. As verificações automatizadas usam dados de teste. Antes de ampliar o acesso, confira uma sala real com Mestre, participantes e telão, a reconexão por outro aparelho e a câmera em dispositivos compatíveis.
+
 ## Disponibilidade e novidades — 24 de outubro de 2026
 
 **A Manhã do Carro-Forte permanece em testes fechados.** A página de apresentação não constitui liberação geral da atividade. A condução e a participação seguem os controles e convites do projeto. A abertura pública do Eita! e dos recursos educacionais do portfólio não altera este estágio nem as condições de uso desta obra.

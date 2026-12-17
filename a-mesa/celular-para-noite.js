@@ -60,7 +60,7 @@
     if (!Number.isFinite(v)) return fallback;
     return Math.max(min, Math.min(max, Math.round(v)));
   }
-  function limparIds(lista, max = 24) {
+  function limparIds(lista, max = 48) {
     if (!Array.isArray(lista)) return [];
     const out = [];
     const seen = new Set();
@@ -68,14 +68,14 @@
       const id = String(raw ?? '')
         .trim()
         .toUpperCase();
-      if (!/^F\d{2}$/.test(id) || seen.has(id)) continue;
+      if (!/^(?:F\d{2}|(?:EQ|IN)[1-3]|DS|EL|VS)$/.test(id) || seen.has(id)) continue;
       seen.add(id);
       out.push(id);
       if (out.length >= max) break;
     }
     return out;
   }
-  function limparNomes(lista, max = 8) {
+  function limparNomes(lista, max = 12) {
     if (!Array.isArray(lista)) return [];
     return lista
       .map((n) =>
@@ -118,6 +118,7 @@
       .toUpperCase();
     return {
       v: HANDOFF_VERSION,
+      rodada: String(input.rodada||'').slice(0,96),
       from: FROM_CELULAR,
       pergunta,
       ...(sala ? { sala } : {}),
@@ -126,7 +127,27 @@
       fecho,
       hipoteseFinal: /^H([1-9]|10)$/.test(hipoteseFinal) ? hipoteseFinal : null,
       hipoteseProv: /^H([1-9]|10)$/.test(hipoteseProv) ? hipoteseProv : null,
-      fragmentosRevelados: limparIds(input.fragmentosRevelados),
+      fragmentosRevelados: limparIds([...(Array.isArray(input.fragmentosRevelados) ? input.fragmentosRevelados : []),
+        ...limparIds(input.ata?.origens)]),
+      ata: input.ata && typeof input.ata === 'object' ? {
+        declaracao:String(input.ata.declaracao || '').slice(0,1200),
+        procedimento:['manter','retificar','completar'].includes(input.ata.procedimento)?input.ata.procedimento:'',
+        teste:String(input.ata.teste||'').slice(0,420),
+        hipotese:String(input.ata.hipotese || '').slice(0,500),
+        origens:limparIds(input.ata.origens), sustentada:input.ata.sustentada === true,
+        confianca:String(input.ata.confianca || '').slice(0,90),
+        provisoria:String(input.ata.provisoria || '').slice(0,500),
+      } : null,
+      caderno: input.caderno && typeof input.caderno === 'object' ? {
+        estado:String(input.caderno.estado||'').slice(0,50),
+        parecer:String(input.caderno.parecer||'').slice(0,600),
+        rota:String(input.caderno.rota||'').slice(0,100),
+        confianca:String(input.caderno.confianca||'').slice(0,90),
+        pontos:clampInt(input.caderno.pontos,0,100,0),
+        origens:Array.isArray(input.caderno.origens)?limparNomes(input.caderno.origens):[],
+      } : null,
+      final: Object.fromEntries(Object.entries(input.final || {}).slice(0,12)
+        .map(([campo,valor])=>[campo.slice(0,110),String(valor).slice(0,300)])),
       ...(variacao ? { variacao } : {}),
       emMs: Number(input.emMs) || Date.now(),
     };
@@ -226,7 +247,9 @@
     preferred.forEach(function (id) { preferSet[id] = true; });
     const rest = allIds.filter(function (id) { return !preferSet[id]; });
     const deck = shuffleCopy(preferred, rnd).concat(shuffleCopy(rest, rnd));
-    const seededLabels = preferred.map(function (id) { return CAPTURA_ROTULOS[id] || id; });
+    const seededLabels = preferred.map(id => mesmoBaralho
+      ? window.CARRO_VARIACOES?.variacoes?.[h.variacao]?.fragmentos?.[id]?.t || id
+      : CAPTURA_ROTULOS[id] || id);
     return {
       deck: deck,
       seededIds: preferred.slice(),
@@ -242,15 +265,16 @@
     const parts = ['Continuação da manhã'];
     if (sala) parts.push('sala ' + sala);
     if (pergunta) parts.push('pergunta «' + pergunta + '»');
-    if (h?.hipoteseFinal) parts.push('hipótese ' + h.hipoteseFinal);
+    if (h?.ata?.hipotese) parts.push(h.ata.hipotese);
     if (h?.fecho) parts.push('fecho ' + h.fecho.total + '/100');
     if (h?.fragmentosRevelados?.length)
       parts.push(h.fragmentosRevelados.length + ' fragmentos revelados');
-    const seeded = mapFragmentosManhaParaCaptura(h && h.fragmentosRevelados);
+    const banco = window.CARRO_VARIACOES?.variacoes?.[h?.variacao]?.fragmentos;
+    const seeded = h?.variacao ? h.fragmentosRevelados : mapFragmentosManhaParaCaptura(h && h.fragmentosRevelados);
     if (seeded.length) {
       const labels = seeded
         .slice(0, 3)
-        .map(function (id) { return CAPTURA_ROTULOS[id] || id; })
+        .map(id => h?.variacao ? banco?.[id]?.t || id : CAPTURA_ROTULOS[id] || id)
         .join(', ');
       parts.push(
         'Captura prioriza ' +
@@ -265,7 +289,7 @@
     const eco = deriveNoiteEconomy(h || { from: FROM_CELULAR, pergunta: pergunta || 'peso' }, {
       fromCelular: true,
     });
-    parts.push('Captura inicia com ' + eco.coins + ' moedas e ' + eco.handSize + ' fragmentos');
+    parts.push('Seu orçamento inicial é de ' + eco.coins + ' moedas e ' + eco.handSize + ' fragmentos');
     return parts.join(' · ') + '.';
   }
 
@@ -338,10 +362,39 @@
     return api;
   }
 
-  /* Semeia noite/{sala} com pergunta + handoff. Idempotente na pergunta;
-     handoff novo atualiza o pacote de continuidade.
-     CREATE exige fase=='sala' (firestore.rules); depois o Mestre avança para
-     'jogo' e anexa o handoff em partida.handoff — sem lobby extra na Manhã. */
+  // A pauta é aberta uma vez pela Manhã e não muda ao recarregar um aparelho.
+  function rodadaDaManha(pergunta,variacao) {
+    const sala=window.DragonSala?.sala || window.MOSAICO_ROOM?.room;
+    return [sala?.partida?.abertaEmMs || sala?.iniciadaEmMs || sala?.criadaEmMs || 'mesa',
+      pergunta,variacao||'base'].join('-');
+  }
+  // A transação distingue uma retomada de uma nova ata, sem desalojar uma sala ativa.
+  function planejarSala(data, uid, payload, agora) {
+    const rodada=payload.rodada || rodadaDaManha(payload.pergunta,payload.variacao);
+    const anterior=data?.partida?.rodada;
+    if(data && (data.mestreUid!==uid || data.caseId!=='carro-forte'))
+      return {ok:false,reason:'ocupada',message:'Esse código pertence a outra sala. A ata foi mantida neste aparelho.'};
+    if(data && anterior===rodada && data.ativa) return {ok:true,retomada:true};
+    const m=data?.mesa;
+    const encerrada=data?.ativa===false || data?.publicState?.encerradaEmMs ||
+      Object.keys(m?.fechados||{}).length>=5 || (m?.distribuidoEmMs && agora-m.distribuidoEmMs>=1200000);
+    if(data && !encerrada)
+      return {ok:false,reason:'andamento',message:'A sala já tem uma reunião em andamento. Encerre a reunião anterior antes de iniciar outra com o mesmo código.'};
+    const convidados=(window.DragonSala?.jogadores||[]).map(j=>j.id).filter(Boolean).slice(0,12);
+    const partida={
+      ...(convidados.length?{participantes:[...new Set([uid,...convidados])].slice(0,12)}:{}),
+      pergunta:payload.pergunta,origem:'celular',rodada,
+      continuidade:{from:'celular',emMs:agora,v:payload.v},
+      handoff:{...payload,rodada},atualizadaEmMs:agora,
+      ...(payload.jogadores?{jogadores:payload.jogadores}:{}),
+      ...(payload.variacao?{variacao:payload.variacao}:{}),
+    };
+    const escrita=data ? {ativa:true,fase:'sala',partida,mesa:null,publicState:{},opening:null,abertura:null,encerradaEmMs:null,iniciadaEmMs:null}
+      : {ativa:true,fase:'sala',partida,criadaEmMs:agora,mestreUid:uid,modo:'sem-telao',ritmo:'automatico',caseId:'carro-forte'};
+    return {ok:true,escrita};
+  }
+  // O início é sempre dado pelo Mestre depois de conferir os nomes no lobby.
+
   async function seedNoiteRoom({ sala, pergunta, jogadores, handoff } = {}) {
     const code = normalizeSala(sala);
     const id = normalizePergunta(pergunta);
@@ -355,59 +408,17 @@
     if (!u || u.isAnonymous)
       return { ok: false, reason: 'mestre', message: 'Só o Mestre autenticado abre a ponte na sala.', handoff: payload };
     const ref = fs.doc(db, 'noite', code);
-    const snap = await fs.getDoc(ref);
-    const data = snap.exists() ? snap.data() : null;
-    const perguntaFinal = normalizePergunta(data?.partida?.pergunta) || id;
-    const n = Math.max(
-      0,
-      Math.min(12, Number(jogadores) || Number(payload.jogadores) || Number(data?.partida?.jogadores) || 0),
-    );
-    const continuidade = {
-      from: 'celular',
-      emMs: Date.now(),
-      v: payload.v,
-      hipoteseFinal: payload.hipoteseFinal,
-      fechoTotal: payload.fecho?.total ?? null,
-    };
-    const handoffDoc = { ...payload, pergunta: perguntaFinal };
-    const partidaBase = {
-      pergunta: perguntaFinal,
-      origem: 'celular',
-      continuidade,
-      handoff: handoffDoc,
-      atualizadaEmMs: Date.now(),
-      ...(n >= 2 ? { jogadores: n } : {}),
-      ...(payload.variacao ? { variacao: payload.variacao } : {}),
-    };
-    if (!snap.exists()) {
-      /* 1) create permitido só com fase:'sala' + ativa + mestreUid. */
-      await fs.setDoc(ref, {
-        ativa: true,
-        fase: 'sala',
-        mestreUid: u.uid,
-        criadaEmMs: Date.now(),
-        modo: 'sem-telao',
-        ritmo: 'automatico',
-        caseId: 'carro-forte',
-        partida: partidaBase,
-      });
-      /* 2) Mestre avança para jogo; handoff já está em partida.handoff. */
-      await fs.updateDoc(ref, { fase: 'jogo' });
-    } else {
-      const patch = {
-        ativa: true,
-        caseId: 'carro-forte',
-        'partida.pergunta': perguntaFinal,
-        'partida.origem': 'celular',
-        'partida.continuidade': continuidade,
-        'partida.handoff': handoffDoc,
-        'partida.atualizadaEmMs': Date.now(),
-      };
-      if (n >= 2) patch['partida.jogadores'] = n;
-      if (payload.variacao) patch['partida.variacao'] = payload.variacao;
-      if (data?.fase !== 'jogo') patch.fase = 'jogo';
-      await fs.updateDoc(ref, patch);
-    }
+    const perguntaFinal=id;
+    const resultado=await fs.runTransaction(db,async trx=>{
+      const snap=await trx.get(ref);
+      const plano=planejarSala(snap.exists()?snap.data():null,u.uid,payload,Date.now());
+      if(plano.escrita){
+        if(snap.exists())trx.update(ref,plano.escrita);
+        else trx.set(ref,plano.escrita);
+      }
+      return plano;
+    });
+    if(!resultado.ok)return resultado;
     try {
       await fs.updateDoc(fs.doc(db, 'mosaico', code), {
         'partida.ponteNoite': {
@@ -431,6 +442,7 @@
     try {
       payload = buildHandoffPayload({
         ...(handoff || {}),
+        rodada:code?rodadaDaManha(id,handoff?.variacao):'',
         pergunta: id || handoff?.pergunta,
         sala: code || handoff?.sala,
         jogadores: jogadores || handoff?.jogadores,
@@ -446,14 +458,26 @@
       fromCelular: true,
       variacao: payload?.variacao || handoff?.variacao,
     });
-    if (code && id && window.MOSAICO_ROOM?.role === 'master') {
-      try {
-        const r = await seedNoiteRoom({ sala: code, pergunta: id, jogadores, handoff: payload });
-        if (!r.ok && r.reason === 'mestre') {
-          console.warn('MOSAICO: ponte sem seed de Mestre; abrindo Noite assim mesmo.', r);
+    if(code && id){
+      const aviso=texto=>{
+        const hint=document.getElementById('noiteBridgeHint');
+        if(hint){hint.hidden=false;hint.textContent=texto;hint.setAttribute('role','status');}
+        else window.alert(texto);
+      };
+      try{
+        if(window.MOSAICO_ROOM?.role==='master'){
+          const r=await seedNoiteRoom({sala:code,pergunta:id,jogadores,handoff:payload});
+          if(!r.ok){aviso(r.message||'Aguarde a confirmação da sala e tente novamente.');return;}
+        }else{
+          const {fs,db}=await firebase();
+          const snap=await fs.getDoc(fs.doc(db,'noite',code));
+          if(!snap.exists()||!snap.data()?.ativa||snap.data()?.partida?.rodada!==payload?.rodada){
+            aviso('O Mestre ainda precisa abrir esta reunião. Aguarde o aviso dele e toque novamente para entrar.');return;
+          }
         }
-      } catch (e) {
-        console.error('MOSAICO: falha ao semear a sala da Noite; abrindo o link mesmo assim.', e);
+      }catch(e){
+        console.error('MOSAICO: a reunião não foi confirmada.',e);
+        aviso('Ainda não foi possível confirmar a sala da Noite. Sua ata está guardada. Tente novamente quando o Mestre abrir a reunião.');return;
       }
     }
     location.href = url;
@@ -467,17 +491,23 @@
         window.MOSAICO_ROOM?.room?.partida?.handoff ||
         window.MosaicoSalaPartida?.handoff,
     );
-    if (fromRoom) return fromRoom;
+    // Na sala, a ocorrência é comum. A declaração e o orçamento pertencem ao jogador.
+    if (!search.fromCelular && !fromRoom) return null;
     const fromLocal = readHandoffLocal({
-      sala: search.sala || opts.sala,
-      pergunta: search.pergunta || opts.pergunta,
+      sala: search.sala || opts.sala || fromRoom?.sala,
+      pergunta: search.pergunta || opts.pergunta || fromRoom?.pergunta,
     });
-    if (fromLocal) return fromLocal;
+    const alvo = fromRoom?.variacao || search.variacao;
+    if (fromLocal && (!fromRoom?.rodada || fromRoom.rodada===fromLocal.rodada) && (!alvo || fromLocal.variacao === alvo)
+        && (!fromRoom || fromLocal.pergunta === fromRoom.pergunta)) return fromLocal;
+    if (fromRoom && window.MOSAICO_ROOM?.role !== 'master')
+      return buildHandoffPayload({ pergunta:fromRoom.pergunta, sala:fromRoom.sala, variacao:fromRoom.variacao });
+    if (fromRoom) return fromRoom;
     if (search.fromCelular && search.pergunta) {
       try {
         return buildHandoffPayload({
           pergunta: search.pergunta,
-          sala: search.sala,
+          sala: search.sala, variacao: search.variacao,
         });
       } catch {
         return null;
@@ -509,6 +539,7 @@
     mapFragmentosManhaParaCaptura,
     seedCapturaDeck,
     continuityBannerText,
+    planejarSala,
     seedNoiteRoom,
     goToNoite,
   };

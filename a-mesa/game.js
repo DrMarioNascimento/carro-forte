@@ -228,7 +228,6 @@ const listar=a=>a.length<2?a.join(''):`${a.slice(0,-1).join(', ')} e ${a[a.lengt
    à vista, a mesa decora ("o F31 é sempre o desmentido", "a certa é a H10") e pula a dedução.
    Por dentro tudo continua pelo código; na tela vai o título, entre aspas quando citado em frase. */
 const tituloF=c=>FRAGMENTOS[c]?`“${FRAGMENTOS[c].t}”`:'um fragmento';
-const tituloR=r=>`“${r.t}”`;
 const mao=()=>new Set(state.tercos.slice(0,state.aberto).flat());
 
 function go(name){
@@ -236,6 +235,19 @@ function go(name){
  state.screen=name;
  $('phaseName').textContent=FASES[name]||name.toUpperCase();
  $('phaseStep').textContent=PASSOS[name]||'·';
+ const tela=document.querySelector('.screen.active');
+ if(tela&&['briefing','sensory','evidence','hypothesis','mosaic','final'].includes(name)){
+  const barra=$('ataAcoes')||document.createElement('div');
+  barra.id='ataAcoes';barra.className='ata-acoes';
+  barra.innerHTML='<button type="button">Caderno de provas</button>';
+  barra.firstElementChild.onclick=()=>window.MosaicoCaso?.abrir();
+  if(window.MosaicoCaso)tela.prepend(barra);
+  if(['hypothesis','mosaic','final'].includes(name)){
+   const consulta=$('ataConsulta')||document.createElement('details');
+   consulta.id='ataConsulta';consulta.className='ata-consulta';consulta.open=false;
+   barra.after(consulta);renderConsulta();
+  }
+ }
  const rot=$('partidaLabel');
  rot.hidden=!state.game||name==='intro'||name==='games';
  if(state.game)rot.textContent=PARTIDAS[state.game].title;
@@ -341,7 +353,7 @@ function proximaPartida(){
  return id;
 }
 function marcarFechada(id){
- if(window.MosaicoPauta?.marcarFechadaSala){
+ if(salaCodigo()&&window.MosaicoPauta?.marcarFechadaSala){
   window.MosaicoPauta.marcarFechadaSala(id);
   return;
  }
@@ -356,7 +368,16 @@ function fechadas(){
 
 /* ── Telas ─────────────────────────────────────────────────────────────── */
 function selectGame(id){
- state.game=id;state.semente=(Math.random()*0xffffffff)>>>0;state.sementeDossie=sementeDaSala(id);state.hipoteseProv='';state.hipoteseFinal='';state.final={};state.reveal=0;state.sensorDone.clear();state.colhidos.clear();state.lotes=montarLotes();
+ state.game=id;state.semente=(Math.random()*0xffffffff)>>>0;
+ const banco=window.CarroVariacoes.dados();
+ window.AtaCarro.aplicar(banco.variacoes[state.variacao],id,{PARTIDAS,HIPOTESES,RELACOES,FRAGMENTOS},banco.elenco,ordenar);
+ state.hpcScaffold=null;state.ata=null;state.teste='';state.exame='';state.confianca='';state.caderno=null;
+ state.marcados.clear();state.relacoes.clear();
+ const pessoa=window.DragonSala?.auth?.currentUser?.uid||window.MOSAICO_ROOM?.meuId||'local';
+ window.MosaicoCaso?.iniciar({modo:'mesa',id:state.variacao,variante:state.variacao,pessoa,rodada:[salaCodigo(),id,window.MosaicoPauta?.rodadaAtual?.()||state.semente].join('-')});
+ $('reopenCase').hidden=!souMestreDaSala();
+ $('playAgain').innerHTML=souMestreDaSala()?'Investigar outro caso <span>→</span>':'Acompanhar a próxima pauta';
+ state.sementeDossie=sementeDaSala(id);state.hipoteseProv='';state.hipoteseFinal='';state.final={};state.reveal=0;state.sensorDone.clear();state.colhidos.clear();state.lotes=montarLotes();
  /* A rodada nova apaga a fila da anterior: relógio parado, nenhuma atividade
     aberta e o alerta do Mestre desligado. Sem isto o cronômetro da última
     atividade da partida passada continuaria correndo por cima da nova. */
@@ -383,7 +404,7 @@ function selectGame(id){
  const narr=window.CarroVariacoes?.narracao?.();
  $('planCards').innerHTML=[
   ...(narr?[`<article class="plan-card depth-card green"><small>QUANDO A HISTÓRIA É CONTADA</small><strong>${narr.rotulo}</strong><p>A manhã: ${narr.data}. ${narr.texto}</p></article>`]:[]),
-  `<article class="plan-card depth-card gold"><small>DOSSIÊ</small><strong>até ${cfg.n} fragmentos</strong><p>${cfg.rot}. ${sensoriais().length} deles só entram se a mesa descobrir nas atividades — o que ficar para trás não volta por outra porta. Depois, o dossiê abre em três terços.</p></article>`,
+  `<article class="plan-card depth-card gold"><small>DOSSIÊ</small><strong>cerca de ${cfg.n} fragmentos</strong><p>${cfg.rot}. ${sensoriais().length} deles só entram se a mesa descobrir nas atividades — o que ficar para trás não volta por outra porta. Depois, o dossiê abre em três terços.</p></article>`,
   `<article class="plan-card depth-card green"><small>CAMPOS DESTA PERGUNTA</small><strong>${g.fields.length} campos</strong><p>${g.fields.map(f=>f[0]).join(' · ')}</p></article>`,
   ...(window.CarroVariacoes?.presentes?.().length?[`<article class="plan-card depth-card"><small>NA AGÊNCIA NESTA MANHÃ</small><strong>${window.CarroVariacoes.presentes().length} pessoas</strong><p>${window.CarroVariacoes.presentes().map(p=>p.nome).join(' · ')}</p></article>`]:[]),
   `<article class="plan-card depth-card blue"><small>ATIVIDADES SENSORIAIS</small><strong>${g.activities.length} atividade${g.activities.length===1?'':'s'}</strong><p>${g.activities.map(a=>SENSORS[a].title).join(' · ')}</p></article>`
@@ -610,6 +631,7 @@ function aplicarFase(f){
 function montarTelaDaFase(nome){
  if(nome==='sensory'){renderSensors();go('sensory');proximaAtividade();return}
  if(nome==='evidence'){state.aberto=1;if(!state.tercos[0].length)montarDossie();renderDossie();go('evidence');return}
+ if(['hypothesis','mosaic','final'].includes(nome)){if(!state.tercos.some(t=>t.length))montarDossie();state.aberto=3;}
  if(nome==='hypothesis'){renderHypothesis();go('hypothesis');return}
  if(nome==='mosaic'){renderRelations();go('mosaic');return}
  if(nome==='final'){renderFinal();go('final');return}
@@ -689,9 +711,29 @@ function receberAviso(dado){
 try{new BroadcastChannel('mosaico-carro-forte').onmessage=e=>receberAviso(e.data)}catch(e){}
 addEventListener('message',e=>{if(e.origin===location.origin)receberAviso(e.data)});
 
+function exibirTexto(valor){
+ return String(valor??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+}
+function trechoAta(f){
+ return f.trecho?'<span class="ata-dado">Relato em ata · '+exibirTexto(f.trecho.nome)+'<br>“'+exibirTexto(f.trecho.texto)+'”<br>Se você já ouviu esta fala, é a mesma fonte.</span>':'';
+}
+function renderConsulta(){
+ const host=$('ataConsulta');
+ if(!host)return;
+ const disponiveis=[...mao()];
+ host.innerHTML='<summary>Reler e citar as provas · <b id="citadas">'+state.marcados.size+'</b> de '+disponiveis.length+'</summary>'+
+  disponiveis.map(id=>{
+   const f=FRAGMENTOS[id];
+   return '<label><input type="checkbox" data-citar="'+id+'" '+(state.marcados.has(id)?'checked':'')+'> '+exibirTexto(f.t)+' · '+exibirTexto(f.d)+trechoAta(f)+'</label>';
+  }).join('');
+ host.querySelectorAll('[data-citar]').forEach(b=>b.onchange=()=>{
+  b.checked?state.marcados.add(b.dataset.citar):state.marcados.delete(b.dataset.citar);
+  $('citadas').textContent=state.marcados.size;
+ });
+}
 function cartaoFragmento(cod){
  const f=FRAGMENTOS[cod],m=state.marcados.has(cod);
- return `<button class="fragment depth ${m?'marked':''}" data-f="${cod}" type="button" aria-pressed="${m}"><small class="carta-num">${f.f.toUpperCase()}</small><strong>${f.t}</strong><p>${f.d}</p></button>`;
+ return `<button class="fragment depth ${m?'marked':''}" data-f="${cod}" type="button" aria-pressed="${m}"><small class="carta-num">${exibirTexto(window.AtaCarro.origens[cod]||f.f.toUpperCase())}</small><strong>${exibirTexto(f.t)}</strong><p>${exibirTexto(f.d)}</p>${trechoAta(f)}</button>`;
 }
 
 function renderDossie(){
@@ -709,7 +751,7 @@ function renderDossie(){
     depoimento à mesa e outro acha o fragmento que o desmente. */
  const depo=window.CarroVariacoes?.meusDepoimentos?.()||[];
  if(depo.length){
-  host.insertAdjacentHTML('beforeend',`<section class="wave depoimentos"><div class="wave-head"><small>DEPOIMENTOS · SÓ NESTE APARELHO</small><span>${depo.length} pessoa${depo.length===1?'':'s'}</span></div><p class="depo-nota">Ninguém mais na mesa leu estes. Conte o que importa.</p><div class="hand">${depo.map(d=>`<article class="fragment depth depo"><b class="depo-quem">${d.av} ${d.nome}</b><em class="depo-tom">${d.tom}</em><p>${d.fala}</p></article>`).join('')}</div></section>`);
+  host.insertAdjacentHTML('beforeend',`<section class="wave depoimentos"><div class="wave-head"><small>DEPOIMENTOS · SÓ NESTE APARELHO</small><span>${depo.length} pessoa${depo.length===1?'':'s'}</span></div><p class="depo-nota">Estas falas chegaram ao seu aparelho. Compartilhe o que considerar relevante. Uma transcrição da mesma fala continua sendo uma fonte.</p><div class="hand">${depo.map(d=>`<article class="fragment depth depo"><b class="depo-quem">${d.av} ${d.nome}</b><em class="depo-tom">${d.tom}</em><p>${d.fala}</p></article>`).join('')}</div></section>`);
  }
  $('dossierMeta').innerHTML=`<b>${state.marcados.size}</b> marcado${state.marcados.size===1?'':'s'} de ${tem.size} em mesa · <b>${abertas}</b> ${abertas===1?'relação já costurável':'relações já costuráveis'}`;
  /* O botão "abrir o segundo terço" era do JOGADOR, e isso dava a quem tocasse
@@ -738,19 +780,15 @@ function ajustarDock(){
  if(aviso)aviso.hidden=meu||state.screen==='intro'||state.screen==='reveal'||state.screen==='score';
 }
 function renderHypothesis(){
- const g=PARTIDAS[state.game],tem=mao();
+ const g=PARTIDAS[state.game];
  $('hypothesisPrompt').textContent=g.question;
  /* Camada só muda chrome/andaime — mesmas HIPOTESES (chaves canônicas). */
  const escolha=(window.MOSAICO_ROOM&&window.MOSAICO_ROOM.papelCamada)||(window.MosaicoPapelCamada&&window.MosaicoPapelCamada.carregar('carro-forte'))||{papel:'investigador',camada:'livre'};
  const camada=escolha.camada||'livre';
  const host=$('hypothesisList');
- host.innerHTML=ordenar(HIPOTESES,'hipoteses').map(h=>{
-  const a=h.apoia.filter(c=>tem.has(c)),e=h.enfraquece.filter(c=>tem.has(c));
-  const cls=a.length&&e.length?'tensao':a.length?'apoiada':e.length?'fraca':'neutra';
-  const rot=a.length&&e.length?'EM TENSÃO':a.length?'APOIADA':e.length?'ENFRAQUECIDA':'SEM APOIO NA MESA';
-  const marcas=[a.length?`apoiada por ${listar(a.map(tituloF))}`:'',e.length?`enfraquecida por ${listar(e.map(tituloF))}`:''].filter(Boolean).join(' · ')||'nenhum fragmento desta mesa a toca';
-  return `<label class="hyp-card depth-card ${cls} ${state.hipoteseProv===h.id?'chosen':''}" data-hip-id="${h.id}"><input type="radio" name="hip" value="${h.id}" ${state.hipoteseProv===h.id?'checked':''}><span class="hyp-body"><small>${rot}</small><strong>${h.t}</strong><p>${h.d}</p><em>${marcas}</em></span></label>`;
- }).join('');
+ host.innerHTML=ordenar(HIPOTESES,'hipoteses').map(h=>
+  `<label class="hyp-card depth-card ${state.hipoteseProv===h.id?'chosen':''}" data-hip-id="${h.id}"><input type="radio" name="hip" value="${h.id}" ${state.hipoteseProv===h.id?'checked':''}><span class="hyp-body"><strong>${exibirTexto(h.t)}</strong></span></label>`
+ ).join('');
  host.querySelectorAll('input').forEach(i=>i.onchange=()=>{state.hipoteseProv=i.value;renderHypothesis()});
  /* Assistida/Guiada: densidade extra ao lado da lista (sem veredito / sem %). */
  let scaffold=host.parentElement&&host.parentElement.querySelector('[data-hpc-hyp-scaffold]');
@@ -803,11 +841,7 @@ function renderRelations(){
  });
  const h=HIPOTESES.find(x=>x.id===state.hipoteseProv);
  $('oldHypothesis').textContent=h?h.t:'Nenhuma hipótese registrada';
- const inimigas=h?RELACOES.filter(r=>relacaoCompleta(r,tem)&&h.enfraquece.some(c=>r.pecas.flat().includes(c))):[];
- $('counterPrompt').textContent=h
-  ? (inimigas.length?`${inimigas.length>1?'As relações ':'A relação '}${listar(inimigas.map(tituloR))} contradiz${inimigas.length>1?'em':''} esta leitura sem tornar falso nenhum fato já revelado. Abandonar uma hipótese plausível diante de nova relação conta a favor no relatório.`
-                    :'Nenhuma relação desta mesa contradiz a sua hipótese até aqui. Isso não a confirma: pode apenas significar que a peça que a testaria ainda não foi costurada.')
-  : 'Registre uma hipótese provisória para que a contraprova tenha o que atacar.';
+ $('counterPrompt').textContent=PARTIDAS[state.game].desafio+' Aponte uma alternativa e verifique se a relação marcada permite descartá-la.';
 }
 
 /* A RESPOSTA CERTA NÃO PODE SER SEMPRE A PRIMEIRA.
@@ -833,72 +867,50 @@ function ordenar(opts,chave){
  for(let i=a.length-1;i>0;i--){h=Math.imul(h^h>>>15,2246822507)>>>0;const j=(h>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}
  return a;
 }
-/* 12/10/2026 (Manhã v2): "Ainda não é possível determinar" fica sempre por último. */
-const NAO_DET='Ainda não é possível determinar';
-function optionList(opts,value='',chave=''){const lista0=chave?ordenar(opts,chave):opts,lista=[...lista0.filter(o=>o!==NAO_DET),...lista0.filter(o=>o===NAO_DET)];return `<option value="">Selecione…</option>${lista.map(o=>`<option ${o===value?'selected':''}>${o}</option>`).join('')}`}
-
+function optionList(opts,chave){
+ return '<option value="">Selecione…</option>'+ordenar(opts,chave).map(o=>'<option>'+exibirTexto(o)+'</option>').join('');
+}
 function renderFinal(){
  const g=PARTIDAS[state.game];
  $('finalPrompt').textContent=g.question;
- $('finalForm').innerHTML=g.fields.map(([label,opts])=>
-  `<label class="field depth-card"><span>${label}</span><select name="${label}" required>${optionList(opts,'',state.game+'·'+label)}</select></label>`).join('')
- +`<label class="field depth-card green"><span>Hipótese que você sustenta no fechamento</span><select name="__hip" required><option value="">Selecione…</option>${ordenar(HIPOTESES,'hipotese-final').map(h=>`<option value="${h.id}" ${h.id===state.hipoteseProv?'selected':''}>${h.t}</option>`).join('')}</select></label>`
- +`<button class="btn primary depth" type="submit">Fechar a decisão <span>→</span></button>`;
+ const escolhidas=RELACOES.filter(r=>state.relacoes.has(r.id));
+ $('relerRelacoes').innerHTML='<details class="ata-consulta"><summary>Revisar relações · até três em destaque · <b id="numRel">'+escolhidas.length+'</b></summary>'+
+  RELACOES.filter(r=>relacaoCompleta(r,mao())).map(r=>'<label><input type="checkbox" data-revisar="'+r.id+'" '+(state.relacoes.has(r.id)?'checked':'')+'> '+exibirTexto(r.t)+' · '+exibirTexto(r.efeito)+'</label>').join('')+'</details>';
+ $('relerRelacoes').querySelectorAll('[data-revisar]').forEach(b=>b.onchange=()=>{
+  b.checked?state.relacoes.add(b.dataset.revisar):state.relacoes.delete(b.dataset.revisar);
+  $('numRel').textContent=state.relacoes.size;
+ });
+ const prov=HIPOTESES.find(h=>h.id===state.hipoteseProv);
+ const selecao=(nome,label,opcoes)=>'<label class="field depth-card"><span>'+exibirTexto(label)+'</span><select required name="'+exibirTexto(nome)+'">'+optionList(opcoes,state.game+'·'+nome)+'</select><small class="ata-previa"></small></label>';
+ $('finalForm').innerHTML='<p class="ata-resultado">“Ainda não é possível determinar” indica uma lacuna nos documentos. Se você perdeu uma pista, use “Não recebi o registro necessário”. Cite suas fontes no painel acima.</p>'+
+  g.fields.map(([label,opts])=>selecao(label,label,opts)).join('')+
+  '<label class="field depth-card green"><span>O que você assina agora?</span><select name="__hip" required><option value="">Selecione…</option>'+ordenar(HIPOTESES,'hipotese-final').map(h=>'<option value="'+h.id+'">'+exibirTexto(h.t)+'</option>').join('')+'</select><small class="ata-previa"></small></label>'+
+  selecao('__teste','Que verificação distingue as explicações?',g.testes)+
+  selecao('__confianca','Com que confiança você registra esse limite?',['Baixa','Moderada','Alta'])+
+  (prov?'<label class="field depth-card"><span>Primeira leitura · '+exibirTexto(prov.t)+'</span><select name="__exame" required><option value="">Após o confronto…</option><option value="manter">Mantenho minha hipótese</option><option value="rever">Revejo minha hipótese</option></select></label>':'')+
+  '<button class="btn primary depth" type="submit">Assinar a ata <span>→</span></button>';
+ $('finalForm').querySelectorAll('select').forEach(el=>el.onchange=()=>{
+  if(el.nextElementSibling)el.nextElementSibling.textContent=el.value?el.selectedOptions[0].text:'';
+ });
 }
-
 function pontuar(){
- const g=PARTIDAS[state.game],tem=mao();
- let acertos=0;g.fields.forEach(([label,,ans])=>{if(state.final[label]===ans)acertos++});
- const campos=Math.round(acertos/g.fields.length*45);
-
- const hFinal=HIPOTESES.find(h=>h.id===state.hipoteseFinal);
- const hipotese=hFinal?(hFinal.id===g.hipotese?15:hFinal.canonica?10:0):0;
-
- const disp=RELACOES.filter(r=>relacaoCompleta(r,tem)),feitas=disp.filter(r=>state.relacoes.has(r.id));
- const relacoes=disp.length?Math.round(feitas.length/disp.length*20):0;
-
- const centrais=g.centrais.filter(c=>tem.has(c));
- const certos=[...state.marcados].filter(c=>centrais.includes(c)).length;
- const ruido=[...state.marcados].filter(c=>g.incidentais.includes(c)).length;
- const leitura=centrais.length?Math.max(0,Math.round(certos/centrais.length*10)-Math.min(4,ruido)):0;
-
- /* MEDE O QUE FOI ALCANÇADO, não quantas atividades "terminaram".
-    Era sensorDone.size / activities.length — e desde que o relógio passou a
-    fechar a atividade sozinho, TODA atividade termina: a conta dava 10 de 10
-    para quem não encostou em nenhuma. O ponto sensorial deixou de medir
-    qualquer coisa no dia em que o botão de pular saiu, e ninguém veria isso
-    olhando a tela, só a nota alta de quem não fez nada.
-    Agora vale o que entrou no dossiê. */
- const doSensor=sensoriais().length;
- const sensorial=doSensor?Math.round(state.colhidos.size/doSensor*10):0;
- const revisao=(state.hipoteseProv&&hFinal&&hFinal.canonica&&!HIPOTESES.find(h=>h.id===state.hipoteseProv).canonica)?5:0;
-
- return {total:Math.min(100,campos+hipotese+relacoes+leitura+sensorial+revisao),
-  campos,hipotese,relacoes,leitura,sensorial,revisao,acertos,
-  relFeitas:feitas.length,relDisp:disp.length};
+ return window.AtaCarro.avaliar(PARTIDAS[state.game],state,mao(),HIPOTESES,RELACOES,sensoriais());
 }
-
-/* A REVELAÇÃO TEM DUAS METADES, e só uma pode subir para a tela grande.
-   Os passos canônicos — o que parecia, as relações, a inferência, o princípio —
-   são os mesmos para a mesa inteira. O passo "HIPÓTESES QUE CAEM" não é: ele
-   se calcula a partir do dossiê DESTE aparelho, e cada pessoa tem o seu. Pôr
-   isso no telão seria anunciar como coletivo o que é de um — o mesmo defeito
-   do placar que dizia "A mesa" e mostrava a nota do Mestre. Ele fica no
-   celular, junto com o detalhe dos pontos. */
-function passosDaRevelacao(incluirCaidas){
- const g=PARTIDAS[state.game],tem=mao();
- const caidas=HIPOTESES.filter(h=>!h.canonica&&h.enfraquece.some(c=>tem.has(c))).slice(0,3);
- const steps=[
-  {k:'O QUE PARECIA',h:'R$ 480.000 desapareceram.',p:'Um saco vazio, uma câmera cega e a vigilância afastada organizam a interpretação antes de qualquer conferência.'},
-  ...g.reveals.map((x,i)=>({k:`RELAÇÃO ${i+1}`,h:x,p:'Nenhum fato anterior foi alterado. Mudou a relação entre as evidências.'})),
-  {k:'HIPÓTESES QUE CAEM',h:caidas.length?(caidas.length===1?'Uma leitura plausível cai.':`${caidas.length} leituras plausíveis caem.`):'Nenhuma hipótese foi derrubada nesta mesa.',
-   p:caidas.length?caidas.map(h=>h.t).join('; ')+'. Cada uma nasceu de fatos verdadeiros lidos de forma incompleta.':'As pistas de fechamento não chegaram a se cruzar nesta duração.'},
-  {k:'O QUE ACONTECEU',h:g.answer,p:'Nesta partida foi assim. Na próxima, a mesma manhã pode ter outra pessoa, outro motivo e outro valor.'},
-  {k:'PRINCÍPIO',h:'A verdade devolve o dinheiro; a mentira fica com ele.',p:'No MOSAICO, um fato verdadeiro pode estar associado à interpretação errada.'},
-  /* 12/10/2026 (Manhã v2): a conclusão máxima que os registros desta manhã sustentavam. */
-  ...(g.ate?[{k:'COM O QUE VOCÊS TINHAM',h:'Dava para afirmar até aqui.',p:(t=>t.charAt(0).toUpperCase()+t.slice(1))(g.ate.replace(/^Com o que vocês tinham, dava para afirmar até isto:\s*/,''))+' O que ainda não tinha chegado à mesa não podia ser afirmado: “Ainda não é possível determinar” também é resposta certa.'}]:[])
+function passosDaRevelacao(individual){
+ const g=PARTIDAS[state.game],s=pontuar();
+ const passos=[
+  {k:'O AVISO DAS 8H02',h:'Alguém anunciou uma falta de dinheiro.',p:'A fala foi registrada. A interpretação depende de identificar o volume e confrontar a custódia.'},
+  {k:'A QUESTÃO',h:g.question,p:g.desafio}
  ];
- return incluirCaidas?steps:steps.filter(x=>x.k!=='HIPÓTESES QUE CAEM');
+ if(individual)passos.push({
+  k:'SEU DOSSIÊ',h:s.sustentada?'Ata sustentada pelas fontes citadas.':s.faltam.length?'Parte da prova ficou fora do seu dossiê.':'Revise o alcance da sua conclusão.',
+  p:s.faltam.length?'Faltaram '+listar(s.faltam.map(tituloF))+'. A seguir, veja o que a agência já sabia na data da pauta.':(s.pertinente?'Você ligou as fontes da pergunta. ':'Faltou ligar e citar as fontes desta pergunta. ')+(s.confrontou?'Sua verificação distingue as alternativas.':'A verificação ainda deixa uma alternativa em aberto.')
+ });
+ passos.push(
+  {k:'LIMITE NA DATA DA PAUTA',h:g.limite,p:'Com os registros previstos para essa data, a conferência relevante seria esta. '+g.revelacao[1]},
+  {k:'CONVOCAÇÃO · 21H40',h:'A auditoria pediu a sua ata.',p:'Na reunião da Noite, compare o que você assinou com os novos documentos. A reconstituição completa ficará disponível após o fechamento da reunião.'}
+ );
+ return passos;
 }
 function renderReveal(){
  const steps=passosDaRevelacao(true);
@@ -929,10 +941,10 @@ function renderScore(){
  const temPodio=!state.telao&&state.placar.length>1;
  podio.hidden=!temPodio;
  if(temPodio)podio.innerHTML='<small>PÓDIO DA MESA</small>'+state.placar.map((x,i)=>
-  `<div class="podio-linha${i===0?' primeiro':''}"><b>${i+1}º</b><span>${x.nome||'Investigador'}</span><i>${x.pontos}</i></div>`).join('');
+  `<div class="podio-linha${i===0?' primeiro':''}"><b>${i+1}º</b><span>${exibirTexto(x.nome||'Investigador')}</span><i>${Number(x.pontos)||0}</i></div>`).join('');
  $('scoreTitle').textContent=g.title;
  $('totalScore').textContent=s.total;
- const rows=[['Campos da pergunta',s.campos,45],['Hipótese sustentada',s.hipotese,15],['Relações costuradas',s.relacoes,20],['Leitura do dossiê',s.leitura,10],['Atividades sensoriais',s.sensorial,10],['Revisão de hipótese',s.revisao,5]];
+ const rows=[['Campos documentados',s.campos,40],['Hipótese sustentada',s.hipotese,15],['Relações costuradas',s.relacoes,20],['Leitura do dossiê',s.leitura,10],['Atividades sensoriais',s.sensorial,10],['Revisão fundamentada',s.revisao,5]];
  $('scoreBars').innerHTML=rows.map(([n,v,m])=>`<div class="score-row"><span>${n}</span><div class="bar"><i style="width:${Math.min(100,v/m*100)}%"></i></div><b>${v}</b></div>`).join('');
  const hpcCards=[];
  try{
@@ -945,10 +957,12 @@ function renderScore(){
   }
  }catch(err){}
  $('endingCards').innerHTML=[
-  `<article class="ending-card depth-card green"><small>PERGUNTA</small><h3>${g.question}</h3><p>${g.answer}</p></article>`,
+  `<article class="ending-card depth-card green"><small>PERGUNTA</small><h3>${g.question}</h3><p>${g.desafio}</p></article>`,
   `<article class="ending-card depth-card gold"><small>CAMPOS</small><h3>${s.acertos}/${g.fields.length}</h3><p>Campos corretos da resolução específica desta partida.</p></article>`,
   `<article class="ending-card depth-card blue"><small>RELAÇÕES</small><h3>${s.relFeitas}/${s.relDisp}</h3><p>Relações completas nesta mesa que você efetivamente costurou.</p></article>`,
-  `<article class="ending-card depth-card"><small>HIPÓTESE</small><h3>${hFinal?hFinal.t:'—'}</h3><p>${hFinal&&hFinal.canonica?'Sobrevive ao fechamento auditável.':'Continua plausível, mas não sobrevive às relações físicas.'}${s.revisao?' Você abandonou uma leitura anterior diante de nova evidência — isso conta a favor.':''}</p></article>`
+  `<article class="ending-card depth-card"><small>SUA ATA</small><h3>${exibirTexto(hFinal?.t||'Sem conclusão')}</h3><p>${s.sustentada?'Sustentada pelos registros citados.':s.justificada?'A conclusão geral se sustenta. Verifique os campos e as respectivas fontes.':'O conjunto citado ainda não sustenta a ata.'} ${s.revisao?'Sua revisão foi fundamentada.':''}</p></article>`,
+  `<article class="ending-card depth-card ata-resultado"><small>CONFERÊNCIA · ${exibirTexto(window.CarroVariacoes.narracao().rotulo)}</small><h3>${exibirTexto(g.limite)}</h3><ul>${s.detalhes.map(d=>'<li><b>'+exibirTexto(d.nome)+'</b> · '+(d.recebeu?exibirTexto(d.correta)+(d.leu?' · fonte citada':' · faltou citar'):'Registro não recebido')+' · '+d.pts+'/8</li>').join('')}</ul><p>${exibirTexto(g.revelacao[1])}</p></article>`,
+  ...(state.caderno?.parecer?['<article class="ending-card depth-card"><small>CADERNO DE PROVAS</small><p>'+exibirTexto(state.caderno.parecer)+'</p></article>']:[])
  ].concat(hpcCards).join('');
  /* A coleção é o que traz a mesa de volta: as seis perguntas caem em rodízio,
     e o que falta fica visível sem revelar qual vem a seguir. */
@@ -960,8 +974,8 @@ function renderScore(){
   hint.hidden=false;
   const code=salaCodigo();
   hint.innerHTML=code
-   ?`A Noite continua com o <b>mesmo código ${code}</b> e a <b>mesma pergunta</b>. O Captura herda o fecho da manhã (${s.total}/100) para o orçamento inicial.`
-   :`Abra a Noite com a <b>mesma pergunta</b> desta investigação. Sem sala, o Captura herda o fecho local (${s.total}/100) para o orçamento inicial.`;
+   ?`A Noite continua com o <b>mesmo código ${code}</b> e uma <b>ata para revisar</b>. A Captura usa a nota da manhã (${s.total}/100) para o orçamento inicial.`
+   :`Abra a Noite para revisar a <b>ata da manhã</b>. Sem sala, a Captura usa a nota local (${s.total}/100) para o orçamento inicial.`;
  }
  if(btnNoite)btnNoite.hidden=false;
 }
@@ -992,14 +1006,24 @@ function entregarDecisao(){
    const playerId=(window.MOSAICO_ROOM&& (window.MOSAICO_ROOM.meuId||window.MOSAICO_ROOM.playerId))||'local';
    const sc=state.hpcScaffold||HPC.carregarScaffold('carro-forte',{partidaId:state.game,playerId});
    const gate=HPC.canConfirmGuiada(sc,{papel:escolha.papel,camada:escolha.camada});
-   if(!gate.ok){alert(gate.reason);return;}
+   if(!gate.ok&&!state.fase.vencida){alert(gate.reason);return;}
   }
  }catch(err){}
  const form=$('finalForm');
  const dados=Object.fromEntries(new FormData(form));
- state.hipoteseFinal=(dados.__hip||'').split(' · ')[0]; /* o value é o próprio código (H10); o split segue aceitando o formato antigo */
- delete dados.__hip;
- state.final=dados;state.reveal=0;
+ state.hipoteseFinal=dados.__hip||'';
+ state.teste=dados.__teste||'';state.confianca=dados.__confianca||'';state.exame=dados.__exame||'';
+ state.final=Object.fromEntries(PARTIDAS[state.game].fields.map(([nome])=>[nome,dados[nome]||'']));
+ state.reveal=0;
+ const s=pontuar();
+ const textoHip=id=>HIPOTESES.find(h=>h.id===id)?.t||'';
+ state.caderno=window.MosaicoCaso?.fecharPartida?.()||null;
+ const g=PARTIDAS[state.game];
+ const procedimento=!state.hipoteseFinal || (state.hipoteseFinal===g.semAcesso && s.faltam.length)
+   ? 'completar' : state.hipoteseFinal===g.hipotese?'manter':'retificar';
+ state.ata={procedimento,declaracao:textoHip(state.hipoteseFinal)||'Sem declaração no prazo',hipotese:textoHip(state.hipoteseFinal),
+   origens:[...state.marcados].filter(c=>mao().has(c)),sustentada:s.sustentada,confianca:state.confianca,
+   provisoria:textoHip(state.hipoteseProv),teste:state.teste,relacoes:[...state.relacoes]};
  entregarAMesa();
  if(state.telao)esperarTelao();else renderReveal();
  go('reveal');
@@ -1152,21 +1176,34 @@ function pedirAbertura(){
    fragmentos, as hipóteses, as relações e as perguntas, e reparte os depoimentos entre os aparelhos. */
 function aplicarVariacao(vid){
  const CV=window.CarroVariacoes;if(!CV)return;
- state.variacao=vid&&CV.dados().variacoes[vid]?vid:CV.escolher(sementeDaSala('variacao'));
+ state.variacao=vid&&CV.dados().variacoes[vid]?vid:CV.escolher(sementeDaSala('variacao'),state.variacao);
  CV.aplicar(state.variacao,{PARTIDAS,HIPOTESES,RELACOES,FRAGMENTOS},{jogadores:state.players});
 }
-function abrirPauta(anterior){
+function abrirPauta(anterior,reabrir=false){
  const meu=opcoesDaTela();
  const local=()=>proximaPartida();
- const seguir=r=>{aplicarOpcoes(r?.opcoes||meu);const id=r?.pergunta||local();aplicarVariacao(r?.variacao);selectGame(id)};
- if(!window.MosaicoPauta){aplicarOpcoes(meu);aplicarVariacao(null);return selectGame(local())}
+ const mesma=reabrir?state.variacao:null;
+ const seguir=r=>{
+  if(salaCodigo()&&(!r?.variacao||!r?.pergunta))throw new Error('Pauta da sala indisponível.');
+  aplicarOpcoes(r?.opcoes||meu);const id=r?.pergunta||local();aplicarVariacao(r?.variacao||mesma);selectGame(id);
+ };
+ if(!window.MosaicoPauta){
+  if(!salaCodigo())return seguir();
+  $('chooseGame').disabled=false;
+  alert('Não foi possível carregar a pauta da sala. Reabra a página para sincronizar.');
+  return;
+ }
  /* avancarRodizio sobe o saco para a sala; local() só entra sem sala / fallback. */
  /* 11/10/2026 (Tarefa 4): o saco das seis perguntas continua entre salas. Cada sala nova chegava
     com o saco vazio, e a mesma pergunta podia sair três vezes seguidas em três noites. Sala sem saco
     herda o deste aparelho (o do Mestre), e o resultado volta para ele. */
  const avancarSalaELocal=r=>{const temSaco=r&&((Array.isArray(r.saco)&&r.saco.length)||r.ultima);const t=avancarRodizio(temSaco?r:{...lerRodizio(),...(r&&r.ultima?{ultima:r.ultima}:{})});salvarRodizio(t.rodizio);return t};
- window.MosaicoPauta.escolher(local,anterior||null,meu,avancarSalaELocal).then(seguir)
-  .catch(e=>{console.error('MOSAICO: pauta falhou; sorteio local.',e);aplicarOpcoes(meu);aplicarVariacao(null);selectGame(local())});
+ $('playAgain').disabled=$('reopenCase').disabled=true;
+ window.MosaicoPauta.escolher(local,anterior||null,meu,avancarSalaELocal,reabrir).then(seguir)
+  .catch(e=>{console.error('MOSAICO: pauta não confirmada.',e);
+    $('chooseGame').disabled=false;
+    alert('A pauta da sala ainda não foi confirmada. Aguarde o Mestre e tente novamente.');})
+  .finally(()=>{$('playAgain').disabled=$('reopenCase').disabled=false;});
 }
 /* A ABERTURA TOCA NUM APARELHO SÓ. Quem decide onde é o pauta-da-mesa.js: com
    telão vivo na sala, a narração vai para a tela grande e os celulares esperam;
@@ -1244,6 +1281,7 @@ $('nextReveal').onclick=()=>{
 };
 /* Na rodada nova o convidado espera a pergunta MUDAR: sem passar a que acabou,
    ele receberia de volta a mesma e jogaria duas vezes o mesmo caso. */
+$('reopenCase').onclick=()=>abrirPauta(state.game,true);
 $('playAgain').onclick=()=>abrirPauta(state.game);
 $('toNoite')&&($('toNoite').onclick=()=>{
  const ponte=window.MosaicoCelularParaNoite;
@@ -1254,6 +1292,7 @@ $('toNoite')&&($('toNoite').onclick=()=>{
  const nomes=(window.MOSAICO_ROOM?.players||[]).map(p=>p?.nome||p?.name||p?.displayName).filter(Boolean);
  const fragmentosRevelados=[...new Set([...state.colhidos,...state.marcados])];
  const handoff={
+  ata:state.ata,final:state.final,caderno:state.caderno,
   pergunta,sala,jogadores,nomes,variacao:state.variacao||null,
   fecho:{total:s.total,campos:s.campos,hipotese:s.hipotese,relacoes:s.relacoes,leitura:s.leitura,sensorial:s.sensorial,revisao:s.revisao,acertos:s.acertos},
   hipoteseFinal:state.hipoteseFinal||null,
@@ -1263,7 +1302,7 @@ $('toNoite')&&($('toNoite').onclick=()=>{
  if(!ponte?.goToNoite){
   try{ponte?.persistHandoffLocal?.(handoff)||sessionStorage.setItem('mosaico-carro-handoff:'+(sala||'SOLO')+':'+(pergunta||'pauta'),JSON.stringify({...handoff,from:'celular',v:1,emMs:Date.now()}))}catch(e){}
   const q=new URLSearchParams({from:'celular'});
-  if(sala)q.set('sala',sala);if(pergunta)q.set('pergunta',pergunta);
+  if(sala)q.set('sala',sala);if(pergunta)q.set('pergunta',pergunta);if(state.variacao)q.set('var',state.variacao);
   location.href='../a-noite/?'+q.toString();
   return;
  }

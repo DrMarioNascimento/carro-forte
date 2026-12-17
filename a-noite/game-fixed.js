@@ -1,272 +1,6 @@
 /* MOSAICO A Noite — núcleo funcional restaurado */
-const QUESTIONS = {
-  peso: {
-    nature: 'QUANTO + QUANDO',
-    title: 'O Peso do Malote 41',
-    question:
-      'O banco anuncia que faltam quatrocentos e oitenta mil reais. Quanto realmente desapareceu?',
-    fields: [
-      'Valor declarado',
-      'Valor físico real',
-      'Movimentação da manhã',
-      'Diferença real',
-      'Data de origem',
-    ],
-    answers: ['R$ 480.000', 'R$ 384.000', '+ R$ 96.000', 'R$ 0', 'Onze dias antes'],
-    options: [
-      ['R$ 480.000', 'R$ 384.000', 'R$ 576.000', 'R$ 96.000'],
-      ['R$ 384.000', 'R$ 480.000', 'R$ 288.000', 'R$ 576.000'],
-      ['+ R$ 96.000', '− R$ 96.000', 'R$ 0', '− R$ 480.000'],
-      ['R$ 0', 'R$ 96.000', 'R$ 384.000', 'R$ 480.000'],
-      ['Onze dias antes', 'Na véspera', 'Às 7h47', 'Às 8h02'],
-    ],
-  },
-  janela: {
-    nature: 'O QUÊ + COMO',
-    title: 'Os 87 Segundos',
-    question: 'O que realmente aconteceu enquanto a câmera 3 ficou cega?',
-    fields: [
-      'Primeiro evento',
-      'Intervenção no malote',
-      'Lacre',
-      'Direção do fluxo',
-      'Fim da janela',
-    ],
-    answers: [
-      'Rádio afasta Vigilância',
-      'R$ 96.000 entram',
-      'ML-8847 substitui ML-8842',
-      'Fora → dentro do malote',
-      '7h59min39s',
-    ],
-    options: [
-      ['Rádio afasta Vigilância', 'Câmera 3 sai do ar', 'Lacre é rompido', 'Malote sai da agência'],
-      ['R$ 96.000 entram', 'R$ 96.000 saem', 'R$ 480.000 saem', 'Nenhum valor é movimentado'],
-      [
-        'ML-8847 substitui ML-8842',
-        'ML-8842 permanece intacto',
-        'ML-8847 é rompido',
-        'Nenhum lacre é trocado',
-      ],
-      [
-        'Fora → dentro do malote',
-        'Dentro → fora do malote',
-        'Malote → saco vazio',
-        'Tesouraria → agência',
-      ],
-      ['7h59min39s', '7h58min12s', '8h00', '8h02'],
-    ],
-  },
-  roubo: {
-    nature: 'QUAL / QUE TIPO',
-    title: 'Foi um roubo?',
-    question: 'Todo mundo viu os sinais de um assalto. Mas houve realmente um roubo?',
-    fields: [
-      'Natureza da manhã',
-      'Houve subtração?',
-      'Falha da câmera',
-      'Natureza da diferença',
-      'Leitura “só bagunça”',
-    ],
-    answers: [
-      'Encenação operacional',
-      'Não',
-      'Deliberadamente preparada',
-      'Escritural',
-      'Parcialmente correta',
-    ],
-    options: [
-      ['Encenação operacional', 'Roubo interno', 'Erro logístico', 'Falha casual'],
-      ['Não', 'Sim, R$ 96.000', 'Sim, R$ 384.000', 'Sim, R$ 480.000'],
-      ['Deliberadamente preparada', 'Falha espontânea', 'Pane elétrica', 'Erro da transportadora'],
-      ['Escritural', 'Física', 'De transporte', 'De conferência'],
-      [
-        'Parcialmente correta',
-        'Totalmente correta',
-        'Totalmente falsa',
-        'Sem relação com os fatos',
-      ],
-    ],
-  },
-  antes: {
-    nature: 'QUANDO',
-    title: 'Antes das 8h02',
-    question: 'Quando nasceu a diferença que todos procuram?',
-    fields: [
-      'Âncora da manhã',
-      'Janela crítica',
-      'Origem da duplicidade',
-      'Evento de urgência',
-      'Diferença física',
-    ],
-    answers: ['7h47', '87 segundos', 'Onze dias antes', 'Auditoria na véspera', 'Nunca nasce'],
-    options: [
-      ['7h47', '6h20', '7h53', '8h02'],
-      ['87 segundos', '39 segundos', '2 minutos', '13 minutos'],
-      ['Onze dias antes', 'Na véspera', 'Às 6h20', 'Às 8h02'],
-      ['Auditoria na véspera', 'Chegada do carro-forte', 'Saque das 6h20', 'Conferência das 8h40'],
-      ['Nunca nasce', 'Às 6h20', 'Às 7h58min50s', 'Às 8h02'],
-    ],
-  },
-  quem: {
-    nature: 'QUEM COMPOSTO',
-    title: 'Quem construiu a janela?',
-    question: 'Quem colocou cada peça daqueles 87 segundos em movimento?',
-    fields: [
-      'Quem decide',
-      'Quem prepara',
-      'Quem abre sem conhecer a finalidade',
-      'Quem executa o reset',
-      'Quem autoriza sem contingência',
-    ],
-    answers: ['Subgerente', 'Subgerente', 'Limpeza', 'Manutenção', 'Gerência'],
-    options: [
-      ['Subgerente', 'Gerência', 'Manutenção', 'Limpeza'],
-      ['Subgerente', 'Manutenção', 'Vigilância', 'Transporte'],
-      ['Limpeza', 'Aprendiz', 'Vigilância', 'Caixa Sênior'],
-      ['Manutenção', 'Subgerente', 'Gerência', 'Transporte'],
-      ['Gerência', 'Subgerente', 'Manutenção', 'Vigilância'],
-    ],
-  },
-  proteger: {
-    nature: 'POR QUÊ',
-    title: 'O que estava sendo protegido?',
-    question: 'Se não era o dinheiro, o que alguém estava tentando salvar?',
-    fields: [
-      'Objeto protegido',
-      'Função dos R$ 96.000',
-      'Gatilho de urgência',
-      'Ato original ocultado',
-      'Objetivo final',
-    ],
-    answers: [
-      'Assinatura e carreira',
-      'Completar o saldo físico',
-      'Auditoria integral',
-      'Assinatura sem conferência',
-      'Fazer registro e físico coincidirem',
-    ],
-    options: [
-      ['Assinatura e carreira', 'Dinheiro do banco', 'Equipe de transporte', 'Cliente Corporativo'],
-      [
-        'Completar o saldo físico',
-        'Retirar dinheiro do malote',
-        'Pagar a transportadora',
-        'Criar um falso saque',
-      ],
-      ['Auditoria integral', 'Chegada do carro-forte', 'Falha da câmera', 'Protocolo do cliente'],
-      [
-        'Assinatura sem conferência',
-        'Saque das 6h20',
-        'Troca da pasta azul',
-        'Atraso da transportadora',
-      ],
-      [
-        'Fazer registro e físico coincidirem',
-        'Ocultar R$ 480.000',
-        'Transferir culpa à Limpeza',
-        'Cancelar a Auditoria',
-      ],
-    ],
-  },
-};
-const FRAGMENTS = [
-  [
-    'F1',
-    'Antecipação interna',
-    'Às 6h52, o terminal registra solicitação de rota alternativa com credencial da subgerência; a transportadora confirma alteração originada pelo cliente bancário.',
-  ],
-  [
-    'F2',
-    'Âncora 7h47',
-    'Recibo anotado por Caixa Sênior e registros de horário fixam a chegada do carro-forte às 7h47.',
-  ],
-  [
-    'F3',
-    'Erro 17',
-    'O Erro 17 é enviado às 6h58 e apagado remotamente às 7h02; Manutenção preserva registro do evento.',
-  ],
-  [
-    'F4',
-    'Contato preparado',
-    'O contato do rack estava recém-solto e sem poeira; o sistema permanecera estável até 6h49.',
-  ],
-  [
-    'F5',
-    'Zona cega',
-    'A câmera 3 fica fora entre 7h58min12s e 7h59min39s: uma janela exata de 87 segundos.',
-  ],
-  [
-    'F6',
-    'Afastamento',
-    'Vigilância é afastada pelo rádio reserva; gravação e registro de retirada/devolução documentam a ordem.',
-  ],
-  [
-    'F7',
-    'Duas etiquetas',
-    'ML-8842 aparece rompido e ML-8847 no malote; a nova etiqueta foi impressa às 7h53 no terminal da subgerência.',
-  ],
-  [
-    'F8',
-    'O saco vazio',
-    'O objeto encontrado às 8h02 pesa 0,4 kg e está sem conteúdo; o inventário registra o lacre rompido.',
-  ],
-  [
-    'F9',
-    'O peso',
-    'Às 8h06, a prancheta registra o malote 41 com 5,1 kg, faixa compatível com R$ 480.000 e incompatível com R$ 384.000.',
-  ],
-  [
-    'F10',
-    'Conferência de destino',
-    'Às 8h40, a tesouraria confirma R$ 480.000 íntegros e recebe o lacre ML-8847 intacto.',
-  ],
-  [
-    'F11',
-    'Saque de madrugada',
-    'Às 6h20, a agência 0392 registra saque de R$ 96.000 em espécie; um cliente presente reconhece a sacola.',
-  ],
-  [
-    'F12',
-    'Origem do penhor',
-    'Joias foram empenhadas e um empréstimo pessoal foi acionado na véspera, compondo a origem rastreável dos R$ 96.000.',
-  ],
-  [
-    'F13',
-    'Consolidação duplicada',
-    'O relatório registra o mesmo depósito em dois pontos; o extrato do Cliente Corporativo mostra apenas um depósito de R$ 96.000.',
-  ],
-  [
-    'F14',
-    'Assinatura sem contagem',
-    'A consolidação foi assinada sem registro de abertura ou contagem física do cofre naquela noite.',
-  ],
-  [
-    'F15',
-    'Convocação da Auditoria',
-    'Às 21h47 da véspera chega convocação para contagem física integral às 8h00.',
-  ],
-  [
-    'F16',
-    'Trajeto do malote',
-    'Marcas de água ligam mesa, arquivos e chão; o sensor da porta dos arquivos registra passagem às 7h58min24s.',
-  ],
-  [
-    'F17',
-    'Chave 17-B',
-    'O inventário registra a chave reserva 17-B como retirada; a queda das pastas ocorre às 7h57min40s.',
-  ],
-  [
-    'F18',
-    'Pasta azul',
-    'Câmeras 1 e 2 registram troca acidental de pastas; o recibo da padaria permanece dentro da pasta trocada.',
-  ],
-  [
-    'F19',
-    'Protocolo do Cliente',
-    'Um envelope é protocolado às 8h05; a sequência é corroborada pela caneta emprestada e devolvida à Aprendiz.',
-  ],
-].map((x) => ({ id: x[0], title: x[1], text: x[2] }));
+const QUESTIONS = {peso:null,janela:null,roubo:null,antes:null,quem:null,proteger:null};
+const FRAGMENTS=[];
 const byId = (id) => FRAGMENTS.find((f) => f.id === id),
   state = {
     players: 8,
@@ -281,7 +15,7 @@ const byId = (id) => FRAGMENTS.find((f) => f.id === id),
     pool: [],
     log: [],
     locked: new Set(),
-    lockedBy: new Map(),
+    lockedBy: new Map(), autores:new Map(), ressalvas:new Set(),
     burned: new Set(),
     left: 30,
     timer: null,
@@ -304,6 +38,7 @@ function modal(k, t, b) {
   modalTitle.textContent = t;
   modalBody.innerHTML = b;
   if (!d.open) d.showModal();
+  d.scrollTop=0;modalBody.scrollTop=0;
 }
 function close() {
   const d = dialogEl();
@@ -316,13 +51,16 @@ function nota(texto) {
 }
 function timer() {
   clearInterval(state.timer);
+  if(fimDado||state.esperando)return;
   state.left = state.pace;
   turnTimer.textContent = `00:${state.left}`;
   state.timer = setInterval(() => {
+    horaAtual();conferirFim();if(fimDado)return;
     state.left--;
     turnTimer.textContent = `00:${String(Math.max(0, state.left)).padStart(2, '0')}`;
     if (state.left <= 0) {
       clearInterval(state.timer);
+  if(fimDado||state.esperando)return;
       close();
       nota(actorName() + ': tempo esgotado.');
       next();
@@ -331,12 +69,12 @@ function timer() {
 }
 function outrosJogam() {
   return (
-    new URLSearchParams(location.search).get('soloLab') === '1' ||
-    !!window.MosaicoSoloBots ||
-    !!window.MosaicoSalaSincronizada
+    localLab() ||
+    !!window.MosaicoSoloBots
   );
 }
 function next() {
+  if(fimDado)return;gravar();
   if (!outrosJogam()) {
     state.turn = 0;
     turnPlayer.textContent = actorName();
@@ -361,13 +99,13 @@ function render() {
     fields.innerHTML = q.fields
       .map(
         (f, i) =>
-          `<div class="field-row ${state.locked.has(i) ? 'locked' : ''}"><div><b>${f}</b><span>${state.locked.has(i) ? `FECHADO · ${state.lockedBy.get(i) || ''}` : state.burned.has(i) ? 'QUEIMADO PARA VOCÊ' : 'ABERTO'}</span></div><span>${state.locked.has(i) ? '✓' : '○'}</span></div>`,
+          `<div class="field-row ${state.locked.has(i) ? 'locked' : ''}"><div><b>${f}</b><span>${state.locked.has(i) ? `FECHADO · ${PT(state.lockedBy.get(i) || '')}` : state.burned.has(i) ? 'REVISÃO DISPONÍVEL' : state.espera?.[i] ? 'FONTE RESERVADA' : 'ABERTO'}</span></div><span>${state.locked.has(i) ? '✓' : '○'}</span></div>`,
       )
       .join('');
   opponents.innerHTML = state.opponents
     .map(
       (o) =>
-        `<div class="opponent"><b>${o.name}</b><span>${o.hand.length} fragmentos · observando</span></div>`,
+        `<div class="opponent"><b>${PT(o.name)}</b><span>${o.hand.length} fragmentos · observando</span></div>`,
     )
     .join('');
 }
@@ -376,76 +114,61 @@ function render() {
    dois lugares, e um deles ficaria velho. */
 const NOMES = {};
 
-/* ── O FECHO ───────────────────────────────────────────────────────────────
-   Até 03/09/2026 a reunião não acabava: fechava-se o último campo e o turno
-   seguia girando, o cronômetro rodando, o `risk()` só voltando vazio. Não era
-   caso de borda — era o destino de toda partida.
-
-   A PONTUAÇÃO ABAIXO É PROVISÓRIA e foi montada com o que a economia do jogo
-   já produz, não inventada por cima dela: quem fecha campo faz a mesa andar,
-   quem erra queima a própria chance, e moeda que sobra é risco que não foi
-   preciso correr. Os números são o palpite mais defensável que consegui, não
-   uma decisão de desenho — essa é do Mario. Estão todos aqui, num lugar só,
-   de propósito: trocar a tabela é trocar estas quatro linhas. */
-const PONTOS = {
-  campoFechado: 25, /* o que move a dedução da mesa inteira */
-  campoQueimado: -10, /* errar custa, mas não afunda */
-  moedaQueSobra: 2, /* eficiência: não precisou comprar para chegar lá */
-  fragmentoNaMao: 1, /* leitura acumulada, vale pouco de propósito */
-};
+/* A ata é comum. Só o uid vincula o crédito à pessoa. */
 function pontuar() {
-  const eu = actorName(1);
-  const fechados = [...state.lockedBy.values()].filter((n) => n === eu).length;
-  const linhas = [
-    ['Campos que você fechou', fechados, fechados * PONTOS.campoFechado],
-    ['Campos que você queimou', state.burned.size, state.burned.size * PONTOS.campoQueimado],
-    ['Moedas que sobraram', state.coins, state.coins * PONTOS.moedaQueSobra],
-    ['Fragmentos no dossiê', state.hand.length, state.hand.length * PONTOS.fragmentoNaMao],
-  ];
-  return { linhas, total: linhas.reduce((s, l) => s + l[2], 0), fechados };
+  const meus=[...state.autores].filter(([,uid])=>uid===state.uid).map(([i])=>i);
+  const fechados=meus.length;
+  const linhas=[['Trechos fundamentados',fechados,20*fechados]];
+  return {linhas,total:20*fechados,fechados};
 }
-
-let fimDado = false;
-/* Chamado dos dois lados: de quem acabou de fechar o último campo, e de quem
-   soube pela mesa que outro fechou. O guarda existe porque as duas coisas
-   acontecem no mesmo aparelho quando quem fecha é você. */
-function conferirFim() {
-  if (fimDado || !state.question) return;
-  const q = QUESTIONS[state.question];
-  if (state.locked.size < q.fields.length) return;
-  fimDado = true;
-  clearInterval(state.timer);
-  const p = pontuar();
-  if (state.naMesa) window.MosaicoTelao.pedir('placar', { pontos: p.total, nome: actorName(1) });
-  mostrarFim(p, q);
+let fimDado=false;
+function conferirFim(){
+  if(fimDado||!state.question||state.esperando||!state.prazo)return;
+  const q=consulta();
+  if(Date.now()>=state.prazo){
+    q.fields.forEach((f,i)=>{if(!state.locked.has(i)){state.locked.add(i);state.ressalvas.add(i);}});
+  }
+  if(state.locked.size<q.fields.length)return;
+  fimDado=true; clearInterval(state.timer);gravar();
+  turnPlayer.textContent='Encerrada';turnTimer.textContent='00:00';
+  verMinuta.textContent='Rever parecer';
+  document.querySelector('.action-dock')?.classList.add('ata-encerrada');
+  const p=pontuar();
+  if(state.naMesa)window.MosaicoTelao.pedir('placar',{pontos:p.total,nome:nomeLocal(),saldo:state.coins});
+  state.parecerFinal=window.MosaicoCaso?.fecharPartida();
+  mostrarFim(p,q);
 }
-function mostrarFim(p, q) {
-  const tabela = p.linhas
-    .map(
-      (l) =>
-        `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff14">
-           <span>${l[0]}<small style="color:#8fa4ad"> · ${l[1]}</small></span><b>${l[2] > 0 ? '+' : ''}${l[2]}</b></div>`,
-    )
-    .join('');
-  modal(
-    'FIM DA REUNIÃO',
-    'O dossiê está fechado',
-    /* Não existe um `q.answer` em prosa — a resolução DESTA pergunta são os
-       campos com o valor certo, que é o que a mesa passou a noite fechando.
-       Mostrar campo a campo, com quem fechou cada um, é o relatório. */
-    `<p><b>${q.question}</b></p>` +
-      `<div style="margin:12px 0">${q.fields
-        .map(
-          (f, i) =>
-            `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ffffff10">
-               <span>${f}<br><small style="color:#8fa4ad">${state.lockedBy.get(i) || '—'}</small></span>
-               <b style="text-align:right">${q.answers[i]}</b></div>`,
-        )
-        .join('')}</div>` +
-      `<div style="margin:14px 0">${tabela}</div>` +
-      `<div style="display:flex;justify-content:space-between;font-size:19px"><b>Sua pontuação</b><b>${p.total}</b></div>` +
-      `<p class="muted" id="fimPlacar" style="margin-top:12px">${state.naMesa ? 'Aguardando o fechamento dos outros dossiês…' : ''}</p>`,
-  );
+function mostrarFim(p,q){
+  const pendentes=state.ressalvas.size;
+  const c=state.parecerFinal;
+  const ata=state.continuidade?.ata;
+  const reconstituicao=window.CarroVariacoes?.dados()?.variacoes[state.variacao]?.partidas[state.question]?.answer;
+  modal('PARECER DA AGÊNCIA · '+q.data,pendentes?'Ata com ressalvas':'Minuta retificada',
+    '<p>'+PT(pendentes?'As questões abertas seguem para conferência. Suspender a imputação até a verificação.':q.parecer)+'</p>'+
+    q.fields.map((f,i)=>{
+      const doc=q.docs[state.citados[i]];
+      const revisao=state.tentativas[i]?.find(t=>!t.ok);
+      return '<div class="ata-doc"><b>'+PT(f)+'</b><p>'+PT(state.ressalvas.has(i)?q.pedidos[i]:q.answers[i])+'</p>'+
+        '<small>'+PT(state.lockedBy.get(i)||'Prazo esgotado')+(doc?' · '+PT(fonte(doc)):'')+'</small>'+
+        (revisao?'<details><summary>Sua leitura anterior</summary>'+PT(revisao.valor)+' · '+PT(fonte(q.docs[revisao.id]))+'</details>':'')+'</div>';
+    }).join('')+
+    '<p><b>'+p.total+' pontos</b> · '+p.fechados+' de cinco trechos assinados por você. Cada um vale 20 pontos. Saldo para desempate · '+state.coins+'.</p>'+
+    (c?.parecer?'<div class="ata-doc"><b>Caderno de provas</b><p>'+PT(c.parecer)+'</p><small>'+PT(c.rota||'')+' · '+Number(c.pontos||0)+' pontos no caderno</small></div>':'')+
+    (ata?.procedimento?'<div class="ata-doc"><b>Seu despacho da manhã</b><p>'+PT(ata.declaracao)+'</p><small>'+
+      PT(state.retomada.concluida?procedimentos[ata.procedimento]:'O despacho individual ficou pendente.')+'</small></div>':'')+
+    (reconstituicao?'<details class="ata-doc"><summary>Reconstituição completa do caso</summary><p>O arquivo final inclui dados que ainda não estavam disponíveis na reunião.</p><p>'+PT(reconstituicao)+'</p></details>':'')+
+    '<div id="fimPlacar">'+(state.naMesa?'Aguardando a revisão dos outros dossiês…':'')+'</div>'+
+    (!state.naMesa?'<div class="choice-list"><button id="outraLeitura" class="choice-item">Reabrir esta ocorrência</button><button id="outraNoite" class="choice-item">Investigar outro caso</button></div>':''));
+  if(!state.naMesa){
+    document.getElementById('outraLeitura').onclick=()=>recomecar(true);
+    document.getElementById('outraNoite').onclick=()=>recomecar(false);
+  }
+}
+function recomecar(mesmo){
+  const url=new URL(location.href);
+  if(!mesmo)for(const k of ['from','sala','var','pergunta'])url.searchParams.delete(k);
+  try {sessionStorage.setItem('cf:noite:reabrir',mesmo?'sim':'outro');} catch {}
+  location.assign(url.href);
 }
 /* O placar da mesa chega pelo documento, e só quando todo mundo fechou: quem
    termina primeiro não pode ver a nota de quem ainda está jogando — é a regra
@@ -455,14 +178,14 @@ function pintarPlacar(placar) {
   if (!alvo || !placar) return;
   const gente = Object.entries(placar);
   if (gente.length < state.opponents.length + 1) return;
-  const ordem = gente.sort((a, b) => (b[1].pontos || 0) - (a[1].pontos || 0));
+  const ordem = gente.sort((a, b) => (b[1].pontos || 0) - (a[1].pontos || 0) || (b[1].saldo||0)-(a[1].saldo||0));
   alvo.innerHTML =
     '<b style="display:block;margin-bottom:6px">Placar da mesa</b>' +
     ordem
       .map(
         ([, v], i) =>
           `<div style="display:flex;justify-content:space-between;padding:5px 0">
-             <span>${i + 1}º · ${v.nome || 'Investigador'}</span><b>${v.pontos || 0}</b></div>`,
+             <span>${i + 1}º · ${PT(v.nome || 'Investigador')}</span><b>${v.pontos || 0}</b></div>`,
       )
       .join('');
 }
@@ -479,15 +202,24 @@ function aplicarMesa(mesa, uid) {
     .filter((u) => u !== uid)
     .map((u) => ({ uid: u, name: NOMES[u] || 'Investigador', hand: new Array((maos[u] || []).length).fill(null) }));
   state.players = state.opponents.length + 1;
-  state.locked.clear();
-  state.lockedBy.clear();
-  Object.entries(mesa.fechados || {}).forEach(([i, nome]) => {
-    state.locked.add(+i);
-    state.lockedBy.set(+i, nome);
-  });
-  render();
-  conferirFim();
-  pintarPlacar(mesa.placar);
+  if(!fimDado){
+    state.locked.clear();state.lockedBy.clear();state.autores.clear();state.ressalvas.clear();
+    Object.entries(mesa.fechados || {}).forEach(([i, nome]) => {
+      const item=mesa.assinaturas?.[i];
+      state.locked.add(+i);
+      if(item?.ressalva)state.ressalvas.add(+i);
+      if(item?.uid)state.autores.set(+i,item.uid);
+      state.lockedBy.set(+i,item?.uid===uid?'Você':nome);
+      if(item?.fonte)state.citados[i]=item.fonte;
+    });
+  }
+  state.placar=mesa.placar;
+  for(const [id,pedido] of Object.entries(mesa.ressalvas||{})){
+    if(pedido.includes(uid))state.solicitados.add(+id);
+  }
+  // A reconexão após 22h deve contabilizar as assinaturas já confirmadas na sala.
+  if(state.esperando){state.esperando=false;timer();}
+  render();conferirFim();pintarPlacar(mesa.placar);
 }
 function economiaInicial() {
   const ponte = window.MosaicoCelularParaNoite;
@@ -536,10 +268,10 @@ function setup() {
      nunca mais apareceria na mesma sessão. */
   fimDado = false;
   state.turn = 0;
-  state.log.length = 0;
+  state.log.length = 0;state.citados={};
   state.locked.clear();
   state.lockedBy.clear();
-  state.burned.clear();
+  state.burned.clear();state.autores.clear();state.ressalvas.clear();state.esperando=true;
   /* A repartição LOCAL fica como estava, e é o que vale sem sala: ensaio,
      solo-lab, aparelho solto. Havendo sala, ela é substituída logo abaixo
      pela repartição da mesa — um baralho só, mãos que não se repetem, e os
@@ -577,26 +309,39 @@ function setup() {
     hand: [],
   }));
   state.pool = deck;
-  window.MosaicoTelao?.distribuir(seed.deck.slice(), handN, {
-    preferredIds: seed.seededIds,
-  })
-    .then((m) => {
-      if (!m) return;
-      state.naMesa = true;
-      m.jogadores.forEach((j) => (NOMES[j.uid] = j.nome));
-      /* Não aplico o retorno de `distribuir`: quem entrega o estado é sempre
-         `ouvirMesa`, inclusive na primeira vez. Ter dois caminhos para a mesma
-         coisa é ter dois lugares onde ela pode ficar diferente. */
-      window.MosaicoTelao.ouvirMesa(aplicarMesa);
-    })
-    .catch((e) => console.error('MOSAICO: mesa repartida falhou; segue a local.', e));
+  const sala=!!window.MOSAICO_ROOM?.code&&!window.MOSAICO_ROOM.local;
+  if(sala){
+    // Evita exibir cartas sorteadas localmente enquanto o Mestre sincroniza a custódia.
+    state.hand=[];state.pool=[];state.opponents=[];
+    const falha=()=>modal('SALA','Sincronização pendente','<p>O dossiê coletivo ainda não chegou. Confirme a conexão com o Mestre.</p><button class="btn primary" id="reconectarMesa">Tentar novamente</button>');
+    const aguardar=()=>{
+      modal('SALA','Distribuindo os dossiês','<p>Aguarde a composição da mesa.</p>');
+      Promise.resolve(window.MosaicoTelao?.distribuir(seed.deck.slice(),handN,{preferredIds:seed.seededIds}))
+        .then(m=>{
+          if(!m)throw new Error('Sem dossiê');
+          state.naMesa=true;
+          state.meuNome=m.meuNome;state.uid=m.uid;
+          m.jogadores.forEach(j=>NOMES[j.uid]=j.nome);
+          state.hand=m.mao.map(byId).filter(Boolean); state.pool=m.pool;
+          close();
+          iniciarAta(m.uid,m.inicio,true);
+          window.MosaicoTelao.ouvirMesa(aplicarMesa);
+        }).catch(e=>{
+          console.error(e);falha();
+          document.getElementById('reconectarMesa').onclick=aguardar;
+        });
+    };
+    aguardar();
+  }else{
+    if(!localLab())state.opponents.forEach(o=>o.hand=state.pool.splice(0,handN));
+    iniciarAta('local',Date.now(),false);
+  }
   gameNature.textContent = q.nature;
   gameTitle.textContent = q.title;
   questionBanner.textContent = q.question;
   turnPlayer.textContent = actorName(1);
   render();
   go('table');
-  timer();
 }
 function insufficient() {
   modal(
@@ -607,13 +352,14 @@ function insufficient() {
   ok.onclick = close;
 }
 function buy() {
+  if(!rodando())return;
   if (state.coins < 4) return insufficient();
-  if (!state.pool.length) return;
+  if (!state.pool.length) return avisar('Pilha vazia. Consulte a minuta ou capture de outra mão.');
   const offers = state.pool.slice(0, Math.min(3, state.pool.length));
   modal(
     'COMPRAR FRAGMENTO · 4 MOEDAS',
-    'A sorte está atrás.',
-    `<p>Escolha um fragmento lacrado. O conteúdo só será revelado depois da compra.</p><div class="choice-list">${offers.map((id, i) => `<button class="choice-item" data-buy="${id}"><b>Fragmento lacrado ${i + 1}</b><span>Conteúdo oculto · 4 moedas</span></button>`).join('')}</div>`,
+    'Escolha uma origem',
+    `<p>Escolha um fragmento lacrado. O conteúdo só será revelado depois da compra.</p><div class="choice-list">${offers.map((id, i) => `<button class="choice-item" data-buy="${id}"><b>${PT(byId(id).title)}</b><span>${PT(byId(id).text.match(/\d{1,2}h\d{2}(?:min\d{2}s)?/)?.[0] || 'Arquivo da coleta')} · 4 moedas</span></button>`).join('')}</div>`,
   );
   modalBody.querySelectorAll('[data-buy]').forEach(
     (b) =>
@@ -621,12 +367,13 @@ function buy() {
         const id = b.dataset.buy,
           p = state.pool.indexOf(id);
         if (p < 0) return;
+        if(!rodando())return;
         state.coins -= 4;
         if (state.naMesa) {
           /* A pilha é uma só. Tirar daqui e esperar a mesa concordar deixaria
              duas versões dela vivas por um instante — e é nesse instante que
              duas pessoas compram a mesma peça. */
-          window.MosaicoTelao.pedir('comprar', { fragmento: id });
+          enviar('comprar', { fragmento: id });
           nota(actorName() + ': comprou da pilha.');
         } else {
           state.pool.splice(p, 1);
@@ -640,11 +387,12 @@ function buy() {
   );
 }
 function capture() {
+  if(!rodando())return;
   if (state.coins < 2) return insufficient();
   const available = state.opponents
       .map((o, i) => ({ o, slot: i + 2 }))
       .filter((x) => x.o.hand.length),
-    fechados = (s) => [...state.lockedBy.values()].filter((n) => n === actorName(s)).length;
+    fechados = (slot) => [...state.autores.values()].filter(uid=>uid===(state.opponents[slot-2]?.uid||'bot-'+slot)).length;
   if (!available.length) {
     modal(
       'CAPTURAR · 2 MOEDAS',
@@ -656,13 +404,14 @@ function capture() {
   modal(
     'CAPTURAR · 2 MOEDAS',
     'De qual dossiê você quer capturar?',
-    `<p>Escolha o jogador. Um fragmento dele será transferido aleatoriamente para o seu dossiê.</p><div class="choice-list">${available.map((x) => `<button class="choice-item" data-cap="${x.slot}"><b>${x.o.name}</b><span>${x.o.hand.length} ${x.o.hand.length === 1 ? 'fragmento disponível' : 'fragmentos disponíveis'} · ${fechados(x.slot)} ${fechados(x.slot) === 1 ? 'campo fechado' : 'campos fechados'}</span></button>`).join('')}</div>`,
+    `<p>Escolha o jogador. Um fragmento dele será transferido aleatoriamente para o seu dossiê.</p><div class="choice-list">${available.map((x) => `<button class="choice-item" data-cap="${x.slot}"><b>${PT(x.o.name)}</b><span>${x.o.hand.length} ${x.o.hand.length === 1 ? 'fragmento disponível' : 'fragmentos disponíveis'} · ${fechados(x.slot)} ${fechados(x.slot) === 1 ? 'campo fechado' : 'campos fechados'}</span></button>`).join('')}</div>`,
   );
   modalBody.querySelectorAll('[data-cap]').forEach(
     (b) =>
       (b.onclick = () => {
         const o = state.opponents[+b.dataset.cap - 2];
         if (!o?.hand.length) return;
+        if(!rodando())return;
         state.coins -= 2;
         if (state.naMesa) {
           /* Havendo mesa, quem move o fragmento é o Mestre: tirar do dossiê de
@@ -670,7 +419,7 @@ function capture() {
              escrever no do vizinho. O sorteio de QUAL fragmento também é dele
              — feito aqui, seria escolher olhando uma mão que este telefone nem
              conhece. A tela repinta quando a mesa responder. */
-          window.MosaicoTelao.pedir('capturar', { alvo: o.uid });
+          enviar('capturar', { alvo: o.uid });
           nota(actorName() + ': pediu captura no dossiê de ' + o.name + '.');
         } else {
           const id = o.hand[Math.floor(Math.random() * o.hand.length)];
@@ -684,71 +433,233 @@ function capture() {
       }),
   );
 }
+/* O parecer é coletivo, as consultas e o orçamento são de cada participante. */
+const PT = (s) => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nomeLocal = () => state.meuNome || 'Investigador';
+const consulta = () => QUESTIONS[state.question];
+const localLab = () => !!window.MOSAICO_ROOM?.local && new URLSearchParams(location.search).get('soloLab') === '1';
+const rodando = () => !fimDado && !state.esperando && state.turn===0 && state.prazo>Date.now();
+const avisar = texto => {avisoAta.textContent=texto;nota(texto);};
+const fonte = (d) => d.via+' · '+d.hora+' · '+d.titulo;
+const acesso = d => d.cartas.some(id=>state.hand.some(c=>c.id===id));
+const lido = id=>state.lidos.has(id);
+function gravar() {
+  if(!state.chave)return;
+  try {
+    sessionStorage.setItem(state.chave,JSON.stringify({
+      coins:state.coins, revisoes:state.revisoes, tentativas:state.tentativas, retomada:state.retomada,
+      lidos:[...state.lidos], citados:state.citados, espera:state.espera,
+      prazo:state.prazo, queimados:[...state.burned],
+    }));
+  } catch {}
+}
+function iniciarAta(uid,instante,retomar) {
+  state.uid=uid;
+  const chave = [window.MOSAICO_ROOM?.code||'local',state.variacao,state.question,instante].join('-');
+  state.chave='cf:ata:'+chave+':'+uid;
+  state.solicitados=new Set();state.retomada={concluida:false,passos:[]};state.tentativas={}; state.revisoes={};state.lidos=new Set();state.citados={};state.espera={};
+  state.prazo=instante+20*60*1000;
+  if(retomar)try {
+    const r=JSON.parse(sessionStorage.getItem(state.chave));
+    if(r && r.prazo===state.prazo) {
+      state.coins=r.coins;state.revisoes=r.revisoes;state.tentativas=r.tentativas;
+      if(Array.isArray(r.retomada?.passos))state.retomada=r.retomada;
+      state.lidos=new Set(r.lidos);state.citados=r.citados;state.espera=r.espera;state.burned=new Set(r.queimados);
+    }
+  } catch {}
+  const h=window.MosaicoCelularParaNoite?.resolveHandoff?.();
+  state.continuidade=h?.variacao===state.variacao && h.pergunta===state.question ? h : null;
+  state.esperando=retomar;
+  window.MosaicoCaso?.iniciar({modo:'noite',id:state.variacao,variante:state.variacao,pessoa:uid,rodada:chave,anterior:state.continuidade?.caderno});
+  abrirCaderno.hidden=!window.MosaicoCaso;
+  abrirCaderno.onclick=()=>window.MosaicoCaso?.abrir();
+  horaAtual();
+  avisar(state.continuidade?.ata?.procedimento && !state.retomada.concluida
+    ? 'Você trouxe uma declaração da Mesa. Ao assinar, decida primeiro o que fazer com ela.'
+    : 'Examine a minuta e escolha uma fonte antes de assinar.');
+  render();timer();conferirFim();
+}
+function horaAtual(){
+  if(!state.prazo)return;
+  const seg=Math.min(1200,Math.max(0,Math.ceil((state.prazo-Date.now())/1000)));
+  const fmt=n=>String(n).padStart(2,'0');
+  horaAta.textContent=seg?'Até 22h · '+fmt(Math.floor(seg/60))+':'+fmt(seg%60):'Prazo esgotado';
+}
+function reapresentar(){
+  mostrarFim(pontuar(),consulta());pintarPlacar(state.placar);
+}
+function verAta(){
+  if(fimDado)return reapresentar();
+  if(state.esperando)return;
+  const q=consulta(), h=state.continuidade;
+  const anteriores=dialogEl().open ? [modalBody.scrollTop,dialogEl().scrollTop] : [0,0];
+  const declaracao=h?.ata?.declaracao || Object.entries(h?.final||{}).map(([k,v])=>k+' • '+v).join(' · ');
+  modal('REUNIÃO · '+q.data,'Minuta da auditoria',
+   '<p>'+PT(q.question)+'</p>'+
+   (declaracao?'<div class="ata-doc"><b>Sua declaração da manhã</b><p>'+PT(declaracao)+'</p><small>'+PT(h.ata?.confianca||'')+'</small>'+
+     (h.ata?.origens||[]).map(id=>byId(id)).filter(Boolean).map(f=>'<details><summary>'+PT(f.title)+'</summary>'+PT(f.text)+'</details>').join('')+'</div>':
+   '<p>O alarme veio às 8h02. O saco encontrado no corredor estava vazio. O volume da coleta foi pesado às 8h06. A minuta ainda está em discussão.</p>')+
+   (h?.caderno?.parecer?'<div class="ata-doc"><b>Caderno da manhã</b><p>'+PT(h.caderno.parecer)+'</p></div>':'')+
+   '<p>Seu orçamento é individual. O documento físico pode mudar de mãos. As consultas e citações ficam no seu caderno.</p>'+
+   '<div class="choice-list">'+Object.values(q.docs).map(d=>'<button class="choice-item" data-ver="'+d.id+'"><b>'+PT(fonte(d))+'</b><span>'+(lido(d.id)?PT(d.texto):acesso(d)?'Acesso pela sua carta':'Abrir o registro')+'</span></button>').join('')+'</div>'+
+   '<h3>Histórico</h3>'+state.log.slice(-15).map(x=>'<p>'+PT(x.texto)+'</p>').join(''));
+  [modalBody.scrollTop,dialogEl().scrollTop]=anteriores;
+  modalBody.querySelectorAll('[data-ver]').forEach(el=>el.onclick=()=>{
+    state.lidos.add(el.dataset.ver);gravar();verAta();
+    modalBody.querySelector('[data-ver="'+el.dataset.ver+'"]')?.focus({preventScroll:true});
+  });
+}
+verMinuta.onclick=verAta;
+// O despacho é pessoal. Só a correção dos cinco trechos vai para a ata coletiva.
+const procedimentos={
+  manter:'Conservar a declaração como válida à época e acrescentar os novos dados.',
+  retificar:'Retificar uma afirmação que ultrapassava o que os registros permitiam.',
+  completar:'Completar uma declaração em branco ou deixada em aberto por falta de acesso.',
+};
+function reverDespacho(ata){
+  const passos=state.retomada.passos, anterior=passos.at(-1);
+  const chamadas=Object.keys(procedimentos).filter(k=>!passos.includes(k));
+  modal('DA MESA À NOITE','O que fazer com o seu despacho?',
+    '<div class="ata-doc"><b>Texto enviado à regional</b><p>'+PT(ata.declaracao)+'</p>'+
+    (ata.provisoria?'<details><summary>Hipótese inicial</summary><p>'+PT(ata.provisoria)+'</p></details>':'')+
+    (ata.origens||[]).map(byId).filter(Boolean).map(f=>'<details><summary>'+PT(f.title)+'</summary>'+PT(f.text)+'</details>').join('')+'</div>'+
+    '<p>Considere as informações disponíveis quando você assinou. A pauta de hoje pode acrescentar provas.</p>'+
+    (anterior?'<p role="status">Reveja sua escolha. Compare o que foi afirmado com a fonte que você tinha naquela hora.</p>':'')+
+    '<div class="choice-list">'+shuffle(chamadas).map(k=>'<button class="choice-item" data-despacho="'+k+'"><b>'+PT(procedimentos[k])+'</b></button>').join('')+'</div>');
+  modalBody.querySelectorAll('[data-despacho]').forEach(b=>b.onclick=()=>{
+    if(!rodando()||state.retomada.concluida)return;
+    const acao=b.dataset.despacho;
+    passos.push(acao);
+    state.retomada.concluida=acao===ata.procedimento;
+    gravar();
+    if(!state.retomada.concluida)return reverDespacho(ata);
+    avisar('Despacho revisto · '+procedimentos[acao]);
+    risk();
+  });
+}
 function risk() {
-  if (state.coins < 3) return insufficient();
-  const q = QUESTIONS[state.question],
-    available = q.fields
-      .map((f, i) => ({ f, i }))
-      .filter((x) => !state.locked.has(x.i) && !state.burned.has(x.i));
-  if (!available.length) return;
-  modal(
-    'ARRISCAR · 3 MOEDAS',
-    'Qual campo você quer tentar fechar?',
-    `<p>Escolha o campo. Se acertar, ele fecha para todos; se errar, fica queimado apenas para você.</p><div class="choice-list">${available.map((x) => `<button class="choice-item" data-field="${x.i}"><b>${x.f}</b><span>Campo aberto</span></button>`).join('')}</div>`,
-  );
-  modalBody
-    .querySelectorAll('[data-field]')
-    .forEach((b) => (b.onclick = () => riskField(+b.dataset.field)));
+  if(fimDado)return reapresentar();
+  if(!rodando())return;
+  const ata=state.continuidade?.ata;
+  if(ata?.procedimento && !state.retomada.concluida)return reverDespacho(ata);
+  const q=consulta();
+  modal('RETIFICAR ATÉ 22H','Que trecho você revisaria?',
+    '<p>Escolha um registro e uma conclusão. O acerto fecha o trecho para a mesa. O erro custa até três moedas. Com saldo insuficiente, use o turno para solicitar a fonte.</p>'+
+    '<div class="choice-list">'+q.fields.map((f,i)=>state.locked.has(i)?'':state.solicitados.has(i)?'<div class="ata-doc">'+PT(f)+' · Ressalva enviada</div>':
+      '<button class="choice-item" data-field="'+i+'"><b>'+PT(f)+'</b><span>'+
+      PT(state.tentativas[i]?.length>=2?'Registrar ressalva e solicitar documento':state.burned.has(i)?'Reabrir com outra origem':q.perguntas[i])+'</span></button>').join('')+'</div>');
+  modalBody.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>riskField(+b.dataset.field));
 }
 function riskField(i) {
-  const q = QUESTIONS[state.question],
-    /* 12/10/2026 (Manhã v2): "Ainda não é possível determinar" fica sempre por último. */
-    embaralhadas = shuffle([...(q.options?.[i] || [q.answers[i]])]),
-    choices = [...embaralhadas.filter((v) => v !== 'Ainda não é possível determinar'), ...embaralhadas.filter((v) => v === 'Ainda não é possível determinar')];
-  modal(
-    'ARRISCAR · 3 MOEDAS',
-    q.fields[i],
-    `<div class="choice-list">${choices.map((v) => `<button class="choice-item" data-a="${encodeURIComponent(v)}"><b>${v}</b></button>`).join('')}</div>`,
-  );
-  modalBody.querySelectorAll('[data-a]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        const v = decodeURIComponent(b.dataset.a);
-        state.coins -= 3;
-        if (v === q.answers[i]) {
-          state.locked.add(i);
-          state.lockedBy.set(i, actorName());
-          state.coins += 3;
-          /* "Se acertar, ele fecha para todos" — a tela dizia isso desde
-             agosto e fechava só neste aparelho. Agora o campo sobe para a
-             mesa e desce para os outros dossiês. O local segue marcado na
-             hora: quem acertou não deve esperar a rede para ver. */
-          if (state.naMesa) window.MosaicoTelao.pedir('fechar', { campo: i, nome: actorName() });
-          window.dispatchEvent(
-            new CustomEvent('mosaico-public-field-closed', {
-              detail: {
-                eventId: `${Date.now()}-${i}`,
-                fieldIndex: i,
-                fieldLabel: q.fields[i],
-                closedBy: actorName(),
-              },
-            }),
-          );
-        } else state.burned.add(i);
-        nota(actorName() + (v === q.answers[i] ? ': fechou ' : ': errou ') + q.fields[i] + '.');
-        render();
-        close();
-        /* Sem mesa, quem percebe o fim é este aparelho — não há documento para
-           avisar. Com mesa, `aplicarMesa` também chama, e o guarda `fimDado`
-           impede a segunda. */
-        conferirFim();
-        if (!fimDado) next();
-      }),
-  );
+  if(!rodando()||state.locked.has(i))return;
+  const q=consulta(), tentativas=state.tentativas[i]||[], ult=tentativas.at(-1);
+  if(tentativas.length>=2){
+    modal('CONCLUSÃO PENDENTE',q.fields[i],'<p>'+PT(q.pedidos[i])+'</p><p>O trecho fica sem crédito de prova. Uma ressalva de toda a mesa requer que todos os participantes tenham encerrado as tentativas.</p><button class="btn primary" id="ressalvar">Entregar com ressalva</button>');
+    document.getElementById('ressalvar').onclick=()=>ressalvarCampo(i);
+    return;
+  }
+  const docs=Object.values(q.docs).filter(d=>!ult || d.raiz!==q.docs[ult.id]?.raiz);
+  const espera=state.espera[i];
+  modal(ult?'REABRIR · OUTRA FONTE':'CONSULTAR E CITAR',q.fields[i],
+    '<p>'+PT(q.perguntas[i])+'</p>'+
+    (ult?'<div class="ata-doc">Antes você registrou “'+PT(ult.valor)+'” com '+PT(fonte(q.docs[ult.id]))+'. Essa combinação não sustenta a correção.</div>':'')+
+    '<p>Uma carta relacionada abre o registro agora. Outras consultas exigem um turno ou duas moedas. Clique para examinar antes de decidir.</p>'+
+    '<div class="choice-list">'+docs.sort((a,b)=>Number(b.id===espera)-Number(a.id===espera)||Number(acesso(b))-Number(acesso(a))).map(d=>
+    '<button class="choice-item" data-doc="'+d.id+'"><b>'+PT(fonte(d))+'</b><span>'+
+    (d.id===espera?'Pedido atendido':acesso(d)?'Carta em mãos':lido(d.id)?'Já consultado':'Arquivo da regional')+'</span></button>').join('')+'</div>');
+  modalBody.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>verFonte(i,q.docs[b.dataset.doc]));
+}
+function verFonte(i,d) {
+  const q=consulta();
+  if(!rodando()||state.locked.has(i))return;
+  const gratis=state.espera[i]===d.id||(!state.burned.has(i)&&acesso(d));
+  state.lidos.add(d.id);gravar();
+  modal(d.via+' · '+d.hora,d.titulo,'<p class="ata-doc">'+PT(d.texto)+'</p><p>'+PT(q.perguntas[i])+'</p>'+
+    '<div class="choice-list">'+
+    (gratis?'<button class="choice-item" data-consulta="0"><b>Citar este registro</b><span>Sem custo adicional</span></button>':
+      (state.coins>=2?'<button class="choice-item" data-consulta="2"><b>Solicitar agora · 2 moedas</b></button>':'')+
+      '<button class="choice-item" data-consulta="turno"><b>Reservar para a próxima mão</b><span>Consome esta vez, sem custo em moedas.</span></button>')+
+    '<button class="choice-item" data-voltar><b>Consultar outra fonte</b></button></div>');
+  modalBody.querySelector('[data-voltar]').onclick=()=>riskField(i);
+  modalBody.querySelectorAll('[data-consulta]').forEach(b=>b.onclick=()=>{
+    if(!rodando()||state.locked.has(i))return;
+    const tipo=b.dataset.consulta;
+    if(tipo==='2'&&state.coins<2)return;
+    if(tipo==='2')state.coins-=2;
+    state.espera[i]=d.id;
+    avisar('Fonte reservada para '+q.fields[i]+' · '+fonte(d));gravar();render();
+    if(tipo==='turno'){
+      // No ensaio individual, saltar esta mão também gasta o tempo restante.
+      if(!state.naMesa&&!localLab())state.prazo-=Math.max(0,state.left)*1000;
+      close();horaAtual();conferirFim();if(!fimDado)next();return;
+    }
+    assinar(i,d);
+  });
+}
+function assinar(i,d){
+  const q=consulta();
+  modal('DECLARAÇÃO · '+q.fields[i],q.perguntas[i],
+    '<div class="ata-doc"><b>'+PT(fonte(d))+'</b><p>'+PT(d.texto)+'</p></div>'+
+    '<div class="choice-list">'+shuffle([...q.options[i]]).map(v=>'<button class="choice-item" data-a="'+encodeURIComponent(v)+'"><b>'+PT(v)+'</b></button>').join('')+'</div>');
+  modalBody.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>entregar(i,d,decodeURIComponent(b.dataset.a)));
+}
+function entregar(i,d,valor){
+  if(!rodando()||state.espera[i]!==d.id)return;
+  if(state.locked.has(i)){close();avisar('Outra pessoa fechou este trecho. Escolha o próximo.');return;}
+  const q=consulta(),ok=AtaNoite.julgar(q,i,d.id,valor);
+  delete state.espera[i];
+  const tentativa={id:d.id,valor,ok};
+  (state.tentativas[i]??=[]).push(tentativa);
+  if(ok){
+    if(state.burned.has(i))state.revisoes[i]=true;
+    state.burned.delete(i);
+    state.citados[i]=d.id;
+    if(state.naMesa){
+      enviar('fechar',{campo:i,fonte:d.id,valor,nome:nomeLocal()});
+    } else {
+      state.locked.add(i);state.lockedBy.set(i,actorName());state.autores.set(i,state.uid);
+      anunciar(i,actorName());
+    }
+    avisar('Assinatura proposta · '+q.fields[i]+' · '+fonte(d));
+  } else {
+    state.coins=Math.max(0,state.coins-3);
+    state.burned.add(i);
+    avisar(q.fields[i]+' · '+(state.tentativas[i].length>1?'Registre uma ressalva.':'A conclusão ou a fonte exige revisão. Reabra por outro caminho.'));
+  }
+  gravar();render();close();conferirFim();if(!fimDado)next();
+}
+function anunciar(i,nome){
+  window.dispatchEvent(new CustomEvent('mosaico-public-field-closed',{detail:{
+    eventId:Date.now()+'-'+i,fieldIndex:i,fieldLabel:consulta().fields[i],closedBy:nome,
+  }}));
+}
+function enviar(tipo,pedido){
+  window.MosaicoTelao.pedir(tipo,pedido).then(ok=>{
+    if(ok)return;
+    if(tipo==='comprar')state.coins+=4;
+    if(tipo==='capturar')state.coins+=2;
+    if(tipo==='fechar'){
+      const i=pedido.campo; state.tentativas[i].pop();
+      state.espera[i]=pedido.fonte;
+      if(state.revisoes[i])state.burned.add(i);
+    }
+    avisar('O pedido não chegou à sala. Tente novamente.');gravar();render();
+  });
+}
+function ressalvarCampo(i){
+  if(!rodando()||state.locked.has(i))return;
+  close();
+  if(state.naMesa){
+    enviar('ressalvar',{campo:i});
+    avisar('Ressalva enviada. Os demais ainda podem contestar até o prazo.');
+  }else{
+    state.locked.add(i);state.ressalvas.add(i);state.lockedBy.set(i,'Ressalva');
+  }
+  render();conferirFim();if(!fimDado)next();
 }
 window.MosaicoCore = {
   getSnapshot: () => ({
-    question: state.question,
+    question: state.question, encerrada:fimDado,
     questionData: state.question ? QUESTIONS[state.question] : null,
     pace: state.pace,
     turn: state.turn,
@@ -801,10 +712,13 @@ window.MosaicoCore = {
       return true;
     },
     risk(slot, i, correct) {
-      if (state.locked.has(i)) return 'locked';
+      if (fimDado ||state.locked.has(i)) return 'locked';
       if (correct) {
         state.locked.add(i);
         state.lockedBy.set(i, actorName(slot));
+        state.autores.set(i,'bot-'+slot);
+        state.citados[i]=Object.values(consulta().docs).find(d=>d.origem===consulta().fontes[i]).id;
+        conferirFim();
         render();
         return 'locked';
       }
@@ -829,14 +743,28 @@ function mostrarRitmo() {
    e o baralho, que passa a ser o dos fragmentos da própria manhã. */
 function aplicarVariacaoNoite(vid) {
   const CV = window.CarroVariacoes;
-  if (!CV) return;
+  if (!CV || !window.AtaNoite) throw new Error('Banco da reunião indisponível');
   const ok = vid && CV.dados().variacoes[vid];
-  state.variacao = ok ? vid : CV.escolher(String(window.MOSAICO_ROOM?.code || '') + '|' + Date.now());
-  CV.noite(state.variacao, { QUESTIONS, FRAGMENTS });
+  state.variacao = ok ? vid : CV.escolher(String(window.MOSAICO_ROOM?.code || '') + '|' + Date.now(),state.outroCaso);
+  CV.noite(state.variacao, { FRAGMENTS });
+  const v=CV.dados().variacoes[state.variacao];
+  Object.keys(QUESTIONS).forEach(k=>QUESTIONS[k]=AtaNoite.criar(v,k));
+  try{localStorage.setItem('cf:noite:ultima',state.variacao);}catch{}
+  window.MosaicoTelao?.publicarPergunta?.();
+}
+function falhaDeSala(erro){
+  if(erro)console.error('MOSAICO: falha ao confirmar a pauta da sala.',erro);
+  modal('SALA','Aguardando a pauta','<p>A pergunta e o ritmo ainda não foram confirmados. Confira a conexão e recarregue para retomar a mesma sala.</p><button class="btn primary" id="retomarSala">Recarregar a sala</button>');
+  document.getElementById('retomarSala').onclick=()=>location.reload();
+  openingReleased=false;
 }
 function chooseQuestionAutomatically() {
   const ids = Object.keys(QUESTIONS),
     sala = window.MosaicoSalaPartida;
+  if (!sala && window.MOSAICO_ROOM?.code && !window.MOSAICO_ROOM?.local) {
+    falhaDeSala();
+    return;
+  }
   if (sala) {
     if (!sala.atual && !sala.mestre)
       modal(
@@ -845,26 +773,28 @@ function chooseQuestionAutomatically() {
         '<p>A pergunta desta noite é aberta pelo Mestre e vale para a mesa inteira. Assim que ele abrir, ela aparece aqui.</p>',
       );
     sala.abrir(ids, (window.MOSAICO_ROOM?.players || []).length).then(({ pergunta, jogadores, variacao }) => {
+      if(!window.CarroVariacoes?.dados()?.variacoes?.[variacao] || !Object.hasOwn(QUESTIONS,pergunta))
+        throw Error('Pauta incompleta.');
       aplicarVariacaoNoite(variacao);
       state.question = QUESTIONS[pergunta] ? pergunta : ids[0];
       if (jogadores) state.players = jogadores;
       close();
-      if (sala.mestre) return mostrarRitmo();
+      if (sala.mestre && !sala.ritmoAtual) return mostrarRitmo();
       modal(
         'RITMO DA NOITE',
         'Aguardando o Mestre',
         '<p>O relógio da mesa é um só, e quem define é o Mestre. A reunião começa assim que ele escolher.</p>',
       );
-      sala.ritmo().then((v) => {
+      return sala.ritmo().then((v) => {
         state.pace = v;
         close();
         setup();
       });
-    });
+    }).catch(falhaDeSala);
     return;
   }
   const handoff = window.MosaicoCelularParaNoite?.parseHandoffSearch?.(location.search);
-  aplicarVariacaoNoite(handoff?.variacao || window.MosaicoCelularParaNoite?.resolveHandoff?.()?.variacao || null);
+  aplicarVariacaoNoite(state.abrirDeNovo || handoff?.variacao || window.MosaicoCelularParaNoite?.resolveHandoff?.()?.variacao || null);
   if (handoff?.fromCelular && handoff.pergunta && QUESTIONS[handoff.pergunta]) {
     state.question = handoff.pergunta;
     mostrarRitmo();
@@ -878,10 +808,27 @@ function chooseQuestionAutomatically() {
     mostrarRitmo();
     return;
   }
-  state.question = ids[Math.floor(Math.random() * ids.length)];
+  const anterior=(()=>{try{return localStorage.getItem('cf:noite:pauta:'+state.variacao)}catch{return null}})();
+  const candidatas=ids.filter(id=>id!==anterior);
+  state.question = candidatas[Math.floor(Math.random()*candidatas.length)];
+  try{localStorage.setItem('cf:noite:pauta:'+state.variacao,state.question);}catch{}
   mostrarRitmo();
 }
 let openingReleased = false;
+try{
+  const ultima=localStorage.getItem('cf:noite:ultima');
+  const flag=sessionStorage.getItem('cf:noite:reabrir');
+  sessionStorage.removeItem('cf:noite:reabrir');
+  if(window.MOSAICO_ROOM?.local && ultima && window.CARRO_VARIACOES?.variacoes[ultima]){
+    if(flag==='sim')state.abrirDeNovo=ultima;
+    if(flag!=='sim')state.outroCaso=ultima;
+    if(!window.MosaicoCelularParaNoite?.parseHandoffSearch?.(location.search)?.fromCelular){
+      reabrirNoite.hidden=false;
+      reabrirNoite.onclick=()=>{state.abrirDeNovo=ultima;enterBtn.click();};
+      enterBtn.textContent=state.abrirDeNovo?'Continuar com esta ocorrência':'Investigar outro caso';
+    }
+  }
+}catch{}
 function releaseAfterOpening() {
   if (openingReleased) return;
   openingReleased = true;
@@ -889,6 +836,9 @@ function releaseAfterOpening() {
 }
 window.addEventListener('mosaico-opening-finished', releaseAfterOpening);
 enterBtn.onclick = () => {
+  if(!window.CarroVariacoes||!window.AtaNoite){
+    modal('REUNIÃO','Arquivo indisponível','<p>Confira a conexão e recarregue para obter a ocorrência.</p>');return;
+  }
   state.players = +playerCount.value;
   /* A ABERTURA É OBRIGATÓRIA E TOCA NUM APARELHO SÓ.
      Até 03/09/2026 isto era `if (isMaster && …)`: quem entrava pelo QR ia
@@ -918,24 +868,30 @@ enterBtn.onclick = () => {
 };
 document.querySelectorAll('[data-pace]').forEach(
   (b) =>
-    (b.onclick = () => {
+    (b.onclick = async () => {
       const v = +b.dataset.pace;
       state.pace = v;
-      window.MosaicoSalaPartida?.definirRitmo(v);
+      document.querySelectorAll('[data-pace]').forEach(botao=>botao.disabled=true);
+      if(window.MosaicoSalaPartida)try{
+        state.pace=await window.MosaicoSalaPartida.definirRitmo(v);
+      }catch(e){
+        document.querySelectorAll('[data-pace]').forEach(botao=>botao.disabled=false);
+        falhaDeSala(e);return;
+      }
       setup();
     }),
 );
 document.querySelectorAll('[data-action]').forEach((b) =>
   b.addEventListener('click', () => {
     const fn = { buy, capture, risk }[b.dataset.action];
-    if (fn) fn();
+    if (fn && rodando()) fn();
   }),
 );
 scoreBtn.onclick = () =>
   modal(
     'CUSTOS DAS AÇÕES',
     'Consulta estratégica',
-    '<p><b>Arriscar 3 moedas</b><br><b>Capturar 2 moedas</b><br><b>Comprar fragmento 4 moedas</b></p>',
+    '<p><b>Erro de assinatura · até 3 moedas</b><br><b>Citação sem carta ou revisão · 2 moedas ou uma mão</b><br><b>Capturar 2 moedas</b><br><b>Comprar fragmento 4 moedas</b></p>',
   );
 modalClose.onclick = close;
 drawerClose.onclick = () => drawer.classList.remove('on');

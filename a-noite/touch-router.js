@@ -33,7 +33,7 @@
     }
     if(id==='scoreBtn'){
       e.preventDefault();e.stopImmediatePropagation();
-      if(typeof window.modal==='function')window.modal('CUSTOS DAS AÇÕES','Consulta estratégica','<p><b>Arriscar 3 moedas</b><br><b>Capturar 2 moedas</b><br><b>Comprar fragmento 4 moedas</b></p>');
+      if(typeof window.modal==='function')window.modal('CUSTOS DAS AÇÕES','Consulta estratégica','<p><b>Erro de assinatura · até 3 moedas</b><br><b>Citação sem carta ou revisão · 2 moedas ou uma mão</b><br><b>Capturar 2 moedas</b><br><b>Comprar fragmento 4 moedas</b></p>');
       return;
     }
     const ac=b.dataset?.action;if(!ac)return;

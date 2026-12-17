@@ -4,23 +4,8 @@
    O `telao.html` é uma página que só LÊ. Ela existe desde agosto esperando um
    `publicState` que ninguém escrevia — este arquivo é quem passou a escrever.
 
-   O QUE ELE PUBLICA, E POR QUE SÓ ISSO
-   ------------------------------------
-   Aqui a partida é local em cada aparelho. `sala-partida.js` sincroniza três
-   coisas e nada mais: a pergunta sorteada, quantos investigadores havia na
-   sala e o ritmo. A mão, a vez, o cronômetro, os campos fechados e as capturas
-   são de cada telefone — os "oponentes" do `game-fixed.js` são rótulos vazios,
-   `Arquivo 02`, `Arquivo 03`.
-
-   Então o telão publica O QUE É DA MESA e não publica o que é de um aparelho
-   só. Mostrar a vez ou o cronômetro de quem abriu a sala como se fossem da
-   mesa seria pior do que não mostrar nada: seria mentira grande na tela
-   grande, e ninguém conseguiria perceber olhando.
-
-   Quando a partida subir para a sala — o mesmo trabalho que a Casa fez em
-   55e3d01 — vez, campos e capturas viram fato coletivo e entram aqui. O
-   `telao.html` já sabe desenhar os quatro; é só passar a existir o dado.
-
+   A sala mantém a custódia física e as assinaturas por uid. O arquivo
+   de consultas continua no aparelho de cada participante.
    QUEM ESCREVE
    ------------
    Só o Mestre. Vários aparelhos gravando o mesmo documento a cada quadro é
@@ -36,6 +21,15 @@
     appId: '1:703343424116:web:e6990b5c00d43aca6e9721',
   };
 
+  const rodada=()=>String(window.MOSAICO_ROOM?.room?.partida?.rodada||'');
+  const daRodada=m=>String(m?.rodada||'')===rodada();
+  let distribuicao=0;
+  function participanteAtual(id,dados){
+    const partida=window.MOSAICO_ROOM?.room?.partida;
+    if(!partida?.participantes?.length)return true;
+    return partida.participantes.includes(id) ||
+      Number(dados?.atualizadoEmMs||dados?.entrouMs)>=partida.continuidade.emMs;
+  }
   function codigoDaSala() {
     return (
       window.MOSAICO_ROOM?.code ||
@@ -290,7 +284,8 @@
     }
     const ref = doc(db, 'noite', code);
 
-    const montar = (m, nomes) => ({
+    const montar = (m, nomes) => (distribuicao=m.distribuidoEmMs,{
+      uid, meuNome:nomes[uid]||'Investigador', inicio:m.distribuidoEmMs,
       mao: (m.maos && m.maos[uid]) || [],
       pool: m.pool || [],
       jogadores: Object.keys(m.maos || {})
@@ -301,7 +296,7 @@
     async function nomesDaSala() {
       const snap = await fs2.getDocs(fs2.collection(db, 'noite', code, 'jogadores'));
       const nomes = {};
-      snap.docs.forEach((d) => (nomes[d.id] = (d.data() || {}).nome || 'Investigador'));
+      snap.docs.forEach(d=>{if(participanteAtual(d.id,d.data()))nomes[d.id]=d.data()?.nome||'Investigador';});
       return nomes;
     }
 
@@ -328,6 +323,10 @@
     if (souMestre()) {
       const nomes = await nomesDaSala();
       const naSala = Object.keys(nomes);
+      const anterior=await fs2.getDoc(ref);
+      const existente=anterior.data()?.mesa;
+      if(String(anterior.data()?.partida?.rodada||'')!==rodada())return null;
+      if(existente?.maos?.[uid] && existente.distribuidoEmMs && daRodada(existente))return montar(existente,nomes);
       /* Se a sala ainda não registrou ninguém, não há o que repartir: cai no
          local em vez de publicar uma mesa vazia que os outros esperariam. */
       if (!naSala.length) return null;
@@ -339,14 +338,20 @@
          um fragmento. Até 6 na sala, nada muda. */
       const naMaoMesa = Math.max(1, Math.min(naMao, Math.floor((baralho.length - 1) / naSala.length)));
       naSala.forEach((u) => (maos[u] = baralho.splice(0, naMaoMesa)));
-      const mesa = { maos, pool: baralho, distribuidoEmMs: Date.now() };
+      const mesa = { maos, pool: baralho, distribuidoEmMs: Date.now(), ata:2, rodada:rodada(), naMao:naMaoMesa };
       try {
-        await updateDoc(ref, { mesa });
+        const atual=await fs2.runTransaction(db,async trx=>{
+          const sala=(await trx.get(ref)).data();
+          if(!sala?.ativa || sala.fase!=='jogo' || String(sala.partida?.rodada||'')!==rodada())return null;
+          if(sala.mesa?.maos)return daRodada(sala.mesa)?sala.mesa:null;
+          trx.update(ref,{mesa});
+          return mesa;
+        });
+        return atual ? montar(atual,nomes) : null;
       } catch (e) {
         console.error('MOSAICO: não consegui publicar a mesa repartida.', e);
         return null;
       }
-      return montar(mesa, nomes);
     }
 
     /* Convidado: espera a repartição do Mestre. Com teto — mesa que não chega
@@ -357,7 +362,7 @@
       const acabou = (v) => { if (pronto) return; pronto = true; resolve(v); };
       const un = fs2.onSnapshot(ref, (snap) => {
         const m = (snap.exists() && snap.data()?.mesa) || null;
-        if (m && m.maos && m.maos[uid]) { un(); acabou(montar(m, nomes)); }
+        if (m && daRodada(m) && m.maos && m.maos[uid]) { un(); acabou(montar(m, nomes)); }
       }, (e) => { console.error('MOSAICO: perdi a sala ao esperar a mesa.', e); acabou(null); });
       setTimeout(() => { un(); acabou(null); }, 30000);
     });
@@ -377,7 +382,21 @@
      Todo caminho daqui tem queda macia: se o pedido não sobe, ou se a mesa não
      responde, quem chamou continua com o estado local que já tinha. Um jogo
      que trava é pior que um jogo dessincronizado. */
-  let unsubMesa = null, unsubAcoes = null;
+  let unsubMesa = null, unsubAcoes = null, unsubElenco = null;
+  // A chegada tardia não embaralha nem confisca mãos. Mesmo sem cartas, o
+  // participante tem acesso às consultas da auditoria mediante um turno.
+  function incluirNovos(m,ids){
+    if(!m?.maos || !daRodada(m) || m.distribuidoEmMs!==distribuicao ||
+        Object.keys(m.fechados||{}).length>=5 || Date.now()-m.distribuidoEmMs>=1200000)return false;
+    let mudou=false;
+    for(const uid of ids){
+      if(!uid || Object.hasOwn(m.maos,uid) || Object.keys(m.maos).length>=12)continue;
+      m.maos[uid]=(m.pool||[]).splice(0,Math.max(1,Math.min(3,m.naMao||2)));
+      mudou=true;
+    }
+    return mudou;
+  }
+
 
   async function ouvirMesa(aoMudar) {
     const code = codigoDaSala();
@@ -388,9 +407,22 @@
       const uid = await meuUid();
       unsubMesa = fs2.onSnapshot(doc(db, 'noite', code), (snap) => {
         const m = (snap.exists() && snap.data()?.mesa) || null;
-        if (m && m.maos) aoMudar(m, uid);
+        if(String(snap.data()?.partida?.rodada||'')!==rodada()){pararDeOuvir();return;}
+        if (m?.maos && daRodada(m) && m.distribuidoEmMs===distribuicao) aoMudar(m, uid);
       }, (e) => console.error('MOSAICO: perdi a mesa de vista.', e));
-      if (souMestre()) atenderPedidos();
+      if(souMestre()){
+        atenderPedidos();
+        const ref=doc(db,'noite',code);
+        unsubElenco=fs2.onSnapshot(fs2.collection(db,'noite',code,'jogadores'),snap=>{
+          const ids=snap.docChanges().filter(c=>c.type==='added' && participanteAtual(c.doc.id,c.doc.data())).map(c=>c.doc.id);
+          if(!ids.length)return;
+          fs2.runTransaction(db,async trx=>{
+            const sala=(await trx.get(ref)).data();
+            if(sala?.ativa && sala.fase==='jogo' && incluirNovos(sala.mesa,ids))
+              trx.update(ref,{mesa:sala.mesa});
+          }).catch(e=>console.error('MOSAICO: entrada tardia não confirmada.',e));
+        });
+      }
     } catch (e) {
       console.error('MOSAICO: não consegui ouvir a mesa.', e);
     }
@@ -404,7 +436,7 @@
       const fs2 = await import('https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js');
       const uid = await meuUid();
       await fs2.addDoc(fs2.collection(db, 'noite', code, 'acoes'), {
-        jogadorId: uid, tipo, ...dados, pedidoEmMs: Date.now(), atendido: false,
+        jogadorId: uid, tipo, ...dados, rodada:rodada(), distribuicao, pedidoEmMs: Date.now(), atendido: false,
       });
       return true;
     } catch (e) {
@@ -422,47 +454,42 @@
     const { db, doc, updateDoc } = await firebase();
     const fs2 = await import('https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js');
     const ref = doc(db, 'noite', code);
-    let ocupado = false;
+    // A fila é serial e cada atendimento confirma o pedido e a mesa juntos.
+    // Uma disputa de rede não pode duplicar uma captura ou uma assinatura.
+    let fila = Promise.resolve();
     unsubAcoes = fs2.onSnapshot(
-      fs2.query(fs2.collection(db, 'noite', code, 'acoes'), fs2.orderBy('pedidoEmMs')),
-      async (snap) => {
-        if (ocupado) return;
-        const fila = snap.docs.filter((d) => !(d.data() || {}).atendido);
-        if (!fila.length) return;
-        ocupado = true;
-        try {
-          for (const d of fila) {
-            const a = d.data() || {};
-            const atual = await fs2.getDoc(ref);
-            const mesa = (atual.exists() && atual.data()?.mesa) || null;
-            if (!mesa || !mesa.maos) break;
-            const aplicado = aplicar(mesa, a);
-            if (aplicado) {
-              await updateDoc(ref, { mesa });
-              /* O telão só sabe ler `publicState`. Quando o último dossiê
-                 fecha, o placar deixa de ser dado interno e vira o que a sala
-                 inteira está olhando — é o único momento em que nota vai para
-                 a tela grande, porque ranking ao vivo muda como se joga. */
-              const todos = Object.keys(mesa.maos || {}).length;
-              const notas = Object.entries(mesa.placar || {});
-              if (todos && notas.length >= todos) {
-                await updateDoc(ref, {
-                  'publicState.placar': notas
-                    .map(([, v]) => ({ nome: v.nome, pontos: v.pontos }))
-                    .sort((x, y) => y.pontos - x.pontos),
-                  'publicState.encerradaEmMs': Date.now(),
-                }).catch((e) => console.error('MOSAICO: placar não subiu ao telão.', e));
-              }
+      fs2.query(fs2.collection(db,'noite',code,'acoes'),fs2.orderBy('pedidoEmMs')),
+      (snap)=>{
+        for(const mudanca of snap.docChanges()){
+          const d=mudanca.doc;
+          if(mudanca.type==='removed'||d.data()?.atendido)continue;
+          fila=fila.then(()=>fs2.runTransaction(db,async trx=>{
+            const pedido=await trx.get(d.ref);
+            const a=pedido.data();
+            if(!a || a.atendido)return;
+            const sala=await trx.get(ref);
+            const mesa=sala.data()?.mesa;
+            if(!mesa?.maos||!daRodada(mesa)||mesa.distribuidoEmMs!==distribuicao)return;
+            if(String(a.rodada||'')!==rodada() || (a.distribuicao && a.distribuicao!==distribuicao)){
+              trx.update(d.ref,{atendido:true,atendidoEmMs:Date.now()});
+              return;
             }
-            await updateDoc(d.ref, { atendido: true, atendidoEmMs: Date.now() });
-          }
-        } catch (e) {
-          console.error('MOSAICO: falhei ao atender um pedido.', e);
-        } finally {
-          ocupado = false;
+            const aplicado=aplicar(mesa,a);
+            if(aplicado){
+              const patch={mesa};
+              const notas=Object.values(mesa.placar||{});
+              if(notas.length>=Object.keys(mesa.maos).length){
+                patch['publicState.placar']=notas.sort((x,y)=>y.pontos-x.pontos || y.saldo-x.saldo)
+                  .map(v=>({nome:v.nome,pontos:v.pontos}));
+                patch['publicState.encerradaEmMs']=Date.now();
+              }
+              trx.update(ref,patch);
+            }
+            trx.update(d.ref,{atendido:true,atendidoEmMs:Date.now()});
+          })).catch(e=>console.error('MOSAICO: pedido pendente de sincronização.',e));
         }
       },
-      (e) => console.error('MOSAICO: perdi a fila de pedidos.', e),
+      e=>console.error('MOSAICO: perdi a fila de pedidos.',e),
     );
   }
 
@@ -472,7 +499,8 @@
      não confia no que foi pedido, confere no que a mesa tem agora. */
   function aplicar(mesa, a) {
     const minha = mesa.maos[a.jogadorId];
-    if (!minha) return false;
+    if(!Array.isArray(minha)) return false;
+    if(a.tipo!=='placar' && a.pedidoEmMs>mesa.distribuidoEmMs+1200000)return false;
     if (a.tipo === 'comprar') {
       if (!mesa.pool || !mesa.pool.length) return false;
       /* A pilha agora é de todos, e duas pessoas podem escolher a mesma peça
@@ -485,24 +513,39 @@
     }
     if (a.tipo === 'capturar') {
       const alvo = mesa.maos[a.alvo];
-      if (!alvo || !alvo.length) return false;
+      if (!alvo || !alvo.length || a.alvo===a.jogadorId) return false;
       const i = Math.floor(Math.random() * alvo.length);
       minha.push(alvo.splice(i, 1)[0]);
       return true;
     }
     if (a.tipo === 'placar') {
-      /* Cada um manda a própria nota quando fecha o dossiê. O Mestre só
-         arquiva: recalcular aqui exigiria a mão e os campos queimados de
-         todo mundo, que são justamente o que não sobe para a mesa. */
       mesa.placar = mesa.placar || {};
-      if (mesa.placar[a.jogadorId]) return false;
-      mesa.placar[a.jogadorId] = { pontos: Number(a.pontos) || 0, nome: a.nome || 'Investigador' };
+      if(mesa.placar[a.jogadorId]) return false;
+      const deQuem=Object.values(mesa.assinaturas||{}).filter(item=>item.uid===a.jogadorId).length;
+      mesa.placar[a.jogadorId] = {pontos:20*deQuem, nome:String(a.nome||'Investigador').slice(0,48),
+        saldo:Math.max(0,Math.min(13,Number(a.saldo)||0))};
       return true;
     }
-    if (a.tipo === 'fechar') {
-      mesa.fechados = mesa.fechados || {};
-      if (mesa.fechados[a.campo]) return false;
-      mesa.fechados[a.campo] = a.nome || 'Investigador';
+    if(a.tipo==='fechar'||a.tipo==='ressalvar'){
+      const q=QUESTIONS[state.question],i=a.campo;
+      if(!q || !Number.isInteger(i)||!q.fields[i])return false;
+      mesa.fechados=mesa.fechados||{};
+      mesa.assinaturas=mesa.assinaturas||{};
+      if(mesa.fechados[i])return false;
+      if(a.tipo==='ressalvar'){
+        mesa.ressalvas=mesa.ressalvas||{};
+        const lista=mesa.ressalvas[i]||[];
+        if(!lista.includes(a.jogadorId))lista.push(a.jogadorId);
+        mesa.ressalvas[i]=lista;
+        if(Object.keys(mesa.maos).every(uid=>lista.includes(uid))){
+          mesa.fechados[i]='Ressalva coletiva';
+          mesa.assinaturas[i]={ressalva:true};
+        }
+        return true;
+      }
+      if(!window.AtaNoite.julgar(q,i,a.fonte,a.valor))return false;
+      mesa.fechados[i]=String(a.nome || 'Investigador').slice(0,48);
+      mesa.assinaturas[i]={uid:a.jogadorId,fonte:a.fonte};
       return true;
     }
     return false;
@@ -511,6 +554,7 @@
   function pararDeOuvir() {
     if (unsubMesa) { unsubMesa(); unsubMesa = null; }
     if (unsubAcoes) { unsubAcoes(); unsubAcoes = null; }
+    if (unsubElenco) { unsubElenco(); unsubElenco=null; }
   }
   window.addEventListener('beforeunload', pararDeOuvir);
 

@@ -869,6 +869,8 @@ button:active,.caixa:active,.redondo:active,.chip:active{
 /* o ícone das peças da RA fica no canto de cima: o título longo (três linhas) subia por baixo dele */
 .peca{padding-top:48px}
 </style>
+<script src="../investigar.js?v=20261217"></script>
+<script src="parecer0688.js?v=20261217"></script>
 <script src="../assistencia-telas.js?v=assistencia-20261103"></script><meta name="author" content="Prof. Mário César Nascimento, PhD e Osana Melo Nascimento"><meta name="application-name" content="Studio Dragon Games · Universo MOSAICO"></head>
 <body>
 <div class="scene" aria-hidden="true"></div>
@@ -965,7 +967,7 @@ button:active,.caixa:active,.redondo:active,.chip:active{
     <li><strong>Conheça a agência</strong><p>A aba RA guarda as peças do caso. A primeira é a planta de evacuação da agência: toque num lugar para ver o que há nele. Ela fica disponível o jogo todo.</p></li>
     <li><strong>Comunique-se</strong><p>No Grupo estão todos os presentes, cada um só pelo final do número. Em Privadas, escreva só para quem você quiser questionar. Toque num número para salvá-lo com um nome: o nome é o seu palpite e só você vê. Os números e as cores mudam a cada partida.</p></li>
     <li><strong>Investigue</strong><p>As peças se abrem conforme os capítulos. O que você achar vai para o inventário, no clipe da conversa. Anexar um item para alguém gasta 1 envio.</p></li>
-    <li><strong>Envie com cuidado</strong><p>Cada capítulo dá <b>3 envios</b> (✉ no alto). Cada mensagem ou anexo que você manda gasta 1. Mande pelo menos 1 por capítulo. Há envios extras escondidos: cada um achado vale +1.</p></li>
+    <li><strong>Envie com cuidado</strong><p>Cada capítulo dá <b>3 envios</b> (✉ no alto). Cada mensagem ou anexo que você manda gasta 1. Compartilhe só o que achar relevante. Há envios extras escondidos: cada um achado vale +1.</p></li>
     <li><strong>Desconfie</strong><p>Na aba Nota, marque de 1 (pouca) a 3 (muita) a sua suspeita sobre cada número e anote o porquê. Só você vê. No fim do capítulo, o caderno vira a aposta.</p></li>
     <li><strong>Sua ficha</strong><p>O ícone no alto, à direita, é o seu personagem: quem você é, por que está ali e o que só você sabe.</p></li>
   </ol>
@@ -1011,7 +1013,8 @@ button:active,.caixa:active,.redondo:active,.chip:active{
 var $=function(s){return document.querySelector(s)};
 var SIL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z"/></svg>';
 var Q=new URLSearchParams(location.search);
-var TESTE=Q.get('teste')==='1';
+var TESTE=Q.get('teste')==='1'&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if(!TESTE)['p','papel','casa','humanos','formas'].forEach(function(k){Q.delete(k)});
 /* ── Mesa em grupo (Firebase, 06/10/2026; motor portado d'O Impostor da Casa da Costa) ──
    ?grupo=1 abre a entrada da mesa (Abrir / Entrar); ?sala=CÓDIGO entra ou volta a uma sala.
    Depois do sorteio, a página reabre com ?sala=CÓDIGO&mp=1 e lê do sessionStorage o que a
@@ -1024,7 +1027,29 @@ if(SALA&&Q.get('mp')==='1'){try{MPCFG=JSON.parse(sessionStorage.getItem('cfi:mp:
 var MP=!!(MPCFG&&MPCFG.p&&MPCFG.papel);
 if(MP){Q.set('p',MPCFG.p);Q.set('papel',MPCFG.papel);Q.set('humanos',String(MPCFG.humanos));Q.set('partida',MPCFG.partida);Q.set('casa',String(MPCFG.casa))}
 var MP_HUM={};if(MP)(MPCFG.hum||[]).forEach(function(id){MP_HUM[id]=true});
-var PARTIDA=Q.get('partida')||(function(){try{var k='cfi:partida';var v=sessionStorage.getItem(k);if(!v){v='P-'+Date.now().toString(36).toUpperCase();sessionStorage.setItem(k,v)}return v}catch(e){return 'P-DEMO'}})();
+var parecer=window.Parecer0688;
+function lerLocal(chave,def){try{return JSON.parse(localStorage.getItem(chave))||def}catch(e){return def}}
+function gravarLocal(chave,v){try{localStorage.setItem(chave,JSON.stringify(v))}catch(e){}}
+function novaSemente(){return 'P-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,7)}
+function renovar(){var u=new URL(location.href);['partida','p','papel','reabrir'].forEach(function(k){u.searchParams.delete(k)});
+ try{sessionStorage.removeItem('cfi:partida')}catch(e){}
+ location.assign(u.toString())}
+function escolherAutor(ok,r,semente){
+ var k='cfi:rodizio:'+(GRUPO?'grupo':'solo')+':'+ok.join('-'),mem=lerLocal(k,{});
+ try{var local=JSON.parse(sessionStorage.getItem(k));if(local?.semente===semente&&ok.includes(local.ultimo))return local.ultimo}catch(e){}
+ if(mem.semente===semente&&ok.includes(mem.ultimo))return mem.ultimo;
+ var usados=Array.isArray(mem.usados)?mem.usados:[],livres=ok.filter(function(x){return !usados.includes(x)});
+ if(!livres.length){usados=[];livres=ok.filter(function(x){return x!==mem.ultimo})}
+ var id=livres[Math.floor(r()*livres.length)]||ok[0];
+ try{sessionStorage.setItem(k,JSON.stringify({semente:semente,ultimo:id}))}catch(e){}
+ gravarLocal(k,{semente:semente,ultimo:id,usados:usados.concat(id)});
+ return id}
+var casoAnterior=lerLocal('cfi:ultimoCaso',null);
+var voltar=!GRUPO&&Q.get('reabrir')==='1'&&casoAnterior&&casoAnterior.partida;
+if(voltar){Q.set('partida',casoAnterior.partida);Q.set('casa',casoAnterior.casa);Q.set('p',casoAnterior.imp);Q.set('papel',casoAnterior.papel);
+ if(casoAnterior.forma)Q.set('forma',casoAnterior.forma)}
+
+var PARTIDA=Q.get('partida')||(function(){try{var k='cfi:partida';var v=sessionStorage.getItem(k);if(!v){v=novaSemente();sessionStorage.setItem(k,v)}return v}catch(e){return novaSemente()}})();
 function gerador(semente){var h=1779033703^semente.length;for(var i=0;i<semente.length;i++){h=Math.imul(h^semente.charCodeAt(i),3432918353);h=h<<13|h>>>19}
   return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;var t=(h+=0x6D2B79F5);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 
@@ -1147,7 +1172,7 @@ function lugares(imp,c){return JOGAVEIS.filter(function(id){return naCasaDe(c,id
 var rSort=gerador(PARTIDA+'|sorteio');
 var IMP=(function(){var q=Q.get('p')||'';if(PARTIDAS[q.toUpperCase()])return PARTIDAS[q.toUpperCase()].imp;if(JOGAVEIS.indexOf(q)>=0)return q;
   var c=+Q.get('casa'),qp=Q.get('papel');if(CASAS.indexOf(c)<0)c=casaDaFaixa(HUMANOS);
-  var ok=JOGAVEIS.filter(function(id){return casaMin(id)<=c&&id!==qp});return ok[Math.floor(rSort()*ok.length)]||'subgerente'})();
+  var ok=JOGAVEIS.filter(function(id){return casaMin(id)<=c&&id!==qp});return (TESTE||GRUPO||Q.has('partida')?ok[Math.floor(rSort()*ok.length)]:escolherAutor(ok,rSort,PARTIDA))||'subgerente'})();
 var PCOD=COD_DE[IMP]||IMP;
 /* NOVO: uma das doze partidas novas (o texto das S, G e V não muda) */
 var NOVO=!COD_DE[IMP];
@@ -1189,6 +1214,24 @@ var FORMA=(function(){var r={},q=TESTE?Q.get('formas'):null;
     if(!v)v=gerador(PARTIDA+'|forma|'+id)()<0.5?'f':'m';
     r[id]=v});return r})();
 Object.keys(NOMES2).forEach(function(id){P[id].n=NOMES2[id][FORMA[id]==='f'?1:0];P[id].a=FORMA[id]==='f'?'a':'o'});
+if(!GRUPO||MP)window.MosaicoCaso?.iniciar({modo:'impostor',id:PARTIDA,variante:IMP,pessoa:EU_PAPEL,rodada:PARTIDA,maquete:function(){abrirMaquete()},liberada:function(){return !!(PECAS||[]).find(p=>p.id==='maquete'&&p.aberta)},capitulo:function(){return capitulo||0}});
+var chaveContexto='cfi:trabalho:'+JSON.stringify([PARTIDA,IMP,EU_PAPEL,CASA,MP?SALA:'',FORMA[EU_PAPEL]]);
+var chaveAcervo='cfi:acervo:'+JSON.stringify([PARTIDA,IMP,EU_PAPEL,CASA]);
+var acervoAnterior=lerLocal(chaveAcervo,{rodadas:0,lidos:[],citados:[]});
+var laudos=parecer.criar(IMP,PRESENTES,gerador(PARTIDA+'|laudos'));
+var vistoria={lidos:[],citados:[]},vistaAtual=null,parecerFinal=null;
+function registrarCaso(){
+ if(GRUPO||TESTE)return;
+ gravarLocal('cfi:ultimoCaso',{partida:PARTIDA,casa:CASA,imp:IMP,papel:EU_PAPEL,forma:FORMA[EU_PAPEL]});
+}
+function resumirCaderno(){
+ if(!parecerFinal&&!TESTE)parecerFinal=window.MosaicoCaso?.fecharPartida();
+ return parecerFinal||window.MosaicoCaso?.resumo()||{estado:'aberto',pontos:0}
+}
+function textoSeguro(t){var el=document.createElement('span');el.textContent=String(t||'');return el.innerHTML}
+function relatorioExtra(){var c=resumirCaderno();
+ return '<h2>Caderno de provas</h2><p class="lede">'+textoSeguro(c.pergunta)+'<br>'+textoSeguro(c.parecer||'A questão complementar ficou em aberto.')+(c.rota?'<br>'+textoSeguro(c.rota)+' · '+textoSeguro((c.origens||[]).join(', ')):'')+' · '+Number(c.pontos||0)+'/3 em separado.</p>'}
+
 /* ── 11/10 · As doze partidas novas: o que muda por impostor ─────────────
    Desenho aprovado pelo Mario em 11/10 (TAREFA3-CARRO-DESENHO-2026-10-11.md):
    o mesmo ato para qualquer um (6h36 porta lateral com chave, 6h52 telefone
@@ -1473,7 +1516,7 @@ function bolha(m){
   var eu=m.de===EU;
   var quem=eu?'':'<button class="quem" data-contato="'+m.de+'" style="color:'+CORES[m.de]+'">'+nomeDe(m.de)+'</button>';
   var anexo=m.anexo?'<div class="anexo"'+(m.img?' data-ver="'+m.img+'" data-nome="'+m.anexo+'" style="cursor:pointer"':'')+'>📎 '+m.anexo+(m.img?' · ver':'')+'</div>':'';
-  return '<div class="msg'+(eu?' eu':'')+'"><div class="bolha'+(m.marca?' marcada':'')+'" data-mid="'+idMsg(m)+'">'+quem+(m.txt||'')+anexo+'<span class="hora">'+(m.h||hora())+'</span></div></div>'}
+  return '<div class="msg'+(eu?' eu':'')+'"><div class="bolha'+(m.marca?' marcada':'')+'" data-mid="'+idMsg(m)+'">'+quem+'<small style="display:block;color:inherit;opacity:.83;font-size:11px">'+(eu?'Sua mensagem':m.escolhida?'Mensagem do participante':'Fala da personagem')+'</small>'+(m.txt||'')+anexo+'<span class="hora">'+(m.h||hora())+'</span></div></div>'}
 
 // Só acompanha novas mensagens se a pessoa já estava perto do fim.
 function posicaoLeitura(el,chave){var mudou=chave!==undefined&&el.dataset.conversaAnterior!==String(chave);if(chave!==undefined)el.dataset.conversaAnterior=String(chave);return {top:el.scrollTop,fim:mudou||el.scrollHeight-el.clientHeight-el.scrollTop<80};}
@@ -1516,7 +1559,7 @@ function irPara(a){aba=a;document.querySelectorAll('.orelha').forEach(function(o
 document.querySelectorAll('.orelha').forEach(function(o){o.onclick=function(){if(o.classList.contains('muda'))return;irPara(o.dataset.aba)}});
 
 /* ── Envios ─────────────────────────────────────────────────────────── */
-var TXT_ENVIOS='Cada capítulo você tem 3 envios (o ✉ no alto). Cada mensagem ou anexo que você manda gasta 1. Mande pelo menos 1 por capítulo. Há envios extras escondidos nas peças: cada um achado vale +1.';
+var TXT_ENVIOS='Cada capítulo você tem 3 envios (o ✉ no alto). Cada mensagem ou anexo que você manda gasta 1. Você decide o que compartilhar. Há envios extras escondidos nas peças: cada um achado vale +1.';
 var avisouLivre=false,enviosExtras=0;
 function pintarEnvios(){$('#envios').textContent=envios}
 function gastarEnvio(){if(capitulo===0){if(!avisouLivre){avisouLivre=true;toast('No prólogo, mandar é livre: é treino.')}return true}
@@ -1578,12 +1621,14 @@ function pintarSusp(){
   var outros=contatos().filter(function(f){return f!==EU});
   var lm=listaMarcas(capitulo,true);
   var topo='<div class="marcadas"><h3>📌 FALAS MARCADAS · '+marcasDoCap(capitulo).length+' de '+MAX_MARCAS+(capitulo?'':' (treino)')+'</h3>'+(lm||'<p>Toque e segure uma fala no Grupo ou nas Privadas para marcá-la.</p>')+'</div>'+
-    '<div class="aviso">Seu caderno. Só você vê. Marque 1 (pouca), 2 (média) ou 3 (muita) suspeita e anote o porquê. No fim de cada capítulo, ele vira a aposta.'+(capitulo===0?' No prólogo, é treino.':'')+'</div>';
-  $('#listaSusp').innerHTML=topo+outros.map(function(f){var v=suspeita[f]||0;
+    '<div class="aviso">Minha interpretação · só você vê. Marque 1 (pouca), 2 (média) ou 3 (muita) suspeita e anote o porquê. No fim de cada capítulo, ele vira a aposta.'+(capitulo===0?' No prólogo, é treino.':'')+'</div>';
+  $('#listaSusp').innerHTML='<button class="voto" type="button" id="provas0688" style="margin:0 0 10px;min-height:44px">Caderno de provas</button>'+sobreporLacres()+topo+outros.map(function(f){var v=suspeita[f]||0;
     var niveis=['baixa','média','alta'].map(function(n,i){return '<button data-susp="'+f+'" data-v="'+(i+1)+'" class="'+(v===i+1?'on':'')+'" aria-label="'+n+'">'+(i+1)+'</button>'}).join('');
-    return '<div class="suspeito"><div class="l1"><span class="avatar" style="width:34px;height:34px;flex-basis:34px">'+SIL+'</span><b style="color:'+CORES[f]+'">···'+f+'</b>'+(rotulo[f]?'<em>'+rotulo[f]+'?</em>':'')+'<span class="nivel">'+niveis+'</span></div><textarea data-nota="'+f+'" placeholder="Por quê?">'+(notas[f]||'')+'</textarea></div>'}).join('');
+    return '<div class="suspeito"><div class="l1"><span class="avatar" style="width:34px;height:34px;flex-basis:34px">'+SIL+'</span><b style="color:'+CORES[f]+'">···'+f+'</b>'+(rotulo[f]?'<em>'+rotulo[f]+'?</em>':'')+'<span class="nivel">'+niveis+'</span></div><textarea data-nota="'+f+'" placeholder="Por quê?">'+textoSeguro(notas[f])+'</textarea></div>'}).join('');
+$('#provas0688').onclick=function(){if(window.MosaicoCaso)window.MosaicoCaso.abrir();else toast('Caderno indisponível. As notas continuam abertas.')};
+ligarSobreposicao();
   document.querySelectorAll('[data-susp]').forEach(function(b){b.onclick=function(){var f=b.dataset.susp,v=+b.dataset.v;suspeita[f]=suspeita[f]===v?0:v;pintarSusp()}});
-  document.querySelectorAll('[data-nota]').forEach(function(t){t.oninput=function(){notas[t.dataset.nota]=t.value}})}
+  document.querySelectorAll('[data-nota]').forEach(function(t){t.oninput=function(){notas[t.dataset.nota]=t.value;guardarTrabalho()}})}
 
 /* ── Ficha do personagem ────────────────────────────────────────────── */
 function bonecoDe(f){return '<img src="icones/contatos/'+ARQ[f]+'.webp" alt="">'}
@@ -1861,7 +1906,7 @@ function fimDoPrologo(){
   /* no grupo, como n'A Casa da Costa: o estilo vem antes, e o Cap. 1 abre para todos juntos */
   $('#irCap1').onclick=function(){parar();try{d.close()}catch(e){d.removeAttribute('open')}if(MP){if(!estiloVisto)telaEstilo(function(){mpPronto(0)});else mpPronto(0);return}comecarCapitulo(1)};
   if(MP){$('#fechoDeNovo').hidden=true;$('#irCap1').textContent='Pronto para o Capítulo 1'}
-  $('#fechoDeNovo').onclick=function(){try{sessionStorage.removeItem('cfi:partida')}catch(e){}var u=new URL(location.href);u.searchParams.delete('partida');location.href=u.toString()}}
+  $('#fechoDeNovo').onclick=renovar}
 
 
 /* ══ CAPÍTULO 1 · O MALOTE MURCHO (8h02 a 8h10) ════════════════════════
@@ -1875,7 +1920,7 @@ var capituloFechado={},enviosNoCap=0,avisouMinimo=false,fimDeCapitulo=false,voto
 var TOTAL=8*60,resta=TOTAL,relogioLigado=false;
 function relogio(){if(relogioLigado)return;relogioLigado=true;setInterval(function(){if(!capitulo||capituloFechado[capitulo])return;
   if(resta>0){resta--;if(resta===0)fimDoCapitulo();
-    if(resta===Math.min(60,Math.floor(TOTAL/4))&&!enviosNoCap&&!avisouMinimo){avisouMinimo=true;janela('FALTA 1 MINUTO','Você ainda não mandou nada neste capítulo. Mande pelo menos 1 mensagem ou anexo antes de o tempo acabar.')}}
+    if(resta===Math.min(60,Math.floor(TOTAL/4))&&!enviosNoCap&&!avisouMinimo){avisouMinimo=true;janela('FALTA 1 MINUTO','Faltam sessenta segundos. Você pode guardar os envios restantes e rever as pistas.')}}
   $('#relogio').textContent=('0'+Math.floor(resta/60)).slice(-2)+':'+('0'+resta%60).slice(-2);$('#barra').style.width=(resta/TOTAL*100)+'%';$('#tempo').classList.toggle('pouco',resta<60)},1000)}
 var _gastar=gastarEnvio;gastarEnvio=function(){var ok=_gastar();if(ok&&capitulo)enviosNoCap++;return ok};
 
@@ -1961,9 +2006,9 @@ function comecarCapitulo(n){var C=CAPS[n];if(!C){janela('CAPÍTULO '+n,'O Capít
   $('#capNum').textContent=n;$('#capNome').textContent=C.nome;
   TOTAL=TESTE?90:8*60;resta=TOTAL;relogio();
   ROT=C.rot;tRot=0;iRot=0;RESP_GRUPO=null;RESP_PRIV=null;
-  grupo.push({dia:'CAPÍTULO '+n+' · '+C.nome});pintarGrupo();irPara('grupo');
+  guardarTrabalho();grupo.push({dia:'CAPÍTULO '+n+' · '+C.nome});pintarGrupo();irPara('grupo');
   if(!rotLigado)iniciarRoteiro();
-  janela('CAPÍTULO '+n,'O relógio do capítulo começou: '+(TOTAL/60)+' minutos. Quando ele acaba, o capítulo fecha e vêm as perguntas. Agora cada mensagem ou anexo gasta 1 envio. Você tem '+envios+'. Toque e segure uma fala para marcá-la (até '+MAX_MARCAS+' neste capítulo).',function(){
+  janela('CAPÍTULO '+n,'O relógio do capítulo começou: '+(TOTAL/60)+' minutos. Quando ele acaba, o capítulo fecha e vêm as perguntas. A aba Nota abre o Caderno de provas. Cada mensagem ou anexo gasta 1 envio. Você tem '+envios+'. Toque e segure uma fala para marcá-la (até '+MAX_MARCAS+' neste capítulo).',function(){
     janela('PARA ACHAR NESTE CAPÍTULO','Dica para quem está começando: '+C.achar+' Na aba Nota fica o seu caderno e o botão "Concluí este capítulo".')})}
 /* o roteiro dos capítulos corre na escala do relógio (8 min); em teste, 90 s */
 var _tick=tick;
@@ -1984,16 +2029,17 @@ document.querySelectorAll('[data-respostas]').forEach(function(b){var antigo=b.o
 /* ── Fim do capítulo: debate, perguntas, aposta ─────────────────────── */
 var CONF=[{id:'certeza',nome:'Com certeza',dica:'Os fatos fecham'},{id:'sem',nome:'Sem certeza',dica:'Parece, mas falta algo'},{id:'naosei',nome:'Não sei',dica:'Ainda não dá para dizer'}];
 var filaPerg=[],PQ=null,pqEsc=null,pqConf=null,pqOrdem=[];
-function abrirFecho(){var d=$('#fecho');try{d.showModal()}catch(e){d.setAttribute('open','')}d.scrollTop=0}
+$('#fecho').addEventListener('cancel',function(e){e.preventDefault()});
+function abrirFecho(){window.MosaicoCaso?.fechar?.();var d=$('#fecho');try{d.showModal()}catch(e){d.setAttribute('open','')}d.scrollTop=0}
 function fecharFecho(){var d=$('#fecho');try{d.close()}catch(e){d.removeAttribute('open')}}
-function fimDoCapitulo(){if(!capitulo||capituloFechado[capitulo])return;capituloFechado[capitulo]=true;
+function fimDoCapitulo(){if(!capitulo||capituloFechado[capitulo])return;capituloFechado[capitulo]=true;window.MosaicoCaso?.fechar?.();
   $('#telaRA').hidden=true;$('#tempo').classList.add('parado');$('#respGrupo').hidden=true;$('#respPriv').hidden=true;
   janela('FIM DO CAPÍTULO '+capitulo,(resta>0?'Você concluiu o capítulo.':'O tempo acabou.')+' O relógio parou. Antes das perguntas, a mesa tem um tempo para debater em voz alta.',function(){abrirFecho();abrirDebate(CAPS[capitulo].debate,irParaPerguntas)})}
 function abrirDebate(D,depois){var total=TESTE?8:60,t=total,timer=null;
   var falas=D.falas.filter(function(f){return presente(f[0])&&f[0]!==EU_PAPEL});
   $('#fechoCorpo').innerHTML='<p class="kicker">Debate da mesa · fora do tempo do capítulo</p><h1 id="fechoTitulo">'+D.pergunta+'</h1>'+
     '<div class="debate-relogio"><b id="debateT">01:00</b><i id="debateBarra"></i></div>'+
-    '<p class="lede">Vocês têm '+total+' segundos para discutir em voz alta. Aqui ninguém ganha nem perde pontos: é para trocar razões. Quem preferir pode só ouvir.</p>'+
+    '<p class="lede">'+(MP?'Vocês têm '+total+' segundos para discutir em voz alta.':'Reveja em até '+total+' segundos o que você observou e o que ainda precisa conferir.')+' Aqui ninguém ganha nem perde pontos: é para trocar razões. Quem preferir pode só ouvir.</p>'+
     (falas.length?'<div class="debate-falas" id="debateFalas"><small>NA MESA</small></div>':'')+'<div class="acoes"><button type="button" id="debateFim">Ir para as perguntas</button></div>';
   function fim(){clearInterval(timer);timer=null;depois()}$('#debateFim').onclick=fim;
   falas.forEach(function(f,i){setTimeout(function(){var el=$('#debateFalas');if(!el||!timer)return;var n=SLOT_DE[f[0]];
@@ -2004,15 +2050,31 @@ document.head.insertAdjacentHTML('beforeend','<style>.debate-relogio{position:re
 function embaralhar(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function irParaPerguntas(){filaPerg=CAPS[capitulo].perg.slice();respostas[capitulo]=[];proximaPerg()}
 function proximaPerg(){PQ=filaPerg.shift();PQ=Object.assign({},PQ,{pergunta:T(PQ.pergunta),opcoes:PQ.opcoes?PQ.opcoes.map(T):PQ.opcoes,candidatos:PQ.candidatos?PQ.candidatos.map(T):PQ.candidatos}); /* 11/10: as perguntas usam {id} */pqEsc=null;pqConf=null;pqOrdem=PQ.opcoes?embaralhar(PQ.opcoes.map(function(_,i){return i})):[];pintarPerg()}
+function provasSete(){
+ if(capitulo!==7||PQ.rotulo!=='principal')return '';
+ var vistos=PECA_VISTOS.c7||{};
+ var disponiveis=PRESENTES.filter(function(id){return vistos['g_'+id]});
+ return '<h2>Qual registro contradiz essa versão?</h2><p class="lede">Use uma das gavetas que você examinou após a chegada das câmeras. Um acerto sem registro correspondente recebe metade dos pontos.</p>'+
+ (disponiveis.length?'<div class="opcoes">'+disponiveis.map(function(id){
+  var ativa=id===PQ.fonte;
+  return '<button type="button" class="op '+(ativa?'on':'')+'" data-fonte7="'+id+'" aria-pressed="'+ativa+'"><i>'+(ativa?'✓':'·')+'</i><span>'+T(gavetaTxt(id))+'</span></button>'
+ }).join('')+'</div>':'<p class="lede">Nenhuma gaveta conferida. Você pode registrar uma hipótese.</p>')
+}
+function fundamentoSete(){
+ var r=respostas[7]?.[0];
+ if(!r||r.confianca==='naosei')return '';
+ return '<p class="lede">Capítulo 7 · '+(r.fonte?('Gaveta de '+P[r.fonte].n):'Sem fonte')+'. '+(r.certa?(r.fonte===IMP?'A contradição foi documentada.':'O nome confere. Faltou confrontar o registro correspondente. Crédito parcial.'):'Reveja o percurso e a declaração.')+'</p>'
+}
 function pintarPerg(){var L='ABCDEFGHIJKLMNOP';
   $('#fechoCorpo').innerHTML='<p class="kicker">Capítulo '+capitulo+' · pergunta '+PQ.rotulo+(PQ.rotulo==='secundária'?' (vale metade)':'')+'</p><h1 id="fechoTitulo">'+PQ.pergunta+'</h1>'+
-    '<div class="opcoes">'+pqOrdem.map(function(k,i){return '<button type="button" class="op'+(pqEsc===k?' on':'')+'" data-op="'+k+'"'+(pqConf==='naosei'?' disabled':'')+'><i>'+L[i]+'</i><span>'+PQ.opcoes[k]+'</span></button>'}).join('')+'</div>'+
-    (marcasDoCap(capitulo).length?'<details class="marcadas" style="margin-top:10px"><summary style="color:var(--gold);cursor:pointer">📌 Suas falas marcadas ('+marcasDoCap(capitulo).length+')</summary>'+listaMarcas(capitulo,false)+'</details>':'')+
+    '<div class="opcoes">'+pqOrdem.map(function(k,i){return '<button type="button" class="op'+(pqEsc===k?' on':'')+'" data-op="'+i+'"'+(pqConf==='naosei'?' disabled':'')+'><i>'+L[i]+'</i><span>'+PQ.opcoes[k]+'</span></button>'}).join('')+'</div>'+
+    provasSete()+(capitulo===8?citacoesResumo():'')+(marcasDoCap(capitulo).length?'<details class="marcadas" style="margin-top:10px"><summary style="color:var(--gold);cursor:pointer">📌 Suas falas marcadas ('+marcasDoCap(capitulo).length+')</summary>'+listaMarcas(capitulo,false)+'</details>':'')+
     '<h2>O quanto você tem certeza?</h2><div class="conf">'+CONF.map(function(c){return '<button type="button" data-conf="'+c.id+'" class="'+(pqConf===c.id?'on':'')+'">'+c.nome+'<small>'+c.dica+'</small></button>'}).join('')+'</div>'+
     '<div class="acoes"><button type="button" id="pqResp"'+((pqConf&&(pqEsc!==null||pqConf==='naosei'))?'':' disabled')+'>Responder</button></div>';
-  document.querySelectorAll('#fecho [data-op]').forEach(function(b){b.onclick=function(){pqEsc=+b.dataset.op;pintarPerg()}});
+  document.querySelectorAll('#fecho [data-fonte7]').forEach(function(b){b.onclick=function(){var k=b.dataset.fonte7;PQ.fonte=PQ.fonte===k?null:k;pintarPerg();document.querySelector('[data-fonte7="'+k+'"]').focus()}});
+  document.querySelectorAll('#fecho [data-op]').forEach(function(b){b.onclick=function(){pqEsc=pqOrdem[+b.dataset.op];pintarPerg()}});
   document.querySelectorAll('#fecho [data-conf]').forEach(function(b){b.onclick=function(){pqConf=b.dataset.conf;if(pqConf==='naosei')pqEsc=null;pintarPerg()}});
-  $('#pqResp').onclick=function(){respostas[capitulo].push({pergunta:PQ.pergunta,tipo:PQ.rotulo,opcao:pqEsc,certa:pqEsc===0,confianca:pqConf,peso:PQ.peso});
+  $('#pqResp').onclick=function(){respostas[capitulo].push({pergunta:PQ.pergunta,tipo:PQ.rotulo,opcao:pqEsc,certa:pqEsc===0,confianca:pqConf,peso:PQ.peso,fonte:PQ.fonte||null,semProva:capitulo===7&&PQ.rotulo==='principal'&&PQ.fonte!==IMP});
     if(filaPerg.length){proximaPerg();$('#fecho').scrollTop=0;return}
     fimDasPerguntas()}}
 function fimDasPerguntas(){{
@@ -2023,7 +2085,7 @@ function fimDasPerguntas(){{
 var _pintarSusp=pintarSusp;pintarSusp=function(){_pintarSusp();if(!capitulo)return;
   var L=$('#listaSusp');
   if(!fimDeCapitulo&&!capituloFechado[capitulo]){L.insertAdjacentHTML('afterbegin','<button class="voto" id="concluirCap" style="margin:0 0 10px">Concluí este capítulo</button>');
-    $('#concluirCap').onclick=function(){folha('<h2>Concluir o capítulo?</h2><p class="sub">Você vai para as perguntas agora, sem esperar o tempo acabar. Não dá para voltar.'+(enviosNoCap?'':' Atenção: você ainda não mandou nenhuma mensagem neste capítulo.')+'</p><button class="item" id="simConcluir"><span style="font-size:22px">✓</span><span><b>Sim, concluir agora</b></span></button>');$('#simConcluir').onclick=function(){fecharFolha();fimDoCapitulo()}};return}
+    $('#concluirCap').onclick=function(){folha('<h2>Concluir o capítulo?</h2><p class="sub">Você vai para as perguntas agora, sem esperar o tempo acabar. As pistas que ainda não chegaram podem fazer falta.'+(enviosNoCap?'':' Você não enviou mensagens neste capítulo.')+'</p><button class="item" id="simConcluir"><span style="font-size:22px">✓</span><span><b>Sim, concluir agora</b></span></button>');$('#simConcluir').onclick=function(){fecharFolha();fimDoCapitulo()}};return}
   if(!fimDeCapitulo)return;
   L.querySelectorAll('textarea').forEach(function(t){var f=t.dataset.nota;t.insertAdjacentHTML('afterend','<button class="voto'+(votoEm===f?' on':'')+'" data-votar="'+f+'">'+(votoEm===f?'Sua aposta ✓':'Apostar neste número')+'</button>');t.remove()});
   L.insertAdjacentHTML('afterbegin','<div class="aviso ouro"><b>Fim do capítulo.</b> Em quem você aposta como impostor? É opcional e só você vê.</div><div class="conf-aposta">'+CONF.map(function(c){return '<button type="button" data-aposta-conf="'+c.id+'" class="'+(apostaConf===c.id?'on':'')+'">'+c.nome+'</button>'}).join('')+'</div>');
@@ -2042,9 +2104,26 @@ var _pintarSusp=pintarSusp;pintarSusp=function(){_pintarSusp();if(!capitulo)retu
    lacre (Cap. 7) nem o registro das 6h58 (Cap. 3). O fragmento só aparece
    depois que a história chega nele. Separa invólucro, lacre e conteúdo. */
 var pecaAberta=null,fragmentoVisivel=false,maloteVistos={},maloteEnvio=false;
+function sobreporLacres(){
+ if(!capitulo)return '';
+ if(!(maloteVistos.lacre&&maloteVistos.vinco))return '<p class="aviso">Na planta ou na maquete, examine o lacre e o vinco junto à costura para comparar o fecho com a guia.</p>';
+ return '<details class="marcadas"><summary style="color:var(--gold);cursor:pointer">Sobrepor o registro da véspera</summary>'+
+ '<p>Arraste a guia dourada até alinhar os dois furos com a costura do malote. Compare o último algarismo.</p>'+
+ '<svg viewBox="0 0 310 116" style="width:100%" aria-label="O malote recolhido e a guia móvel"><g fill="none" stroke="#92cda5" stroke-width="2"><rect x="50" y="35" width="210" height="70" rx="10"/><path d="M55 60H255M70 100L130 60" stroke-dasharray="3 4"/><circle cx="85" cy="48" r="6"/><circle cx="225" cy="48" r="6"/></g><text x="155" y="85" text-anchor="middle" fill="#eafff3">ML-8842</text>'+
+ '<g id="guiaMovel" transform="translate(-65 0)"><path d="M85 48V30H225V48" fill="none" stroke="#efc878"/><circle cx="85" cy="48" r="3" fill="#efc878"/><circle cx="225" cy="48" r="3" fill="#efc878"/><text x="155" y="23" fill="#efc878" text-anchor="middle">ML-8842</text></g></svg>'+
+ '<input type="range" id="alinharGuia" min="-65" max="65" value="-65" aria-label="Deslocar a guia da véspera" style="width:100%;height:42px"><p id="resGuia" role="status">Confira as duas marcas.</p></details>'
+}
+function ligarSobreposicao(){
+ var faixa=$('#alinharGuia');if(!faixa)return;
+ faixa.oninput=function(){
+  var x=Number(faixa.value),ok=Math.abs(x)<5;
+  $('#guiaMovel').setAttribute('transform','translate('+(ok?0:x)+' 0)');
+  $('#resGuia').textContent=ok?'ML-8842 nos dois registros. O lacre do saco achado coincide com o da véspera. Ainda falta confrontar a saída da Eclusa e conferir o conteúdo.':'Confira as duas marcas.'
+ }
+}
 var DET={
- lacre:['O LACRE','ML-8842. A grapa metálica foi cortada, não arrebentada.'],
- vinco:['O VINCO','Um vinco diagonal perto da costura, como uma boca torta.'],
+ lacre:['O LACRE','ML-8842. A grapa metálica foi cortada, não arrebentada. Compare com o vinco e sobreponha a guia na aba Nota.'],
+ vinco:['O VINCO','Um vinco diagonal perto da costura, como uma boca torta. Examine também o lacre e abra Nota para sobrepor a guia.'],
  seco:['O CHÃO','Em volta, o piso ainda úmido do rodo. Sob a lona, uma ilha fosca, sem marcas do pano.'],
  vazio:['O SACO','Lona de malote, com fecho. Vazio. Nada dentro, nem uma cinta de maço.'],
  frag:['O FRAGMENTO','Na cola do lacre, um pedaço branco do tamanho de uma unha. O verso escureceu em listras finas: papel térmico.'],
@@ -2092,6 +2171,10 @@ var LEITOR=presente('estagiaria')?'estagiaria':'operadora';
 var OLHA_MAOS=presente('farmaceutica')&&IMP!=='farmaceutica'?'farmaceutica':'auditora';
 var CLONE=presente('subgerente')?'subgerente':'caixa_veterano';
 var IMPN=P[IMP].n;   /* "Subgerente" | "Gerente" | "Caixa Veterano" */
+var pessoasMao=parecer.misturar(PRESENTES.filter(function(id){return id!==IMP&&id!==OLHA_MAOS}),gerador(PARTIDA+'|curativos'));
+var maos=parecer.misturar([IMP,pessoasMao[0]],gerador(PARTIDA+'|ordemDasMaos'));
+var quemSoma=parecer.misturar(PRESENTES,gerador(PARTIDA+'|soma'))[0];
+var tiras='Duas tiras estreitas, uma com {n:'+maos[0]+'}, outra com {n:'+maos[1]+'}. As duas têm a largura do rolo vendido. Quem o comprou?';
 var C2=[
  [0,'n','dentro','{operadora} reproduziu a gravação, e a agência ouviu uma voz que ninguém conseguia reconhecer. <i>"Porta lateral. Possível tentativa."</i> A ordem vinha comprimida pelo rádio, sem timbre bastante para denunciar idade. Antes dela, uma respiração: duas entradas curtas, uma pausa, outra longa. {seguranca_interno} fechou os olhos. Obedecera porque a frase usava o código certo.','8h18'],
  [0,'sisfora','No grupo, a agência não fala de outra coisa: uma gravação do rádio reserva, a ordem que tirou {n:seguranca_interno} do corredor.'],
@@ -2117,9 +2200,9 @@ var C2=[
  [168,'f',LEITOR,'Histórico do rádio: pareado às 7h57:55 por cartão da faixa administrativa. Os dois últimos dígitos se corromperam. Têm cartão nessa faixa: {nome:gerente}, {nome:subgerente}, {g:caixa_veterano:tesoureira|tesoureiro} e manutenção.'],
  [182,'n','dentro','{gerente} pôs o cartão sobre o balcão. {subgerente} pôs o seu. {caixa_veterano} tirou o seu da carteira, devagar, como quem tira um documento de família. {tecnico} disse que o seu estava na maleta. {gerente} mandou buscar a maleta e a deixou sobre a Mesa de Recebimento, fechada.'],
  [198,'n','dentro','<i>"Talvez tenham clonado algum"</i>, disse {'+CLONE+'}, com a cortesia de quem oferece uma saída. <i>"Possível"</i>, respondeu {tecnico}. <i>"Com equipamento."</i> A frase lhe custou: todos lembraram da maleta.'],
- [218,'n','dentro','{'+OLHA_MAOS+'} observava mãos. '+(IMP==='tecnico'?'Viu a fita isolante nos dedos {do:tecnico}, gasta, antiga, e, no indicador da outra mão, uma tira estreita e limpa de fita microporosa. E uma tira larga, já encardida, no indicador {do:caixa_novato}. <i>"Cortou-se?"</i>, {ao:tecnico}. <i>"Numa caixa de papelão."</i> <i>"E você?"</i>, {ao:caixa_novato}. <i>"Numa nota nova. Peguei a fita no kit da Gerência."</i>'
-   :IMP==='caixa_novato'?'Viu a fita isolante nos dedos {do:tecnico}, gasta, antiga. Viu fita microporosa nas duas mãos {do:caixa_novato}: uma tira larga, já encardida, num indicador, e uma tira estreita e limpa no outro. <i>"Cortou-se duas vezes?"</i> <i>"Numa nota nova. Peguei a fita no kit da Gerência."</i> <i>"E a outra?"</i> <i>"Numa caixa de papelão."</i>'
-   :'Viu a fita isolante nos dedos {do:tecnico}, gasta, antiga. Viu fita microporosa em duas mãos: uma tira larga, já encardida, no indicador {do:caixa_novato}, e uma tira estreita e limpa no indicador {de:IMP}. <i>"Cortou-se?"</i> <i>"Numa caixa de papelão."</i> <i>"E você?"</i>, {g:caixa_novato:à moça|ao rapaz}. <i>"Numa nota nova. Peguei a fita no kit da Gerência."</i>')],
+ [218,'n','dentro','{'+OLHA_MAOS+'} comparou as mãos à vista e as fotos enviadas pelo grupo. Havia fita isolante antiga nos dedos {do:tecnico}. A fita do kit da Gerência, larga e já encardida, cobria um indicador {do:caixa_novato}. Em outros dois dedos, duas tiras estreitas e limpas. Uma com {n:'+maos[0]+'}, outra com {n:'+maos[1]+'}. <i>“Foi papelão?”</i> As duas pessoas olharam para as próprias mãos.'],
+
+
  [224,'cond','farmaceutica','n',['farmaceutica'],'Você olha as duas tiras um instante a mais do que seria educado e não diz nada. Dizer o que pensa obrigaria você a contar o resto: o envelope no bolso, as cápsulas sem receita.'],
  [224,'condnao','farmaceutica','n','dentro','{auditora} olhou as duas tiras um instante a mais do que seria educado e não disse nada.'],
  [244,'n','todos','Pelo rádio, a base enviou o registro bruto da antecipação. A chamada fora feita às seis e cinquenta e dois, de um ramal interno, com o código de tesouraria. Durara quarenta e três segundos. Não havia gravação de voz, só a origem: o telefone da Sala da Gerência.','8h29'],
@@ -2274,7 +2357,7 @@ var C3=[
  [262,'n',['transportador'],'Os músculos do seu rosto denunciam a hérnia que você esconde. Ninguém comenta.'],
  [282,'n','todos','{auditora} pediu à base que recebesse o volume sob quarentena, filmasse a abertura e contasse maço por maço. A base autorizou. O carro-forte deixou a Vaga Blindada sem romper o lacre.','8h50'],
  [286,'f','auditora','O carro-forte parte para a base sob quarentena. Abertura filmada, contagem maço por maço.'],
- [304,'n','dentro','{auditora} voltou ao corredor e olhou o saco vazio ainda no chão do Arquivo Morto. Durante uma hora, todos tinham procurado o que fora levado. A balança dizia que ninguém levara nada. <i>"Então ninguém roubou"</i>, disse {caixa_novato}, quase sem voz. <i>"Então alguém arriscou tudo para trocar um saco. E não levou um centavo."</i>'],
+ [304,'n','dentro','{auditora} voltou ao corredor e olhou o saco vazio ainda no chão do Arquivo Morto. Durante uma hora, todos tinham procurado o que fora levado. No formulário, os campos de peso e de conteúdo ficavam em linhas diferentes. Só a primeira tinha um número. <i>"Então ninguém roubou"</i>, disse {caixa_novato}, quase sem voz. <i>"Então alguém arriscou tudo para trocar um saco. E não levou um centavo."</i>'],
  [312,'p',['caixa_novato'],'Se pesava o certo, ninguém roubou. Eu gritei por nada?'],
  [330,'n','dentro','No verso da etiqueta das sete e cinquenta e três, contra a luz, apareciam números transferidos de outro papel ainda quente: 96.000. Na fila da impressora, logo abaixo da etiqueta, havia uma segunda página impressa no mesmo minuto. O nome do arquivo era ajuste_96.'],
  [334,'libera','verso'],
@@ -2289,14 +2372,14 @@ CAPS[3]={nome:'O PAPEL QUE NASCEU QUENTE',rot:C3,
   'O lacre foi trocado antes da janela.':[['operadora'],'Às 6h58. A tarefa está na fila.'],
   'Quem sabe a senha dessa conta?':[['tecnico'],'Quem estava na pane: {nome:gerente}, {nome:subgerente}, {g:caixa_veterano:tesoureira|tesoureiro}, {g:estagiaria:estagiária|estagiário}. E eu.'],
   'Quem conhece o ciclo do exaustor?':[['tecnico'],'Eu. A Central. A tesouraria. Quem monta os relatórios de energia.'],
-  'Então ninguém levou nada?':[['caixa_veterano'],'O peso diz que não. Só a contagem prova.'],
+  'Então ninguém levou nada?':[['caixa_veterano'],'A massa confere. O valor só virá com a contagem.'],
   'Vamos esperar a contagem da base.':[['gerente'],'Nós seguiremos o protocolo.'],
   'Você sabia daquela senha?':'Não sei de senha nenhuma.',
   'Você acredita {no:tecnico}?':'Acredito no que eu vi. E eu vi pouco.',
   'Não confio em ninguém aqui.':'Nem eu.'},
- debate:{pergunta:'Se o malote saiu completo, o que foi trocado?',falas:[['gerente','Pode ser papel cortado no tamanho. Até a contagem, houve subtração.'],['caixa_veterano','Papel não pesa como cédula, maço por maço. Mas só a contagem prova.'],['tecnico','O conector foi preparado. Quem fez conhecia o ciclo do exaustor.']]},
+ debate:{pergunta:'O que ainda cabe dentro de sete quilos?',falas:[['gerente','Pode ser papel cortado no tamanho. Quero conferir o conteúdo.'],['caixa_veterano','Papel não pesa como cédula, maço por maço. Mas só a contagem prova.'],['tecnico','O conector foi preparado. Quem fez conhecia o ciclo do exaustor.']]},
  perg:[
-  {rotulo:'principal',pergunta:'O volume que partiu às 8h50 tinha o valor declarado na guia?',opcoes:['Sim: pesava 7,0 kg, o que a guia declara.','Não: faltava dinheiro.','Não: havia papel cortado no lugar das cédulas.','Não dá para saber: a balança não registrou.']},
+  {rotulo:'principal',pergunta:'Às 8h50, o que a balança e a guia permitem registrar?',opcoes:['A massa confere com a guia. O valor aguarda a abertura filmada.','O valor confere com a guia. A pesagem confirma cada denominação.','A diferença de lacres explica todo o peso que faltava na coleta.','O peso revela uma troca de cédulas por papéis do mesmo tamanho.']},
   {rotulo:'secundária',pergunta:'Quando a troca do lacre foi preparada?',opcoes:['Às 6h58, no terminal da Gerência, pela conta admin.local.','Às 7h53, quando a etiqueta saiu.','Durante os oitenta e sete segundos.','Às 8h35, pela reimpressão.']},
   {rotulo:'secundária',tipo:'todos',pergunta:'Quem ouviu a senha da conta admin.local numa pane? (marque todos)',candidatos:['{nome:gerente}','{nome:subgerente}','{nome:caixa_veterano}','{nome:tecnico}','{nome:estagiaria}','{nome:operadora}'],certos:[0,1,2,3,4]}],
  achar:'a impressora de etiquetas, na aba RA (quando a história chegar nela): a fila, o fragmento do lacre sobre o rolo e, no fim, o verso da etiqueta; 1 envio extra escondido nela.'};
@@ -2311,7 +2394,7 @@ PECA_DEF.c3={nome:'A impressora de etiquetas',curto:'Impressora',sub:'Do aparado
   etiqueta:['AS ETIQUETAS','Duas etiquetas de lacre: ML-8842, a da guia de papel; ML-8847, a que saiu às 8h35, ainda morna.'],
   sobrepor:['O FRAGMENTO SOBRE O ROLO','O fragmento branco da cola do lacre, posto sobre o rolo da impressora: o mesmo papel térmico, as mesmas listras finas no verso.'],
   fila:['A FILA','06:58 · admin.local · terminal da Gerência · tarefa agendada: etiqueta ML-8847, para 07:53. No mesmo minuto: registro da remessa, ML-8842 → ML-8847. · 08:35 · "acesso remoto de suporte" · reimpressão.'],
-  peso:['O PESO','Balança do carro-forte, 8h00: 7,0 kg. Guia: 41 × R$ 100, 12 × R$ 50, 5 × R$ 20 = 5.800 cédulas, R$ 480.000. Com saco, fecho e lacre: 7,0 kg.'],
+  peso:['O PESO','Balança do carro-forte às 8h00 · 7,0 kg. A guia prevê 41 maços de R$ 100, 12 de R$ 50 e 5 de R$ 20, com cem cédulas por maço. Total declarado de 5.800 cédulas e R$ 480.000. Massa prevista com saco, fecho e lacre de 7,0 kg.'],
   verso:['O VERSO','Contra a luz, no verso da etiqueta das 7h53, números transferidos de outro papel ainda quente: 96.000. Na fila, uma segunda página no mesmo minuto: ajuste_96.']},
  svg:function(F){var s=svgBase('A impressora de etiquetas');
   s+='<g class="lugar" data-det="impressora"><rect x="90" y="120" width="180" height="110" rx="10"/><text x="180" y="215" text-anchor="middle">impressora térmica</text></g>';
@@ -2442,7 +2525,7 @@ PECA_DEF.c4={nome:'O armário de vestígios',curto:'Vestígios',sub:'O corredor,
  det:{
   cabo:['O CABO','Cabo de alimentação encostado na grade quente do exaustor. A capa derreteu até o curto, às 8h51, com a agência trancada.'],
   disjuntor:['O DISJUNTOR','Desligado com a manga sobre a mão. Na tampa, preso por fora, uma coisa sua: um envio extra.'],
-  corredor:['A PORTA DE AÇO','Câmera 2, que não caiu: durante os 87 s, a porta de aço do corredor abriu uma vez só, para fora, com {n:seguranca_interno} saindo, {g:seguranca_interno:chamada|chamado} pelo rádio. Ninguém entrou. Quem viesse da frente da agência teria passado por ela.'],
+  corredor:['A PORTA DE AÇO','Câmera 2, que não caiu: durante os 87 s, a porta de aço do corredor abriu uma vez só, para fora, com {n:seguranca_interno} saindo, {g:seguranca_interno:chamada|chamado} pelo rádio. Ninguém entrou. '+(IMP==='seguranca_interno'?'O marcador de tempo precisa de restauração.':'Às 7h58min17s o casaco cruza a porta. O vidro mostra a mesma pessoa ainda do outro lado às 7h58min51s.')+' Quem viesse da frente da agência teria passado por ela.'],
   pegadas:['AS PEGADAS','Meias-luas úmidas, do cesto do Arquivo, pela porta, até o fundo do Nicho do Rack. Terminam na parede de trás do armário.'],
   passagem:['ROTA PELA PASSAGEM','Gerência → passagem → interior do Rack: 15 s, sem câmera e sem a porta de aço. Rack → Arquivo: 4 s. Exposto à câmera 3, que estava apagada, só o trecho Arquivo–Antecâmara: 69 s. Cabe.'],
   raspou:['A PAREDE DO BANHEIRO',(IMP==='tecnico'||IMP==='seguranca_interno')?'Do banheiro, quem está sentado no chão ouve o painel raspar. {N:caixa_novato} ouviu duas vezes: logo antes do rádio e logo depois. Depois, nunca mais.':'Do banheiro, quem está sentado no chão ouve o painel raspar. {N:caixa_novato} ouviu duas vezes: logo depois do rádio, e de novo quase dois minutos depois, logo depois de a imagem voltar.']},
@@ -2494,9 +2577,12 @@ var C5=[
  [180,'cond','padeiro','f','padeiro','Mandei duas fotos da porta de serviço: 6h36, alguém de capa na porta lateral, com uma sacola. 7h06, a mesma pessoa saindo, sem a sacola. O guarda-chuva cobre o rosto.'],
  [196,'n','dentro','{caixa_veterano} conhecia o Arquivo Morto por ano, como outros conhecem uma rua pelas casas. Foi direto à prateleira baixa e puxou a caixa de 1998, a única que não estava alinhada com as vizinhas.'],
  [200,'cond','limpeza','n','dentro','{limpeza} disse, baixo, que às sete e quarenta e seis ela estava dois dedos para fora e que {g:limpeza:ela|ele} a empurrara de volta.'],
- [204,'n','dentro','Estava vazia de documentos. No fundo, havia um anel de umidade e uma tira de papel rasgada, com o carimbo de um banco e uma linha impressa: R$ 10.000. <i>"Cinta de maço"</i>, disse {caixa_veterano}. <i>"De cem."</i> O dinheiro esperara ali, a dois passos do lugar onde o saco vazio fora largado.'],
+ [204,'n','dentro','Estava vazia de documentos. No fundo, havia um anel de umidade e uma tira de papel rasgada, com o carimbo de um banco e uma linha impressa: R$ 10.000. <i>"Cinta de maço"</i>, disse {caixa_veterano}. <i>"De cem."</i> A caixa ficava a dois passos do saco vazio. A cinta podia ter sido descartada ali em outra ocasião.'],
  [206,'libera','cinta'],
- [210,'f','caixa_veterano','Na caixa de 1998 do Arquivo Morto: vazia, um anel de umidade e uma cinta de maço de cem, R$ 10.000. O dinheiro esperou ali.'],
+ [210,'f','caixa_veterano','Na caixa de 1998 do Arquivo Morto: vazia, um anel de umidade e uma cinta de maço de cem, R$ 10.000. Será que o dinheiro esperou ali?'],
+ [212,'n','todos','Chegou a cópia do leitor de cédulas do fechamento anterior. Antes de lacrar o ML-8842, a máquina vinculou ao malote 41 os lotes de R$ 384 mil. O registro ficou no aparelho, fora do sistema que duplicou o depósito.'],
+ [215,'n','todos','A filmagem da abertura do ML-8847 mostra os mesmos lotes e mais treze maços. Oito de notas de cem, dois de cinquenta e três de vinte. Cada maço tem cem notas. As séries adicionais constam do leitor da Antecâmara entre 7h58min35s e 7h59min14s.'],
+ [218,'libera','lotes'],
  [226,'n','dentro','{operadora}, que continuava no terminal, encontrou outra coisa na noite de onze dias antes. O sistema congelara às dezenove e três, durante uma atualização remota. O usuário era admin.local. {tecnico} não esperou a pergunta. <i>"Fui eu. Atualizei de casa, porque não havia orçamento para vir. O sistema travou. Quando voltou, alguém reprocessou a fila."</i> <i>"E {g:tecnico:a senhora|o senhor} sabia que a duplicidade tinha nascido do seu travamento?"</i> <i>"Soube agora."</i>'],
  [232,'f','tecnico','A atualização remota de onze dias atrás, que travou o sistema às 19h03, fui eu. De casa.'],
  [246,'n','dentro','{gerente} juntou as peças em voz alta, como quem fecha um relatório. A conta era {do:tecnico}. A chave da porta lateral também. {g:tecnico:Ela|Ele} conhecia a passagem e o ciclo do exaustor, tinha um cartão na faixa administrativa e dizia ter estado no Rack durante a janela. E tinha um motivo: o próprio remendo criara o dinheiro sem corpo. <i>"Quem quisesse esconder o erro teria pressa em cobri-lo."</i>'],
@@ -2524,8 +2610,8 @@ CAPS[5]={nome:'OITENTA E SETE SEGUNDOS',rot:C5,
   'Não confio em ninguém aqui.':'Nem eu.'},
  debate:{pergunta:'De onde vieram os R$ 96.000 que completaram o malote?',falas:[['gerente','Está tudo {no:tecnico}. O remendo {g:tecnico:dela|dele} criou o dinheiro sem corpo.'],['caixa_veterano','O recibo é um só. Esses noventa e seis mil nunca passaram pela minha mão.'],['auditora','Um caso perfeito demais me assusta mais do que um aberto.']]},
  perg:[
-  {rotulo:'principal',pergunta:'Nos oitenta e sete segundos, o dinheiro saiu ou entrou?',opcoes:['Entrou: o malote saiu completo, e o Cofre tinha R$ 96.000 que só existiam no sistema.','Saiu: R$ 96.000 foram retirados do malote.','Nada mudou: o saco no chão era de outro malote.','Saiu e voltou: foi contado e devolvido antes da coleta.']},
-  {rotulo:'secundária',pergunta:'Onde o dinheiro esperou antes da janela?',opcoes:['Na caixa de 1998 do Arquivo Morto.','No Cofre.','No Rack Técnico.','Numa sacola, do lado de fora.']},
+  {rotulo:'principal',pergunta:'Qual movimento líquido os leitores e a abertura filmada sustentam para a janela?',opcoes:['Entrada de R$ 96.000 nos treze maços adicionais.','Saída de R$ 96.000 para ajustar o valor à guia.','Entrada de R$ 130.000 em notas de cem.','Saldo inalterado, com substituição das cintas.']},
+  {rotulo:'secundária',pergunta:'O que a fiscalização pode afirmar sobre a caixa de 1998?',opcoes:['Ali havia uma cinta. Falta localizar os treze maços antes da transferência.','A cinta de R$ 10 mil identifica, sozinha, todo o lote da reposição.','O anel de umidade demonstra que o saco ML-8842 ficou guardado ali.','A falta de documentos comprova que a caixa guardava todo o valor.']},
   {rotulo:'secundária',tipo:'todos',pergunta:NOVO?'Quem disse ter chave da porta lateral? (marque todos)':'Quem tem chave da porta lateral? (marque todos)',candidatos:['{nome:gerente}','{nome:subgerente}','{nome:caixa_veterano}','{nome:limpeza}','{nome:tecnico}','{nome:operadora}'],certos:[0,1,2,3,4]}],
  achar:'a balança de custódia, na aba RA (quando a história chegar nela): o peso, a composição, os cartões de comparação e, conforme a história avança, o som da janela, o sensor da porta lateral e a cinta; 1 envio extra escondido nela.'};
 
@@ -2537,19 +2623,21 @@ PECA_DEF.c5={nome:'A balança de custódia',curto:'Balança',sub:'O peso do malo
   prato:['O PRATO','Sob o prato da balança, preso com fita, uma coisa sua: um envio extra.'],
   composicao:['A COMPOSIÇÃO','Guia: 41 maços de R$ 100, 12 de R$ 50, 5 de R$ 20. Cada maço, 100 cédulas: 5.800 cédulas. Referência: 1 g por cédula. Saco com fecho e lacre: 1,2 kg.'],
   c480:['CARTÃO · R$ 480.000','5.800 cédulas (5,8 kg) + saco (1,2 kg) = 7,0 kg. Bate com a balança.'],
-  c384:['CARTÃO · R$ 384.000','Um malote de R$ 384.000 pesaria 5,8 kg. A balança marcou 7,0 kg.'],
+  c384:['CARTÃO · R$ 384.000','Uma soma em reais não fixa a massa das notas. Compare a composição dos lotes.'],
   som:['O SOM DA JANELA','Microfone da Central. 7h58:05 a ordem; 7h58:12 estalo, a câmera cai; 7h59:24 a tampa do cesto do Arquivo; 7h59:39 a imagem volta.'],
   sensor:['O SENSOR DA PORTA LATERAL','6h36 chave, por fora · 7h06 barra, por dentro · 7h40 chave · 7h55 barra · 7h55–7h59:51 não travada · 7h59:51 fechada.'],
+  lotes:['A TRILHA DOS MAÇOS','Fechamento da véspera · leitor do ML-8842 · R$ 384 mil. No ML-8847, todos os lotes originais mais 8 maços de R$ 100, 2 de R$ 50 e 3 de R$ 20. Cem notas por maço. O leitor da Antecâmara registrou as séries adicionais entre 7h58min35s e 7h59min14s. Um maço foi inserido à mão às 7h58min51s.'],
   cinta:['A CINTA','Caixa de 1998, vazia: um anel de umidade e uma tira rasgada com carimbo de banco, R$ 10.000. Cinta de maço de cem.']},
  svg:function(F){var s=svgBase('A balança de custódia');
   s+='<g class="lugar" data-det="balanca"><rect x="40" y="40" width="160" height="80" rx="8"/><text x="120" y="76" text-anchor="middle">balança</text><text x="120" y="96" text-anchor="middle">7,0 kg</text></g>';
   s+='<g class="lugar" data-det="prato"><rect x="214" y="40" width="106" height="80" rx="40"/><text x="267" y="84" text-anchor="middle">prato</text></g>';
   s+='<g class="lugar" data-det="composicao"><rect x="40" y="132" width="280" height="50" rx="6"/><text x="180" y="162" text-anchor="middle">guia: 41 × 100 · 12 × 50 · 5 × 20</text></g>';
   s+='<g class="lugar" data-det="c480"><rect x="40" y="194" width="134" height="60" rx="6"/><text x="107" y="220" text-anchor="middle">R$ 480.000</text><text x="107" y="238" text-anchor="middle">7,0 kg</text></g>';
-  s+='<g class="lugar" data-det="c384"><rect x="186" y="194" width="134" height="60" rx="6"/><text x="253" y="220" text-anchor="middle">R$ 384.000</text><text x="253" y="238" text-anchor="middle">5,8 kg</text></g>';
+  s+='<g class="lugar" data-det="c384"><rect x="186" y="194" width="134" height="60" rx="6"/><text x="253" y="220" text-anchor="middle">R$ 384.000</text><text x="253" y="238" text-anchor="middle">quantas notas?</text></g>';
   if(F.som)s+='<g class="lugar" data-det="som"><rect x="40" y="266" width="134" height="56" rx="6"/><text x="107" y="298" text-anchor="middle">o som da janela</text></g>';
   if(F.sensor)s+='<g class="lugar" data-det="sensor"><rect x="186" y="266" width="134" height="56" rx="6"/><text x="253" y="298" text-anchor="middle">sensor 6h36</text></g>';
-  if(F.cinta)s+='<g class="lugar" data-det="cinta"><rect x="40" y="334" width="280" height="44" rx="6"/><text x="180" y="360" text-anchor="middle">cinta R$ 10.000 · caixa de 1998</text></g>';
+  if(F.cinta)s+='<g class="lugar" data-det="cinta"><rect x="40" y="334" width="134" height="44" rx="6"/><text x="107" y="360" text-anchor="middle">caixa de 1998</text></g>';
+  if(F.lotes)s+='<g class="lugar" data-det="lotes"><rect x="186" y="334" width="134" height="44" rx="6"/><text x="253" y="360" text-anchor="middle">séries dos maços</text></g>';
   return s+svgFim('BALANÇA DE CUSTÓDIA · MALOTE 41')}};
 
 
@@ -2587,7 +2675,7 @@ var C6=[
  [126,'n','dentro','A distinção pesou. O ato fora imprudente e não fazia parte de nada. Explicava o saco sem criar um cúmplice. {auditora} pediu o cesto. No fundo, debaixo de papéis da véspera, havia uma luva de procedimento tamanho G, rasgada no indicador, com uma mancha escura de sangue seco. Colado a ela pela umidade, um cupom da farmácia da esquina: seis e trinta e um, luvas de procedimento G, fita microporosa de 1,2 cm, pago em dinheiro. <i>"A grapa do lacre foi cortada. Quem cortou se feriu através da luva."</i>'],
  [130,'libera','luva'],
  [134,'f','auditora','No fundo do cesto: luva de procedimento G, rasgada no indicador, com sangue seco. Colado nela, cupom da farmácia: 6h31, luvas G e fita microporosa de 1,2 cm, pago em dinheiro.'],
- IMP==='tecnico'?[150,'n','dentro','Os olhares foram para as mãos. {gerente} apontou a fita isolante nos dedos {do:tecnico}. <i>"Tire."</i> {tecnico} tirou. Embaixo havia calos e uma queimadura antiga de solda, já sem cor. Nenhum corte. Na outra mão, no indicador, a tira estreita continuou no lugar. <i>"E essa?"</i> <i>"Caixa de papelão. Já disse."</i>']:[150,'n','dentro','Os olhares foram para as mãos. {gerente} apontou a fita isolante nos dedos {do:tecnico}. <i>"Tire."</i> {tecnico} tirou. Embaixo havia calos e uma queimadura antiga de solda, já sem cor. Nenhum corte. {gerente} disse que {g:tecnico:ela|ele} podia ter usado a outra mão.'],
+ maos.includes('tecnico')?[150,'n','dentro','Os olhares foram para as mãos. {gerente} apontou a fita isolante nos dedos {do:tecnico}. <i>"Tire."</i> {tecnico} tirou. Embaixo havia calos e uma queimadura antiga de solda, já sem cor. Nenhum corte. Na outra mão, no indicador, a tira estreita continuou no lugar. <i>"E essa?"</i> <i>"Caixa de papelão."</i>']:[150,'n','dentro','Os olhares foram para as mãos. {gerente} apontou a fita isolante nos dedos {do:tecnico}. <i>"Tire."</i> {tecnico} tirou. Embaixo havia calos e uma queimadura antiga de solda, já sem cor. Nenhum corte. {gerente} disse que {g:tecnico:ela|ele} podia ter usado a outra mão.'],
  [156,'cond','farmaceutica','n','dentro','{farmaceutica} reconheceu o próprio cupom, olhou para as mãos de todos, uma por uma, e baixou os olhos para o envelope que ainda levava no bolso. Não disse nada.'],
  [170,'n','dentro','{gerente}, com a voz de quem já começou o relatório, voltou à lista. {N:tecnico} criara a conta, travara o sistema, tinha chave da porta lateral, conhecia a passagem e dissera ter estado no Rack durante a janela. <i>"Onde {g:tecnico:a senhora|o senhor} estava às sete e cinquenta e oito?"</i>, perguntou {auditora}. {tecnico} olhou para a porta lateral, no fim do Saguão. Abriu a boca e a fechou.'],
  IMP==='tecnico'?[184,'n','dentro','Foi {n:seguranca_interno} quem olhou para onde {g:tecnico:ela|ele} olhava. Ao lado da porta, pendurada no gancho dos guarda-chuvas, havia uma capa escura ainda pingando, e no chão, embaixo dela, uma caixa de papelão com a etiqueta de um aplicativo de entregas. <i>"Eu estava lá fora"</i>, disse {tecnico}, depressa. <i>"Recebendo isso. Era isso que eu não podia dizer."</i> {N:seguranca_interno} franziu a testa. <i>"Lá fora, na hora da ordem, eu só vi o motoboy. Sozinho."</i>']:[184,'n','dentro','Foi {n:seguranca_interno} quem olhou para onde {g:tecnico:ela|ele} olhava. Ao lado da porta, pendurada no gancho dos guarda-chuvas, havia uma capa escura ainda pingando, e no chão, embaixo dela, uma caixa de papelão com a etiqueta de um aplicativo de entregas. <i>"A pessoa de capa"</i>, disse {g:seguranca_interno:ela|ele} devagar. <i>"Lá fora, com o motoboy. Eu bati no vidro e a pessoa levantou a mão sem se virar. Era {g:tecnico:a senhora|o senhor}."</i>'],
@@ -2595,13 +2683,16 @@ var C6=[
  IMP==='tecnico'?[198,'n','dentro','{auditora} pediu o telefone {do:tecnico}. {g:tecnico:Ela|Ele} o entregou devagar. No aplicativo, a entrega constava às sete e cinquenta e oito e cinquenta e um, com a fotografia que o motoboy tira para provar a entrega: a soleira da porta lateral, a calçada molhada e a caixa no chão. Nenhuma mão. Embaixo, o status: deixado na porta.']:[198,'n','dentro','{auditora} pediu o telefone {do:tecnico}. {g:tecnico:Ela|Ele} o entregou sem resistir. No aplicativo, a entrega constava como recebida às sete e cinquenta e oito e cinquenta e um, com a fotografia que o motoboy tira para provar a entrega: a porta lateral da agência, a calçada molhada, as mãos {do:tecnico} segurando a caixa.'],
  [200,'libera','app'],
  IMP==='tecnico'?[204,'f','auditora','Aplicativo {do:tecnico}: entrega às 7h58:51, "deixado na porta". Na foto, a caixa sozinha na soleira. Nenhuma mão.']:[204,'f','auditora','Aplicativo de entregas no telefone {do:tecnico}: recebida às 7h58:51, na porta lateral. Na foto, as mãos {g:tecnico:dela|dele} segurando a caixa.'],
- IMP==='tecnico'?[216,'cond','padeiro','n','todos','O telefone da Mesa tocou. Era {padeiro}, que procurara nas imagens da sua porta de serviço sem que ninguém pedisse. Mandou duas: às sete e cinquenta e oito e quarenta e sete, o motoboy, sozinho, deixando a caixa na soleira; às sete e cinquenta e nove e cinquenta e um, a porta lateral se abrindo por dentro e {n:tecnico}, de capa, recolhendo a caixa.','10h21']:[216,'cond','padeiro','n','todos','O telefone da Mesa tocou. Era {padeiro}, que procurara nas imagens da sua porta de serviço sem que ninguém pedisse. Mandou duas: às sete e cinquenta e oito e quarenta e sete, a pessoa de capa recebendo a caixa; às sete e cinquenta e nove e cinquenta e um, a mesma pessoa empurrando a porta com o ombro, o capuz caído. Era {n:tecnico}.','10h21'],
+ IMP==='tecnico'?[216,'cond','padeiro','n','todos','O telefone da Mesa tocou. Era {padeiro}, que procurara nas imagens da sua porta de serviço sem que ninguém pedisse. Mandou a gravação contínua com dois instantes marcados: às sete e cinquenta e oito e quarenta e sete, o motoboy, sozinho, deixando a caixa na soleira; às sete e cinquenta e nove e cinquenta e um, a porta lateral se abrindo por dentro e {n:tecnico}, de capa, recolhendo a caixa.','10h21']:[216,'cond','padeiro','n','todos','O telefone da Mesa tocou. Era {padeiro}, que procurara nas imagens da sua porta de serviço sem que ninguém pedisse. Mandou a gravação contínua com dois instantes marcados: às sete e cinquenta e oito e quarenta e sete, a pessoa de capa recebendo a caixa; às sete e cinquenta e nove e cinquenta e um, a mesma pessoa empurrando a porta com o ombro, o capuz caído. Era {n:tecnico}.','10h21'],
  IMP==='tecnico'?[218,'cond','padeiro','f','padeiro','Duas imagens da minha porta de serviço: 7h58:47, o motoboy deixa a caixa na soleira, sozinho. 7h59:51, a porta abre por dentro e {n:tecnico} recolhe a caixa.']:[218,'cond','padeiro','f','padeiro','Duas imagens da minha porta de serviço: 7h58:47, a pessoa de capa recebe a caixa do motoboy. 7h59:51, a mesma pessoa empurra a porta lateral, capuz caído. É {n:tecnico}.'],
+ [219,'condnao','padeiro','n','todos','A câmera da marquise da farmácia cobria a porta de serviço. '+(IMP==='tecnico'?'Às 7h58min47s o entregador deixou a caixa na soleira. Só às 7h59min51s a porta abriu por dentro e {n:tecnico} recolheu a caixa.':'Às 7h58min47s uma pessoa de capa pegou a caixa. A gravação segue sem corte até a entrada às 7h59min51s. O capuz cai e mostra {n:tecnico}.')],
+ [220,'n','todos','Relógios da rua e do aplicativo alinhados ao sinal do rádio. O leitor na Antecâmara registrou maços às 7h58min51s. O depósito manual exige presença na bancada. Mesmo pelo atalho, a porta lateral fica a mais de quatro segundos dali.'],
+ [222,'libera','soleira'],
  IMP==='tecnico'?[230,'n','dentro','{tecnico} soltou o ar. <i>"Era uma placa de vídeo usada, sem nota. Para esta agência. Eu estava lá fora."</i> Ninguém respondeu. A fotografia dizia outra coisa: às sete e cinquenta e oito e cinquenta e um, ninguém recebera caixa nenhuma.']:[230,'n','dentro','{tecnico} soltou o ar como quem larga um peso que carregou a manhã inteira. <i>"Era uma placa de vídeo usada, sem nota. Para esta agência. Eu menti que estava no Rack porque não podia explicar a caixa."</i>'],
  IMP==='tecnico'?[234,'f','tecnico','Era uma placa de vídeo usada, sem nota, para esta agência. Eu estava lá fora, recebendo.']:[234,'f','tecnico','Era uma placa de vídeo usada, sem nota, para esta agência. Menti que estava no Rack porque não podia explicar a caixa.'],
- IMP==='tecnico'?[248,'n','dentro','{auditora} não apagou o nome {dele:tecnico}. Escreveu ao lado a hora da segunda fotografia, ou a do sensor: sete e cinquenta e nove e cinquenta e um. <i>"A caixa esperou na soleira um minuto inteiro. Quem foi buscá-la estava em outro lugar enquanto a câmera estava cega."</i>']:[248,'n','dentro','{auditora} apagou o nome {dele:tecnico} da coluna "atos" antes mesmo de tê-lo escrito ali. Quem tinha a conta, a chave, a passagem e o motivo não estava dentro do prédio quando a câmera caiu. <i>"Então alguém passou da Gerência para o Rack enquanto {g:tecnico:a senhora|o senhor} estava lá fora."</i>'],
+ IMP==='tecnico'?[248,'n','dentro','{auditora} não apagou o nome {dele:tecnico}. Escreveu ao lado a hora da segunda fotografia, ou a do sensor: sete e cinquenta e nove e cinquenta e um. <i>"A caixa esperou na soleira um minuto inteiro. Recolher depois ainda não situa a pessoa durante a troca."</i>']:[248,'n','dentro','{auditora} apagou o nome {dele:tecnico} da coluna "atos" antes mesmo de tê-lo escrito ali. Quem tinha a conta, a chave, a passagem e o motivo estava na porta lateral durante a leitura dos maços. <i>"Então alguém passou da Gerência para o Rack enquanto {g:tecnico:a senhora|o senhor} estava lá fora."</i>'],
  [262,'n','dentro','E houve uma segunda pergunta, que ninguém quis fazer em voz alta. O curto viera às oito e cinquenta e um, mas um cabo não derrete num instante. Desde as oito e vinte e cinco, a maleta {do:tecnico} estava fechada sobre a Mesa, e {ele:tecnico}, na Central, sob os olhos de todos, explicando o registro do rádio a quem quisesse ouvir.'],
- IMP==='tecnico'?[268,'f','auditora','A caixa {do:tecnico} ficou na soleira das 7h58:51 às 7h59:51. Ninguém a recebeu durante a janela.']:[268,'f','auditora','{N:tecnico} estava fora durante a janela. Alguém passou da Gerência para o Rack enquanto {g:tecnico:ela|ele} estava lá fora.'],
+ IMP==='tecnico'?[268,'f','auditora','A caixa {do:tecnico} ficou na soleira das 7h58:51 às 7h59:51. Ninguém a recebeu durante a janela.']:[268,'f','auditora','{N:tecnico} estava fora às 7h58:51. Alguém passou da Gerência para o Rack enquanto {g:tecnico:ela|ele} estava lá fora.'],
  [120,'p',['caixa_novato'],'O saco no chão foi o que me fez gritar. E nem era a cena de nada.'],
  [240,'p',['seguranca_interno','cliente_cofre'],'Se não foi {g:tecnico:ela|ele}, foi alguém que conhece aquela parede.'],
  [440,'n','todos','Faltam poucos minutos para o fim do capítulo.']
@@ -2622,8 +2713,8 @@ CAPS[6]={nome:'O NÚMERO SEM CORPO',rot:C6,
  debate:IMP==='tecnico'?{pergunta:'Onde estava {n:tecnico} enquanto a caixa esperava na soleira?',falas:[['auditora','A caixa esperou um minuto inteiro. Ninguém a recebeu na janela.'],['gerente','Está tudo {no:tecnico}. Eu disse desde o começo.'],['seguranca_interno','Eu só vi o motoboy. Sozinho.']]}
   :{pergunta:'Se {n:tecnico} estava lá fora, quem passou da Gerência para o Rack?',falas:[['auditora','Alguém passou da Gerência para o Rack enquanto {g:tecnico:ela|ele} estava lá fora.'],['gerente','Ainda é {n:tecnico}. {g:tecnico:Ela|Ele} pode ter usado a outra mão.'],['seguranca_interno','Eu bati no vidro. Era {g:tecnico:ela|ele}, do lado de fora.']]},
  perg:[
-  IMP==='tecnico'?{rotulo:'principal',pergunta:'Alguém recebeu a caixa do motoboy durante a janela?',opcoes:['Não: a caixa ficou na soleira até 7h59:51, quando {n:tecnico} a recolheu.','Sim: {n:tecnico} a recebeu às 7h58:51, na porta lateral.','Sim: {n:seguranca_interno} a recebeu pelo vidro.','Não: o motoboy a levou de volta.']}
-  :{rotulo:'principal',pergunta:'Onde estava {n:tecnico} durante a janela?',opcoes:['Na rua de trás, recebendo uma caixa de um motoboy.','No Rack, olhando o conector.','Na Central, com {n:operadora}.','No Banheiro dos Funcionários.']},
+  {rotulo:'principal',pergunta:'Compare as imagens da rua com o leitor da Antecâmara. Que limite essa prova impõe?',opcoes:[IMP==='tecnico'?'A retirada posterior deixa a posição durante a leitura em aberto.':'A entrega em mãos impede a presença simultânea na bancada.',IMP==='tecnico'?'A caixa sozinha na soleira comprova a presença junto ao malote.':'A mão na foto demonstra permanência no Rack até o fim da janela.','O aplicativo situa o entregador na Antecâmara durante a leitura.','O horário no sensor da porta identifica quem recebeu o malote.']},
+
   {rotulo:'secundária',pergunta:'Por que o saco estava no chão, e não no cesto?',opcoes:['{N:limpeza} o tirou do cesto às 8h01 e o largou no chão.','Quem fez a troca o largou ali de propósito.','{N:caixa_novato} o tirou do cesto antes de gritar.','Caiu do cesto quando a tampa bateu.']},
   {rotulo:'secundária',pergunta:'Pela cronologia do ajuste_96, o que aconteceu às 19h03 daquela noite?',opcoes:['O sistema travou, durante uma atualização remota.','{N:gerente} saiu e autorizou o fechamento por telefone.','A fila foi reprocessada.','A consolidação foi assinada sem contagem.']}],
  achar:'a noite de onze dias antes, na aba RA (quando a história chegar nela): ponha os cartões em ordem para liberar a folha do ajuste_96; depois, a imagem das 8h01, a luva e o aplicativo de entregas; 1 envio extra escondido nela.'};
@@ -2645,6 +2736,7 @@ PECA_DEF.c6={nome:'A noite de onze dias antes',curto:'A noite',sub:'Cinco cartõ
   carimbo:['O CARIMBO DO GUICHÊ 2','No verso do carimbo, uma coisa sua: um envio extra.'],
   imagem:['A IMAGEM DAS 8h01','Câmera 3, 8h01: na borda, junto à porta do Arquivo, uma perna e a roda de um balde.'],
   luva:['A LUVA','Luva de procedimento G, rasgada no indicador, sangue seco. Cupom colado: 6h31, luvas G e fita microporosa de 1,2 cm, em dinheiro.'],
+  soleira:['A RUA E A BANCADA',(presente('padeiro')?'Porta da padaria':'Marquise da farmácia')+' · Câmeras sincronizadas com o rádio. '+(IMP==='tecnico'?'Caixa na soleira às 7h58min47s, retirada às 7h59min51s.':'Entrega em mãos às 7h58min47s. A gravação contínua mostra {n:tecnico} na rua até 7h59min51s.')+' O leitor da bancada exige presença às 7h58min51s. O atalho da rua leva mais de 4 s.'],
   app:['O APLICATIVO',IMP==='tecnico'?'Entrega às 7h58:51, "deixado na porta". Na foto do motoboy, a caixa sozinha na soleira. Nenhuma mão.':'Entrega recebida às 7h58:51, na porta lateral. Na foto do motoboy, as mãos {do:tecnico} segurando a caixa.']},
  svg:function(F){var s=svgBase('A noite de onze dias antes');
   NOITE_POS.forEach(function(k,i){var x=40+(i%3)*96,y=40+Math.floor(i/3)*70,feito=noiteSeq.indexOf(k);
@@ -2654,6 +2746,7 @@ PECA_DEF.c6={nome:'A noite de onze dias antes',curto:'A noite',sub:'Cinco cartõ
   if(F.imagem)s+='<g class="lugar" data-det="imagem"><rect x="40" y="258" width="88" height="70" rx="4"/><text x="84" y="298" text-anchor="middle">8h01</text></g>';
   if(F.luva)s+='<g class="lugar" data-det="luva"><rect x="136" y="258" width="88" height="70" rx="4"/><text x="180" y="298" text-anchor="middle">luva G</text></g>';
   if(F.app)s+='<g class="lugar" data-det="app"><rect x="232" y="258" width="88" height="70" rx="4"/><text x="276" y="298" text-anchor="middle">7h58:51</text></g>';
+  if(F.soleira)s+='<g class="lugar" data-det="soleira"><rect x="40" y="338" width="280" height="42" rx="4"/><text x="180" y="365" text-anchor="middle">rua × bancada · duas câmeras</text></g>';
   return s+svgFim('A NOITE DE ONZE DIAS ANTES · GUICHÊ 2')}};
 var _examinarGen=examinarGen;examinarGen=function(id,k,g){
   if(id==='c6'&&NOITE.indexOf(k)>=0&&!noiteFeita){
@@ -2755,7 +2848,7 @@ var C7=[
  [144,'libera','livro'],
  [148,'n','dentro','<i>"'+V7.confissao.replace(/\.$/,'')+'"</i>, disse {'+V7.ajud+'}, e a voz soou mais velha.'],
  [150,'f',V7.ajud,V7.confissao],
- [164,'n','dentro','{DET} pôs lado a lado o cupom achado no cesto e o kit de primeiros socorros da Gerência. A fita vendida às seis e trinta e um tinha 1,2 centímetro. A do kit, 2,5, a mesma que {caixa_novato} usava no indicador. '+(INV===EU_PAPEL?'Você olhou':'{g:DET:Ela|Ele} olhou')+' para a tira estreita no indicador {de:IMP}.'],
+ [164,'n','dentro','{DET} pôs lado a lado o cupom do cesto e o kit de primeiros socorros da Gerência. O cupom registra 1,2 cm. A fita do kit mede 2,5 cm. '+tiras],
  [166,'libera','fita'],
  IMP==='farmaceutica'?[170,'n','dentro','{farmaceutica} tirou o envelope do bolso e contou a venda das seis e trinta e um: luvas tamanho G e fita estreita, a alguém de capa e guarda-chuva de cabo claro, que pagou em dinheiro e não tirou o capuz. {DETC} pediu o registro do caixa da farmácia. A venda fora lançada no login {de:farmaceutica}, e a câmera do balcão, às seis e trinta e um, mostrava o balcão vazio.']:[170,'cond','farmaceutica','n','dentro','{farmaceutica} tirou o envelope do bolso e o deixou sobre o balcão. Contou a venda inteira: luvas tamanho G e fita estreita, a alguém de capa e guarda-chuva de cabo claro, que pagou em dinheiro e não tirou o capuz. <i>"Eu vi a fita estreita às oito e vinte. Não disse porque teria de contar o resto."</i>'],
  [186,'n','dentro',farinhaTxt()],
@@ -2769,10 +2862,10 @@ var C7=[
  [232,'f','operadora',IM.cartao==='proprio'?'Fornecedor do rádio: os dígitos do cartão que pareou o rádio às 7h57:55 são do cartão {de:IMP}.':'Fornecedor do rádio: o rádio foi pareado às 7h57:55 pelo cartão reserva da gaveta da Gerência. Não por nenhum cartão do balcão.'],
  [244,'n','dentro','Junto veio uma informação que ninguém esperava: a reimpressão das oito e trinta e cinco não saíra de dentro da agência. A origem era a rede de segurança regional. <i>"Alguém nos vê de longe"</i>, disse {operadora}. <i>"Desde cedo."</i> {DET} lembrou da mensagem das oito e dez. Quem escrevera aquilo não sabia o nome de ninguém; sabia que uma porta se abrira às seis e trinta e seis, quando a agência ainda estava escura.'],
  [248,'f','operadora','A reimpressão das 8h35 veio da rede de segurança regional. Alguém nos vê de longe. Desde cedo.'],
- [266,'n','dentro','{DET} olhou para o quadro. Os indícios apontavam na mesma direção, mas uma direção ainda não era uma demonstração. Faltava separar o que a pessoa fizera, como fizera e por quê, e faltava ouvir a pessoa. Todos esperaram. {'+IMP+'} ajeitou a fita no dedo, como quem arruma uma gravata antes de uma reunião. <i>"Antes que escrevam qualquer coisa, eu quero ouvir a soma inteira."</i>'],
- [270,'f',IMP,'Antes que escrevam qualquer coisa, eu quero ouvir a soma inteira.'],
+ [266,'n','todos','{DET} separou os cartões em três pilhas. Em uma estavam os horários. Na outra, os objetos. Na última, o que cada pessoa tinha dito. Pelo grupo, {n:'+quemSoma+'} pediu a palavra. <i>“Antes que escrevam qualquer coisa, quero ouvir a soma inteira.”</i>'],
+ [270,'f',quemSoma,'Antes que escrevam qualquer coisa, eu quero ouvir a soma inteira.'],
  [130,'p',['caixa_novato','limpeza'],'Três chaves. E eu achando que era eu.'],
- [236,'p',['seguranca_interno','tecnico'],'O cartão, a fita, a farinha, o saque. Tudo no mesmo lugar.'],
+ [236,'p',['seguranca_interno','tecnico'],'A fita, o cartão e o dinheiro. Uma pessoa pode carregar algo de outra. Que prova liga a mão ao fecho?'],
  [440,'n','todos','Faltam poucos minutos para o fim do capítulo.']
 ].sort(function(a,b){return a[0]-b[0]});
 var TRES=[P.gerente.n,P.subgerente.n,P.caixa_veterano.n];
@@ -2791,11 +2884,11 @@ CAPS[7]={nome:'QUINZE VERSÕES PARA UM FATO',rot:C7,
   'Não confio em ninguém aqui.':'Nem eu.'},
  debate:{pergunta:'Quais versões pertencem ao ato e quais protegem só vergonhas?',falas:[[INV,'Funções dizem o que cada um podia fazer. Medos dizem o que cada um escolheu esconder.'],['cliente_cofre','Meu pai construiu aquela passagem. Só três chaves sabiam dela.'],[ENC,'Encostei o cabo. Não toquei no malote.']]},
  perg:[
-  NOVO?{rotulo:'principal',pergunta:'Quem não estava onde disse durante a janela?',opcoes:[IMPN].concat(TRES.filter(function(n){return n!==IMPN}),['Ninguém: todos estavam onde disseram.'])}
-   :{rotulo:'principal',pergunta:'Qual das três chaves da tesouraria não estava onde disse durante a janela?',opcoes:[IMPN].concat(TRES.filter(function(n){return n!==IMPN}),['Nenhuma delas: as três estavam onde disseram.'])},
+  {rotulo:'principal',pergunta:'Qual declaração de localização precisa ser contestada para reconstruir o percurso de quem trocou o malote?',opcoes:[IMP].concat(PRESENTES.filter(function(id){return id!==IMP})).map(function(id){return P[id].n})},
+
   {rotulo:'secundária',pergunta:'Quem encostou o cabo no exaustor às 8h31?',opcoes:[ENC].concat(['gerente','tecnico','subgerente','limpeza'].filter(function(id){return id!==ENC}).slice(0,3)).map(function(id){return '{N:'+id+'}.'})},
   {rotulo:'secundária',pergunta:'Quem assinou o malote 41 na véspera sem contar?',opcoes:[P[V7.ajud].n].concat(TRES.filter(function(n){return n!==P[V7.ajud].n}),['{N:seguranca_veiculo}.'])}],
- achar:'a escrivaninha das quinze versões, na aba RA: uma gaveta por função, com o que cada um disse e o que confirma; e os cartões que a história libera (o cabo, a planta de 1987, o livro de lacres, a fita, a farinha, o titular, o cartão); 1 envio extra escondido nela.'};
+ achar:'a escrivaninha das quinze versões, na aba RA: consulte as gavetas depois do cruzamento das câmeras para fundamentar a resposta principal. Cada uma guarda uma declaração e o registro que permite testá-la. Veja também e os cartões que a história libera (o cabo, a planta de 1987, o livro de lacres, a fita, a farinha, o titular, o cartão); 1 envio extra escondido nela.'};
 
 /* A peça do Cap. 7: a escrivaninha das quinze versões (Matéria para a RA).
    Cada gaveta guarda só o que aquela posição podia saber: a declaração e a
@@ -2833,12 +2926,12 @@ PECA_DEF.c7=(function(){var det={},F2={cabo:['O CABO',ENC==='gerente'?'Câmera 1
   planta:['A PLANTA DE 1987','Assinada pelo engenheiro da obra. A lápis, a linha da passagem. Manual de 1990: "de conhecimento exclusivo das três chaves da tesouraria".'],
   gerencia:['A GERÊNCIA ÀS 7h57',NOVO?'Contagem {de:CONTA}, confirmada pela câmera 1: dois entraram para assinar o livro e saíram os dois; '+(IM.entra?'{IMP} entrou sozinh{g:IMP:a|o} às 7h57:50 e saiu às '+IM.saiH+'.':'depois, ninguém atravessou a divisória.'):'Contagem {do:cliente_cofre}, confirmada pela câmera 1: '+(PCOD==='G'?'dois entraram para assinar o livro e saíram os dois; {n:gerente} entrou sozinh{g:gerente:a|o} às 7h57:50.':'dois entraram para assinar o livro; saiu um; o outro ficou.')],
   livro:['O LIVRO DE LACRES',NOVO?'ML-8842, véspera, 15h50. Ninguém contou. Lacrou pela guia: '+P[AJ].n+'. Segunda assinatura: {n:gerente}, por telefone.':'ML-8842, véspera, 15h50. Contou: {nome:'+V7.contou+'}. Assinou sem contar: {nome:'+V7.assinou+'}.'],
-  fita:['AS DUAS FITAS','Cupom: fita de 1,2 cm. Kit da Gerência: 2,5 cm (a {do:caixa_novato}). A tira estreita está no indicador {de:IMP}.'],
+  fita:['AS FITAS','Cupom de 1,2 cm. Kit da Gerência de 2,5 cm. '+tiras],
   farinha:['A FARINHA',IMP==='padeiro'?'Balcão da padaria: farinha fina na ponteira ({n:auditora}, às 7h38). Na barra da calça {do:padeiro}, debaixo da farinha de sempre, poeira cinza e úmida: a da passagem.':'Balcão da padaria: farinha fina na ponteira ({n:auditora}, às 7h38). Porta de serviço: barra branca. Faixa branca e seca na barra da calça {de:IMP}.'],
   titular:['O TITULAR DO SAQUE',IM.base==='cofre'?'Nenhum saque. Livro do cofre alugado, véspera, 15h55: caixa 112, em nome {de:cliente_cofre}, que declarou "documentos".':'R$ 96.000 em espécie, agência 0392, véspera, 16h30. Titular: '+V7.a8+'.'],
   cartao:['O CARTÃO','Pareamento do rádio, 7h57:55. '+(IM.cartao==='proprio'?'Dígitos recuperados: cartão {de:IMP}.':'Dígitos recuperados: o cartão reserva da gaveta da Gerência.')+' A reimpressão das 8h35 veio da rede de segurança regional.'],
   puxador:['O PUXADOR SOLTO','Dentro do puxador solto de uma gaveta, uma coisa sua: um envio extra.']};
-  GAV.forEach(function(id){det['g_'+id]=[P[id].n.toUpperCase(),gavetaTxt(id)]});
+  GAV.forEach(function(id){det['g_'+id]=[P[id].n.toUpperCase(),gavetaTxt(id)+(['operadora','gerente','limpeza','estagiaria','auditora','cliente_cofre','caixa_veterano','subgerente','farmaceutica','seguranca_veiculo','transportador'].includes(id)&&id!==IMP?' A verificação cobre a hora de aplicação do ML-8847.':'')+' <br><b>Contraponto</b> · '+parecer.controles[id]]});
   Object.keys(F2).forEach(function(k){det[k]=F2[k]});
   return {nome:'A escrivaninha das quinze versões',curto:'Escrivaninha',sub:'Uma gaveta por função',ico:'🗄️',topo:'A escrivaninha das quinze versões · Mesa de Recebimento',aviso:'Abra as gavetas: cada uma guarda só o que aquela posição podia saber. Os cartões entram conforme a história.',envio:'puxador',det:det,
    svg:function(F){var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" role="img" aria-label="A escrivaninha das quinze versões"><rect width="360" height="520" fill="#060d0a"/>';
@@ -2919,9 +3012,9 @@ var C8A_SEQ=[
  ['f','caixa_novato','De mim.'],
  ['f','gerente',PCOD==='G'?'{N:tecnico}. {g:tecnico:Ela|Ele} tinha a conta, a chave e o segredo. Foi {n:tecnico}.':'{N:tecnico}.'],
  ['f','subgerente','Desconfiei de todos. É o meu trabalho.'],
- ['cond','transportador','n','todos','{transportador} falou por último, do outro lado do rádio, com a voz de quem tem pressa de voltar para a estrada. <i>"Eu disse às oito e quarenta e oito: pesava o certo. Ninguém tirou. Alguém pôs."</i>'],
- ['cond','transportador','f','transportador','Pesava o certo. Ninguém tirou. Alguém pôs.'],
- ['condnao','transportador','n','todos','O Motorista falou por último, do outro lado do rádio, e repetiu a conta da balança das oito e quarenta e oito: <i>"Pesava o certo. Ninguém tirou. Alguém pôs."</i>'], /* 11/10: sem o Transportador na casa, a frase citava o que ele dissera */
+ ['cond','transportador','n','todos','{transportador} falou por último, do outro lado do rádio, com a voz de quem tem pressa de voltar para a estrada. <i>"Eu disse às oito e quarenta e oito: pesava o certo. E os maços a mais, de onde vieram?"</i>'],
+ ['cond','transportador','f','transportador','Pesava o certo. E os maços a mais, de onde vieram?'],
+ ['condnao','transportador','n','todos','O Motorista falou por último, do outro lado do rádio, e repetiu a conta da balança das oito e quarenta e oito: <i>"Pesava o certo. E os maços a mais, de onde vieram?"</i>'], /* 11/10: sem o Transportador na casa, a frase citava o que ele dissera */
  ['acusar']
 ];
 /* Fase C: a revelação, o epílogo e o placar */
@@ -2931,8 +3024,8 @@ var C8B_SEQ=[
  NOVO?['n','todos','Depois falou devagar, separando cada coisa da seguinte. '+IM.a1+' Na véspera, às quinze e cinquenta, {AJ} lacrou o malote pela guia, sem contar, com a assinatura {do:gerente} dada por telefone: trezentos e oitenta e quatro mil onde a guia dizia quatrocentos e oitenta. Era o que {IMP} sabia: a remessa levaria o buraco junto, e a contagem da regional o acharia. '+IM.sabia]:['n','todos','Depois falou devagar, separando cada coisa da seguinte. '+V8.a1+' Na véspera, às quinze e cinquenta, contou o excedente, encontrou trezentos e oitenta e quatro mil onde a guia pedia quatrocentos e oitenta, e lacrou assim mesmo. {'+AJ+'} assinou sem contar. Era o que {g:IMP:ela|ele} sabia: o malote sairia curto e a base descobriria.'],
  ['n','todos',NOVO&&IM.rota?IM.rota:'Por onde foi: da Gerência para a passagem, da passagem para o Rack, do Rack para o Arquivo e para a Antecâmara, e de volta, sem atravessar o Saguão.'],
  ['n','todos','Quem o viu não estar: '+V8.a5()],
- ['n','todos',NOVO?'O que o registro desmente: o sensor da porta lateral, aberta às seis e trinta e seis, quando nenhum crachá tinha passado, e '+IM.chegada+'; '+(IM.cartao==='proprio'?'os dígitos do cartão {g:IMP:dela|dele} no rádio':'o cartão reserva, tirado da gaveta da Gerência')+'; '+(IM.base==='cofre'?'a retirada da caixa {g:IMP:dela|dele} no Cofre, na véspera':'o saque em nome {g:IMP:dela|dele} na 0392')+'; '+(IM.farinha?'a farinha da padaria na barra da calça':'a poeira da passagem na barra da calça, debaixo da farinha')+'; a fita da farmácia no indicador e a luva rasgada no cesto.'
-   :'O que o registro desmente: o sensor da porta lateral, aberta às seis e trinta e seis, quando nenhum crachá tinha passado, e o crachá '+(P[IMP].a==='a'?'dela':'dele')+', às '+V8.cracha+', que pretendia ser a chegada; os dígitos do cartão {g:IMP:dela|dele} no rádio; o saque em nome {g:IMP:dela|dele} na 0392; a farinha da padaria na barra da calça; a fita da farmácia no indicador e a luva rasgada no cesto.'],
+ ['n','todos',NOVO?'O que o registro desmente: o sensor da porta lateral, aberta às seis e trinta e seis, quando nenhum crachá tinha passado, e '+IM.chegada+'; '+(IM.cartao==='proprio'?'os dígitos do cartão {g:IMP:dela|dele} no rádio':'o cartão reserva, tirado da gaveta da Gerência')+'; '+(IM.base==='cofre'?'a retirada da caixa {g:IMP:dela|dele} no Cofre, na véspera':'o saque em nome {g:IMP:dela|dele} na 0392')+'; '+(IM.farinha?'a farinha da padaria na barra da calça':'a poeira da passagem na barra da calça, debaixo da farinha')+'; a luva rasgada no cesto e uma fita cuja largura também era compatível com a de outra pessoa.'
+   :'O que o registro desmente: o sensor da porta lateral, aberta às seis e trinta e seis, quando nenhum crachá tinha passado, e o crachá '+(P[IMP].a==='a'?'dela':'dele')+', às '+V8.cracha+', que pretendia ser a chegada; os dígitos do cartão {g:IMP:dela|dele} no rádio; o saque em nome {g:IMP:dela|dele} na 0392; a farinha da padaria na barra da calça; a luva rasgada no cesto e uma fita cuja largura também era compatível com a de outra pessoa.'],
  ['cond','caixa_veterano','n','todos',PCOD==='V'?'Antes que {auditora} terminasse, {caixa_veterano} disse, em voz baixa, como quem assina o livro: <i>"Fui eu."</i>':''],
  ['n','todos','Quem ajudou, sem saber: '+(function(){var a=[na(AJ)+', que assinou sem contar'];if(IMP!=='seguranca_interno')a.push('{seguranca_interno}, que deixou o rádio fora do carregador');if(presente('seguranca_veiculo')&&IMP!=='seguranca_veiculo')a.push('{seguranca_veiculo}, que conferiu a tela');if(IMP!=='limpeza')a.push('{limpeza}, que transformou o descarte numa cena');return a.slice(0,-1).join('; ')+(a.length>1?'; ':'')+a[a.length-1]+'.'})()],
  /* SUBSTITUIDO 11/10 (a tinta lilás no lugar do esmalte, e sem o impostor na lista): 
@@ -2989,18 +3082,69 @@ var C8A=cronometrar(C8A_SEQ),C8B=cronometrar(C8B_SEQ.filter(function(e){return e
 
 var PERG8=[
  {rotulo:'final · o impostor (vale 3 vezes)',peso:3,pergunta:'Quem é o impostor?',opcoes:[P[IMP].n].concat(PRESENTES.filter(function(id){return id!==IMP&&id!==EU_PAPEL}).map(function(id){return P[id].n}))},
- {rotulo:'final · quem ajudou sem saber (vale 2 vezes)',peso:2,pergunta:'Quem ajudou sem saber, assinando o malote da véspera sem contar?',opcoes:[AJ===EU_PAPEL?'Você ('+P[AJ].n+')':P[AJ].n].concat(PRESENTES.filter(function(id){return id!==IMP&&id!==AJ}).map(function(id){return id===EU_PAPEL?'Você ('+P[id].n+')':P[id].n}))},
+ {rotulo:'final · quem ajudou sem saber (vale 2 vezes)',peso:2,pergunta:'Quem ajudou sem saber, assinando o malote da véspera sem contar?',opcoes:[AJ===EU_PAPEL?'Você ('+P[AJ].n+')':P[AJ].n].concat(PRESENTES.filter(function(id){return id!==AJ}).map(function(id){return id===EU_PAPEL?'Você ('+P[id].n+')':P[id].n}))},
  {rotulo:'final · o mecanismo',peso:1,pergunta:'O que aconteceu com o malote 41 nos 87 segundos?',opcoes:['Saiu curto na véspera e foi completado: o conteúdo passou para um saco novo, com mais R$ 96.000 e o lacre ML-8847.','R$ 96.000 foram tirados do malote e escondidos no Arquivo Morto.','O malote nunca saiu: o carro-forte levou o saco vazio da véspera.','Nada: o malote estava completo e o desvio foi só no sistema.']},
- {rotulo:'final · a intenção',peso:1,pergunta:'O que a pessoa queria com tudo isso?',opcoes:['Cobrir em segredo os R$ 96.000 que só existiam no sistema, antes que a auditoria achasse a diferença.','Roubar R$ 96.000 e deixar a culpa com {n:tecnico}.','Esconder a saída {do:gerente} de onze dias antes.','Testar a segurança da agência a pedido da regional.']}];
+ {rotulo:'final · a intenção',peso:1,pergunta:'Qual intenção o ajuste_96 e o saldo anterior tornam mais provável?',opcoes:['Cobrir em segredo os R$ 96.000 que só existiam no sistema, antes que a auditoria achasse a diferença.','Roubar R$ 96.000 e deixar a culpa com {n:tecnico}.','Esconder a saída {do:gerente} de onze dias antes.','Testar a segurança da agência a pedido da regional.']}];
 
 CAPS[8]={nome:'A SOMA IMPOSSÍVEL',rot:C8A,
  rg:[[0,'Quero ouvir {n:'+INV+'} até o fim.'],[0,'Eu desconfiei da pessoa errada.'],[0,'Ninguém tirou. Alguém pôs.']],
  rp:[[0,'Você sabia?'],[0,'Obrigado por esta manhã.']],
  rep:{'Eu desconfiei da pessoa errada.':[['caixa_novato'],'Eu também. De mim.'],'Ninguém tirou. Alguém pôs.':[['auditora'],'É por aí que vamos começar.'],
-  'Você sabia?':function(id){return id===IMP?'Eu sabia de tudo. Só não sabia como ia acabar.':'Não. Ninguém sabia tudo.'},'Obrigado por esta manhã.':'Ainda não acabou.'},
+  'Você sabia?':function(id){return 'Eu só via uma parte da manhã. O que você conseguiu confirmar?'},'Obrigado por esta manhã.':'Ainda não acabou.'},
  debate:{pergunta:'Quem pôs, e por quê?',falas:[['auditora','Uma conclusão decisiva precisa de prova material e de confirmação independente.'],['tecnico','A parede tem dono. Três chaves sabiam dela.'],['caixa_novato','Eu achei que tinham tirado. Em voz alta.'],['cliente_cofre','Dois entraram na Gerência. A conta não fecha com um só.']]},
  perg:PERG8,
  achar:'nada: o capítulo final não tem RA nem relógio.'};
+
+function citacoesResumo(){
+ var citadas=laudos.filter(function(l){return vistoria.citados.includes(l.id)});
+ if(!citadas.length)return '';
+ return '<details class="marcadas"><summary style="color:var(--gold);cursor:pointer">Registros citados na ata</summary>'+
+  citadas.map(function(l){return '<p><b>'+l.nome+'</b> · '+l.fonte+'<br>'+l.texto+(l.grupo?'<br>'+l.grupo.map(rotuloDe).join(', '):'')+'</p>'}).join('')+'</details>'
+}
+
+function folhaLaudos(depois){
+ var el=$('#fechoCorpo');
+ function render(){
+  var saldo=parecer.limite(vistoria)-vistoria.lidos.length;
+  el.innerHTML=(acervoAnterior.rodadas?'<details><summary>Seu parecer anterior</summary><p class="lede">'+textoSeguro(acervoAnterior.nome)+' · '+acervoAnterior.citados.map(function(x){return laudos.find(function(l){return l.id===x})?.nome||''}).join(' e ')+'</p></details>':'')+'<p class="kicker">Agência 0688 · confrontar a autoria</p><h1 id="fechoTitulo">Quem fechou o ML-8847?</h1>'+
+   '<p class="lede">Há uma pessoa responsável pela troca. As fontes abaixo não identificam um rosto. Abra os registros e selecione duas origens independentes para acompanhar sua ata. A repetição de uma via custa tempo. Se ela impedir o confronto, a regional autoriza uma consulta extra.</p>'+
+   '<p class="lede" role="status"><b>'+saldo+' consultas restantes · '+vistoria.citados.length+' de 2 citações</b></p>'+
+   '<div class="opcoes">'+laudos.map(function(l){
+     var aberto=vistoria.lidos.includes(l.id),usado=vistoria.citados.includes(l.id);
+     return '<button type="button" class="op '+(usado?'on':'')+'" data-laudo="'+l.id+'" aria-pressed="'+usado+'" '+(!aberto&&!saldo?'disabled':'')+'><i>'+(usado?'✓':aberto?'○':'+')+'</i><span><b>'+l.nome+'</b> · '+l.fonte+
+      (aberto?'<br>'+l.texto+(l.grupo?'<br><b>Compatíveis</b> · '+l.grupo.map(rotuloDe).join(', ')+'.':'')+'<br><small>'+(usado?'Retirar da ata':'Citar na ata')+'</small>':'')+'</span></button>'
+   }).join('')+'</div><div class="acoes"><button type="button" id="confirmarLaudos">'+(vistoria.citados.length===2?'Levar à ata':'Seguir sem fundamentar a autoria')+'</button></div>';
+  el.querySelectorAll('[data-laudo]').forEach(function(b){
+   b.onclick=function(){var k=b.dataset.laudo;
+    if(!vistoria.lidos.includes(k)){parecer.consultar(laudos,vistoria,k);vistaAtual=k}
+    else if(vistoria.citados.includes(k))vistoria.citados=vistoria.citados.filter(function(x){return x!==k});
+    else if(vistoria.citados.length<2)vistoria.citados.push(k);
+    else{toast('Retire uma das duas citações antes de substituir.');return}
+    guardarTrabalho();render();el.querySelector('[data-laudo="'+k+'"]').focus()
+   }
+  });
+  $('#confirmarLaudos').onclick=function(){guardarTrabalho();depois()}
+ }
+ render();$('#fecho').scrollTop=0
+}
+function validarAutoria(){
+ return parecer.sustenta(laudos,vistoria,IMP)
+}
+function telaRevisao(depois){
+ var r=respostas[8][0],anterior=r.opcao===null?'Em aberto':PERG8[0].opcoes[r.opcao];
+ $('#fechoCorpo').innerHTML='<p class="kicker">Parecer provisório</p><h1 id="fechoTitulo">Revisar antes de assinar?</h1>'+
+  '<p class="lede"><b>'+anterior+'</b></p><p class="lede">'+(vistoria.citados.map(function(k){return laudos.find(function(l){return l.id===k}).nome}).join(' · ')||'Sem registros citados')+'</p>'+
+  citacoesResumo()+'<p class="lede">Uma revisão custa um envio e conserva o primeiro parecer para comparação. O jogo ainda não vai revelar o resultado.</p>'+
+  '<div class="acoes"><button type="button" id="assinarAta">Assinar</button>'+(envios>0?'<button type="button" class="sec" id="revisarAta">Rever e retificar · 1 envio</button>':'')+'</div>';
+ $('#fecho').scrollTop=0;
+ $('#assinarAta').onclick=depois;
+ if($('#revisarAta'))$('#revisarAta').onclick=function(){
+  envios--;pintarEnvios();
+  vistoria.anterior={nome:anterior,citados:vistoria.citados.slice(),respostas:respostas[8]};
+  delete respostas[8];guardarTrabalho();
+  folhaLaudos(irParaPerguntas)
+ }
+}
 
 /* ── Fluxo do capítulo final ─────────────────────────────────────────── */
 var faseFinal=0;
@@ -3012,13 +3156,13 @@ function iniciarFinal(){capitulo=8;faseFinal=1;fimDeCapitulo=false;votoEm=null;a
   if(!rotLigado)iniciarRoteiro();
   janela('CAPÍTULO 8 · FINAL','Às 10h52 o caso fecha. Este capítulo não tem relógio nem RA. Primeiro, cada um diz de quem desconfiou. Depois vem a sua acusação formal, em quatro perguntas que valem mais: o impostor vale 3 vezes, quem ajudou sem saber vale 2. Por fim, a revelação e o placar.')}
 var _cc8=comecarCapitulo;comecarCapitulo=function(n){if(n===8){iniciarFinal();return}_cc8(n)};
-var _pausado8=pausado;pausado=function(){if(capitulo===8&&!capituloFechado[8])return !$('#janela').hidden||$('#fecho').open;return _pausado8()};
+var _pausado8=pausado;pausado=function(){if(capitulo===8&&!capituloFechado[8])return !!$('#mosaico-caderno')?.shadowRoot?.querySelector('dialog[open]')||!$('#janela').hidden||$('#fecho').open;return _pausado8()};
 var _executar8=executar;executar=function(e){
   if(e[1]==='acusar'){capituloFechado[8]=true;faseFinal=2;
     setTimeout(function(){janela('A SUA ACUSAÇÃO','Agora é a sua vez. Primeiro, 1 minuto de debate em voz alta. Depois, quatro perguntas: quem é o impostor, quem ajudou sem saber, o que aconteceu com o malote e por quê. A resposta certa só aparece no fim.',function(){abrirFecho();abrirDebate(CAPS[8].debate,irParaPerguntas)})},2500);return}
   if(e[1]==='placar'){capituloFechado[8]=true;faseFinal=4;setTimeout(mostrarPlacar,TESTE?600:4000);return}
   _executar8(e)};
-var _fdp8=fimDasPerguntas;fimDasPerguntas=function(){if(capitulo!==8){_fdp8();return}
+var _fdp8=fimDasPerguntas;fimDasPerguntas=function(){if(capitulo!==8){_fdp8();return}if(!vistoria.anterior){telaRevisao(registrarAta);return}registrarAta()};function registrarAta(){vistoria.assinada=true;guardarTrabalho();
   $('#fechoCorpo').innerHTML='<p class="kicker">Capítulo 8 · acusação registrada</p><h1 id="fechoTitulo">A sua acusação está na ata.</h1>'+T('<p class="lede">Agora {n:'+INV+'} fala, no Grupo. Depois vêm a revelação, o placar e o epílogo.</p><div class="acoes"><button type="button" id="ouvirAuditora">Ouvir {n:'+INV+'}</button></div>');
   $('#ouvirAuditora').onclick=function(){fecharFecho();faseFinal=3;ROT=C8B;tRot=0;iRot=0;capituloFechado[8]=false;irPara('grupo')}};
 /* a Nota no capítulo final: só o caderno (sem "Concluí" nem aposta) */
@@ -3026,8 +3170,16 @@ var _ps8=pintarSusp;pintarSusp=function(){if(capitulo===8){_pintarSusp();return}
   var b=$('#seguirCap');if(b&&capitulo===7)b.textContent='Seguir para o Capítulo 8 (final)'};
 
 /* ── Placar ─────────────────────────────────────────────────────────── */
-function pontos(r){var p=r.peso||(r.tipo==='secundária'?0.5:1),b=r.confianca==='certeza'?(r.certa?4:-4):r.confianca==='sem'?(r.certa?2:-1):0;return {pts:b*p,max:4*p}}
+function pontos(r){var p=r.peso||(r.tipo==='secundária'?0.5:1),b=r.confianca==='certeza'?(r.certa?4:-4):r.confianca==='sem'?(r.certa?2:-1):0;return {pts:b*p*(b>0&&r.semProva ? 0.5 : 1),max:4*p}}
 function fmt(x){return (Math.round(x*10)/10).toString().replace('.',',')}
+function balancoAta(total,r8){
+ var r=r8[0],p=r?pontos(r).pts:0;
+ var leitura=(!r||r.confianca==='naosei')?'Sem atribuição individual.':r.certa?
+ (validarAutoria()?'Autoria sustentada.':'Acerto ainda sem prova individual suficiente.'):
+ r.confianca==='certeza'?'Risco alto. A acusação categórica atingiu uma pessoa inocente.':'A suspeita não se confirmou. Retifique a ata.';
+ return '<p class="lede">Demais questões · '+fmt(total-p)+'/72<br>Autoria · '+fmt(p)+'/12<br>'+leitura+'</p>'
+}
+
 function mostrarPlacar(){
   var tot=0,max=0,linhas='';
   for(var n=1;n<=8;n++){var R=respostas[n]||[],s=0,m=0;
@@ -3038,19 +3190,31 @@ function mostrarPlacar(){
     linhas+='<tr><td>'+n+'</td><td>'+CAPS[n].nome.charAt(0)+CAPS[n].nome.slice(1).toLowerCase()+'</td><td style="text-align:right">'+fmt(s)+' / '+fmt(m)+'</td><td>'+apTxt+'</td></tr>'}
   var R8=respostas[8]||[],fin=PERG8.map(function(q,i){var r=R8[i],sua=r?(r.confianca==='naosei'||r.opcao===null?'Não sei':q.opcoes[r.opcao]):'—',pt=r?pontos(r):{pts:0,max:4*q.peso};
     return '<div class="debate-fala"><b>'+T(q.pergunta)+'</b><br>Certa: '+T(q.opcoes[0])+'<br>Sua: '+T(sua)+' '+(r&&r.certa?'✓':'✗')+' <span style="color:#efc878">('+fmt(pt.pts)+' de '+fmt(pt.max)+')</span></div>'}).join('');
-  var pct=max?Math.max(0,Math.round(tot/max*100)):0,veredito=pct>=70?'Investigação de auditoria.':pct>=40?'Boa leitura, com lacunas.':pct>0?'Muita coisa ficou no escuro.':'O impostor ganhou esta.';
+  var pct=max?Math.max(0,Math.round(tot/max*100)):0,veredito=parecer.nivel(R8,pct,validarAutoria());
   $('#fechoCorpo').innerHTML='<p class="kicker">Fim do jogo · placar'+(!MP&&window.mosaicoNomeSolo&&mosaicoNomeSolo()?' de '+mosaicoNomeSolo():'')+'</p><h1 id="fechoTitulo">'+fmt(tot)+' de '+fmt(max)+' pontos</h1>'+
-    '<p class="lede term" style="font-size:15px">'+veredito+'</p>'+
+    '<p class="lede term" style="font-size:15px">'+veredito+'</p>'+balancoAta(tot,R8)+relatorioExtra()+fundamentoSete()+citacoesResumo()+'<h2>Fundamentação da autoria</h2><p class="lede">'+(vistoria.anterior?'Primeiro parecer · '+textoSeguro(vistoria.anterior.nome)+'<br>':'')+(vistoria.citados.map(function(k){return laudos.find(function(l){return l.id===k}).nome}).join(' e ')||'Sem fontes citadas')+'. '+(validarAutoria()?'Os registros situam uma só pessoa na troca.':'Confira se cada citação identifica quem atuou no intervalo. O cupom e sua segunda via têm uma única origem.')+'</p>'+
     '<p class="lede">Nesta partida, o impostor era '+na(IMP).replace(/^o /,'o ')+'. Quem ajudou sem saber: '+na(AJ)+'. '+(FALSO?T('O falso culpado da manhã: {n:tecnico}.'):'Desta vez, o caso perfeito demais era o certo.')+'</p>'+
     '<h2>As quatro perguntas finais</h2><div class="debate-falas">'+fin+'</div>'+
     '<h2>Por capítulo</h2><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#4dba7c"><td>Cap.</td><td></td><td style="text-align:right">pontos</td><td>aposta</td></tr>'+linhas+'</table>'+
     '<p class="lede" style="font-size:13px;margin-top:10px">Com certeza: +4 se certa, −4 se errada. Sem certeza: +2 ou −1. Não sei: 0. Secundária vale metade; impostor, 3 vezes; quem ajudou, 2 vezes. As apostas não contam pontos: mostram em quem você apostou no fim de cada capítulo (✓ quando era o impostor).</p>'+
-    '<div class="acoes"><button type="button" id="placarDeNovo">Jogar de novo, outra partida</button><button type="button" class="sec" id="placarFicar">Rever o Grupo</button></div>';
+    '<div class="acoes"><button type="button" id="placarDeNovo">Investigar outro caso</button><button type="button" id="placarReabrir" class="sec">Reabrir este caso</button><button type="button" class="sec" id="placarFicar">Rever o Grupo</button></div>';
   abrirFecho();
-  if(MP){$('#placarDeNovo').hidden=true;$('#fechoCorpo').querySelector('h2').insertAdjacentHTML('beforebegin','<div id="mpPlacar"></div>');mpFimDaPartida(tot);mpPintarPlacar()}
+  if(MP){$('#placarDeNovo').hidden=true;$('#placarReabrir').hidden=true;$('#fechoCorpo').querySelector('h2').insertAdjacentHTML('beforebegin','<div id="mpPlacar"></div>');mpFimDaPartida(tot);mpPintarPlacar()}
   try{sessionStorage.setItem('cfi:respostas:'+PARTIDA,JSON.stringify({respostas:respostas,apostas:apostas,total:tot,max:max}))}catch(e){}
   $('#placarFicar').onclick=function(){fecharFecho()};
-  $('#placarDeNovo').onclick=function(){try{sessionStorage.removeItem('cfi:partida')}catch(e){}var u=new URL(location.href);['partida','p','papel','casa'].forEach(function(k){u.searchParams.delete(k)});location.href=u.toString()}}
+  $('#placarDeNovo').onclick=renovar;
+  $('#placarReabrir').onclick=function(){registrarCaso();var u=new URL(location.href);u.searchParams.set('reabrir','1');location.assign(u.toString())};
+  processoEncerrado=true;if(MP&&MPCFG.mestre){
+ var re=$('#placarReabrir');re.hidden=false;re.textContent='Reabrir em nova sala · '+HUMANOS+' participantes';
+ re.onclick=function(){
+  try{sessionStorage.setItem('cfi:grupoAnterior',JSON.stringify({p:PCOD,partida:PARTIDA,casa:CASA,hum:HUM_IDS,formas:FORMA}))}catch(e){toast('Este navegador não permitiu guardar o caso.');return}
+  location.assign(location.pathname+'?grupo=1&reabrir=1')
+ };
+ $('#placarDeNovo').hidden=false;$('#placarDeNovo').onclick=function(){location.assign(location.pathname+'?grupo=1')}
+}
+if(!TESTE)gravarLocal(chaveAcervo,{nome:R8[0]?.opcao==null?'Em aberto':PERG8[0].opcoes[R8[0].opcao],citados:vistoria.citados,lidos:vistoria.lidos,rodadas:acervoAnterior.rodadas+1});
+  try{sessionStorage.removeItem(chaveContexto)}catch(e){}
+}
 
 
 /* ══ 06/10 · O que faltava em relação à Casa da Costa ════════════════════
@@ -3120,7 +3284,7 @@ var _psAposta=pintarSusp;pintarSusp=function(){_psAposta();if(!capitulo||capitul
   L.querySelectorAll('[data-votar-pers]').forEach(function(x){x.onclick=function(){votoPers=x.dataset.votarPers;if(apostaConf==='naosei')apostaConf=null;pintarSusp()}});
   b.onclick=function(){apostas[capitulo]=apostaAtual();
     try{sessionStorage.setItem('cfi:respostas:'+PARTIDA,JSON.stringify({respostas:respostas,apostas:apostas,argumentos:argumentos,estilo:ESTILO}))}catch(e){}
-    if(MP){mpPronto(capitulo);return}
+    guardarTrabalho();if(MP){mpPronto(capitulo);return}
     comecarCapitulo(capitulo+1)}};
 function apostaAtual(){return apostaModo==='pers'?{numero:null,personagem:votoPers,confianca:apostaConf,modo:'personagem'}:{numero:votoEm,personagem:votoEm?ID_DE[votoEm]:null,confianca:apostaConf}}
 var _mpEncAposta=mpEncerrarLocal;mpEncerrarLocal=function(){if(capitulo>=1&&capitulo<=7&&!apostas[capitulo]&&apostaModo==='pers')apostas[capitulo]=apostaAtual();_mpEncAposta()};
@@ -3130,52 +3294,48 @@ document.head.insertAdjacentHTML('beforeend','<style>.modo-aposta{display:flex;g
    "[personagem] não pode ter feito a troca porque [prova]". Só as provas que
    a história já mostrou. Vale +1 se a prova de fato exclui um inocente, −1
    se o personagem é o impostor, 0 se a prova não o exclui. */
-/* SUBSTITUIDO 11/10: var -> let-like reatribuível (as partidas novas montam a lista abaixo) */
-var EXCLUSOES=[
- [4,['seguranca_interno'],'A câmera 2 viu a porta de aço abrir uma vez só, para {seguranca_interno} sair, {g:seguranca_interno:chamada|chamado} pelo rádio.'],
- [4,['caixa_novato'],'{caixa_novato} estava trancad{g:caixa_novato:a|o} no Banheiro dos Funcionários e ouviu a parede raspar duas vezes.'],
- [6,['tecnico'],'O aplicativo de entregas registrou {tecnico} na porta lateral às 7h58:51, recebendo a caixa.'],
- [7,['operadora'],'A câmera interna da Central mostra {operadora} no console, com a mão no rádio, a janela inteira.'],
- [7,['limpeza'],'A câmera 1 mostra {limpeza} e o carrinho no Saguão.'],
- [7,['estagiaria'],'A câmera 2 mostra {estagiaria} nos Guichês, recolhendo folhas.'],
- [7,['auditora','cliente_cofre'],'A câmera 1 mostra {auditora} e {cliente_cofre} juntas na Porta Giratória.','SV'],
- [7,['gerente'],'{gerente} esteve junto à Porta Giratória o tempo todo; {auditora} e {cliente_cofre} confirmam.','SV'],
- [7,['caixa_veterano'],'A câmera 2 mostra {caixa_veterano} na Mesa desde 7h57:55.','SG'],
- [7,['subgerente'],'A câmera 2 mostra {subgerente} nos Guichês, buscando a guia.','GV']];
-/* 11/10: nas partidas novas, as provas que excluem cada inocente; nenhuma
-   delas vale para o impostor (a do impostor é a mentira que o Cap. 7 desmonta) */
-if(NOVO){EXCLUSOES=[];
-  function X(c,ids,t){if(ids.indexOf(IMP)<0)EXCLUSOES.push([c,ids,t])}
-  X(4,['seguranca_interno'],'A câmera 2 viu a porta de aço abrir uma vez só, para {seguranca_interno} sair, {g:seguranca_interno:chamada|chamado} pelo rádio.');
-  X(4,['caixa_novato'],IMP==='tecnico'?'{caixa_novato} estava trancad{g:caixa_novato:a|o} no Banheiro dos Funcionários e ouviu a parede raspar duas vezes, logo antes e logo depois do rádio.':'{caixa_novato} estava trancad{g:caixa_novato:a|o} no Banheiro dos Funcionários e ouviu a parede raspar duas vezes.');
-  X(6,['tecnico'],'O aplicativo de entregas registrou {tecnico} na porta lateral às 7h58:51, recebendo a caixa.');
-  X(7,['operadora'],'A câmera interna da Central mostra {operadora} no console, com a mão no rádio, a janela inteira.');
-  X(7,['limpeza'],'A câmera 1 mostra {limpeza} e o carrinho no Saguão.');
-  X(7,['estagiaria'],'A câmera 2 mostra {estagiaria} nos Guichês, recolhendo folhas.');
-  var pg=['auditora','cliente_cofre'].filter(function(id){return id!==IMP});
-  if(pg.length>1)X(7,pg,'A câmera 1 mostra {auditora} e {cliente_cofre} juntas na Porta Giratória.');else X(7,pg,'A câmera 1 mostra {'+pg[0]+'} na Porta Giratória a janela inteira.');
-  X(7,['gerente'],'{gerente} esteve junto à Porta Giratória o tempo todo; '+listaE(pg.map(function(id){return '{'+id+'}'}))+(pg.length>1?' confirmam.':' confirma.'));
-  X(7,['caixa_veterano'],'A câmera 2 mostra {caixa_veterano} na Mesa desde 7h57:55.');
-  X(7,['subgerente'],'A câmera 2 mostra {subgerente} nos Guichês, buscando a guia.');
-  X(7,['farmaceutica'],'A câmera 1 mostra {farmaceutica} na Porta Giratória, perto '+(IMP==='cliente_cofre'?'{de:auditora}':'{de:cliente_cofre}')+'.');
-  X(7,['seguranca_veiculo'],'A câmera 2 mostra {seguranca_veiculo} no vidro da Eclusa a janela inteira.');
-  X(7,['transportador'],(IMP==='seguranca_veiculo'?'O Motorista viu':'O Motorista e {seguranca_veiculo} viram')+' {transportador} no compartimento do carro-forte a janela inteira.');
-  X(7,['padeiro'],'A câmera 1 não mostra {padeiro} dentro da agência entre as 7h50 e as 8h03.')}
 var argumentos={};
-function pistasVistas(cap){return EXCLUSOES.filter(function(e){return e[0]<=cap&&(NOVO||!e[3]||e[3].indexOf(PCOD)>=0)&&e[1].some(presente)}).map(function(e){return {ids:e[1],txt:e[2]}})}
-function pontosArgumento(a){if(!a||!a.quem)return 0;if(a.quem===IMP)return -1;return a.pista&&a.pista.ids.indexOf(a.quem)>=0?1:0}
+function pistasVistas(cap){
+ var lista=[],vistos=PECA_VISTOS;
+ function incluir(ids,origem,t){lista.push({ids:ids,origem:origem,txt:t})}
+ if(cap>=4&&vistos.c4?.corredor){
+  incluir(IMP==='seguranca_interno'||!vistos.c5?.lotes?[]:['seguranca_interno'],'porta',PECA_DEF.c4.det.corredor[1]+(vistos.c5?.lotes?' O lote passou pela bancada durante esse intervalo.':''))
+ }
+ if(cap>=4&&vistos.c4?.raspou){
+  incluir([], 'banheiro','O ruído do painel pode ser ouvido do banheiro. É preciso identificar quem ouviu e quando.')
+ }
+ if(cap>=6&&vistos.c6?.app&&vistos.c6?.soleira){
+  incluir(IMP==='tecnico'?[]:['tecnico'],'soleira',PECA_DEF.c6.det.soleira[1])
+ }
+ if(cap>=7)PRESENTES.forEach(function(id){
+  if(!vistos.c7?.['g_'+id])return;
+  // Um relato, o silêncio de uma câmera ou uma foto isolada não excluem a pessoa.
+  var prova=['operadora','gerente','limpeza','estagiaria','auditora','cliente_cofre','caixa_veterano','subgerente','farmaceutica','seguranca_veiculo','transportador'].includes(id)&&id!==IMP;
+  incluir(prova?[id]:[], 'gaveta-'+id, P[id].n+' · '+gavetaTxt(id)+(prova?' O registro cobre o intervalo de aplicação do ML-8847.':''))
+ });
+ return lista;
+}
+function pontosArgumento(a,c){
+ if(!a||!a.quem||!a.pista)return 0;
+ if(a.quem===IMP)return -1;
+ var p=pistasVistas(+c).find(function(t){return t.origem===a.pista.origem});
+ if(!p||!p.ids.includes(a.quem))return 0;
+ return Object.keys(argumentos).some(function(k){
+   var x=argumentos[k];return +k<+c&&x.quem===a.quem&&x.pista?.origem===p.origem;
+ })?0:1
+}
 function rotuloDe(id){return id===EU_PAPEL?'Você ('+P[id].n+')':P[id].n}
 function telaArgumento(cap,depois){
   var L=pistasVistas(cap),quem=null,pi=null,ps=PRESENTES.slice();
   function pinta(){
     $('#fechoCorpo').innerHTML='<p class="kicker">Capítulo '+cap+' · respostas guardadas · argumento de exclusão (opcional)</p><h1 id="fechoTitulo">Quem não pode ter feito a troca?</h1>'+
-      '<p class="lede">Uma vez por capítulo, você pode registrar, só para você: <b>[personagem] não pode ter feito a troca porque [prova]</b>. Vale +1 se o personagem é inocente e a prova de fato o exclui, e −1 se ele é o impostor. Prova errada para um inocente vale 0. Pode ser o seu personagem.</p>'+
+      '<p class="lede">Uma vez por capítulo, você pode registrar, só para você: <b>[personagem] não pode ter feito a troca porque [prova]</b>. Vale +1 se o personagem é inocente e a prova de fato o exclui, e −1 se ele é o impostor. Repetir a mesma prova para a mesma pessoa vale 0. Só entram registros examinados nas peças 2D ou na maquete. Pode ser o seu personagem.</p>'+
       '<h2>Personagem</h2><div class="opcoes">'+ps.map(function(id){return '<button type="button" class="op'+(quem===id?' on':'')+'" data-arg-quem="'+id+'"><i>'+(quem===id?'✓':'')+'</i><span>'+rotuloDe(id)+'</span></button>'}).join('')+'</div>'+
-      '<h2>Porque…</h2><div class="opcoes">'+L.map(function(p,i){return '<button type="button" class="op'+(pi===i?' on':'')+'" data-arg-pista="'+i+'"><i>'+(pi===i?'✓':'')+'</i><span>'+T(p.txt)+'</span></button>'}).join('')+'</div>'+
+      '<h2>Porque…</h2><div class="opcoes">'+(L.length?'':'<p class="lede">Você ainda não abriu uma fonte comparável. Veja os vestígios da câmera no cap. 4, aplicativo e rua no cap. 6 ou as gavetas no cap. 7.</p>')+L.map(function(p,i){return '<button type="button" class="op'+(pi===i?' on':'')+'" data-arg-pista="'+i+'"><i>'+(pi===i?'✓':'')+'</i><span>'+T(p.txt)+'</span></button>'}).join('')+'</div>'+
       '<div class="acoes"><button type="button" id="argRegistrar"'+(quem&&pi!==null?'':' disabled')+'>Registrar e seguir</button> <button type="button" class="sec" id="argPular">Pular</button></div>';
     document.querySelectorAll('[data-arg-quem]').forEach(function(b){b.onclick=function(){quem=b.dataset.argQuem;pinta()}});
     document.querySelectorAll('[data-arg-pista]').forEach(function(b){b.onclick=function(){pi=+b.dataset.argPista;pinta()}});
-    $('#argRegistrar').onclick=function(){argumentos[cap]={quem:quem,pista:L[pi]};depois()};
+    $('#argRegistrar').onclick=function(){argumentos[cap]={quem:quem,pista:L[pi]};guardarTrabalho();depois()};
     $('#argPular').onclick=function(){depois()};
     $('#fecho').scrollTop=0}
   pinta()}
@@ -3211,7 +3371,7 @@ function resumoPartida(){
   Object.keys(apostas).forEach(function(c){var a=apostas[c];if(!a||a.confianca!=='certeza'||!a.personagem)return;
     if(a.personagem==='tecnico')tecnicoCerteza=true;
     if(a.personagem===IMP){faro++;if(primeiro===null||+c<primeiro)primeiro=+c}else faro--});
-  var args=Object.keys(argumentos).map(function(c){return {cap:+c,a:argumentos[c],p:pontosArgumento(argumentos[c])}}),
+  var args=Object.keys(argumentos).map(function(c){return {cap:+c,a:argumentos[c],p:pontosArgumento(argumentos[c],c)}}),
       argVal=args.filter(function(x){return x.p>0}).length,argPts=args.reduce(function(s,x){return s+x.p},0),argImp=args.some(function(x){return x.p<0});
   var sob=!!FALSO&&EU_PAPEL==='tecnico'&&args.some(function(x){return x.a.quem==='tecnico'&&x.p>0});
   var r8=respostas[8]||[],r5=respostas[5]||[],ac5=r5.filter(function(r){return r.certa}).length;
@@ -3222,10 +3382,10 @@ function resumoPartida(){
   if(ac5>=2)titulos.push(['Escuta','Você acertou o que os 87 segundos guardavam.']);
   if(coracao)titulos.push(['Coração',FALSO?T('Você acertou quem ajudou sem saber e nunca acusou {n:tecnico} com certeza.'):'Você acertou quem ajudou sem saber.']);
   if(sob)titulos.push(['Sob suspeita','O seu personagem era o falso culpado, e você defendeu a inocência dele com um argumento válido. +2.']);
-  var conf={faro:primeiro!==null&&primeiro<=5,metodo:argVal>=2&&!argImp,escuta:ac5>=2,caderno:!!(r8[0]&&r8[0].certa&&r8[2]&&r8[2].certa)};
+  var conf={faro:primeiro!==null&&primeiro<=5,metodo:argVal>=2&&!argImp,escuta:ac5>=2,caderno:!!(r8[0]&&r8[0].certa&&r8[2]&&r8[2].certa&&validarAutoria())};
   var treino=(certezas>=3&&certezasCertas/certezas>=0.6)?'calibração: as suas certezas foram certeiras':(argVal>=2?'exclusão: você tirou inocentes da janela com provas':'atenção: guardar o que foi dito e o que as câmeras viram');
   var final=Math.round((tot+argPts+(sob?2:0))*10)/10;
-  return {tot:tot,max:max,final:final,certezas:certezas,certezasCertas:certezasCertas,faro:faro,primeiro:primeiro,args:args,argVal:argVal,argPts:argPts,ac5:ac5,coracao:coracao,sob:sob,titulos:titulos,confirmado:ESTILO?conf[ESTILO]:null,treino:treino}}
+  return {autoria:!!r8[0]?.certa&&validarAutoria(),tot:tot,max:max,final:final,certezas:certezas,certezasCertas:certezasCertas,faro:faro,primeiro:primeiro,args:args,argVal:argVal,argPts:argPts,ac5:ac5,coracao:coracao,sob:sob,titulos:titulos,confirmado:ESTILO?conf[ESTILO]:null,treino:treino}}
 
 /* ── Código de faro: FARO-XXXXX-XXXXX, só no aparelho. Versão 2 = este caso
    (o código da Casa da Costa, versão 1, não vale aqui). Primeiro acerto: 0 = nenhum. ── */
@@ -3275,9 +3435,9 @@ var _mostrarPlacarF=mostrarPlacar;mostrarPlacar=function(){_mostrarPlacarF();
   var R=resumoPartida(),codigo=escreverCodigoFaro(R),evo=frasesEvolucao(R);
   $('#fechoTitulo').textContent=fmt(R.final)+' pontos';
   var h1=$('#fechoTitulo');h1.insertAdjacentHTML('afterend','<p class="lede">Perguntas: '+fmt(R.tot)+' de '+fmt(R.max)+'.'+(R.args.length?' Argumentos de exclusão: '+(R.argPts>0?'+':'')+R.argPts+'.':'')+(R.sob?' Sob suspeita: +2.':'')+'</p>'+
-    '<p class="lede"><b>Referência:</b> de '+fmt(R.max)+' possíveis nas perguntas; uma boa manhã fica a partir de '+fmt(Math.round(R.max/2))+'.'+(R.final>=Math.round(R.max/2)?' Foi uma boa manhã.':'')+'</p>'+
+    '<p class="lede"><b>Referência:</b> de '+fmt(R.max)+' possíveis nas perguntas; para uma boa manhã, sustente a autoria com duas origens e alcance '+fmt(Math.round(R.max/2))+'.'+(R.tot>=Math.round(R.max/2)&&R.autoria?' Foi uma boa manhã.':'')+'</p>'+
     '<p class="lede"><b>Faro:</b> '+(R.faro>0?'+':'')+R.faro+' (apostas de fim de capítulo feitas com certeza). <b>Certezas:</b> '+R.certezasCertas+' de '+R.certezas+'.</p>');
-  var argTxt=R.args.map(function(x){return '<p class="lede">Cap. '+x.cap+': '+rotuloDe(x.a.quem)+' não pode ter feito a troca porque '+T(x.a.pista.txt).replace(/^./,function(c){return c.toLowerCase()}).replace(/\.$/,'')+'. <b>'+(x.p>0?'+1, válido':(x.p<0?'−1: era o impostor':'0: a prova não o exclui'))+'</b></p>'}).join('');
+  var argTxt=R.args.map(function(x){return '<p class="lede">Cap. '+x.cap+': '+rotuloDe(x.a.quem)+' não pode ter feito a troca porque '+T(x.a.pista.txt).replace(/^./,function(c){return c.toLowerCase()}).replace(/\.$/,'')+'. <b>'+(x.p>0?'+1, válido':(x.p<0?'−1: era o impostor':'0 · prova repetida ou insuficiente'))+'</b></p>'}).join('');
   var html=(argTxt?'<h2>Seus argumentos de exclusão</h2>'+argTxt:'')+
     '<h2>Estilo declarado</h2><p class="lede">'+(ESTILO?ESTILOS[ESTILO][0]+' ('+ESTILOS[ESTILO][1]+'): '+(R.confirmado?'o seu jogo confirmou.':'desta vez, o seu jogo foi por outro caminho.'):'Você não declarou um estilo nesta partida.')+'</p>'+
     (MP?'':(R.titulos.length?'<h2>Títulos</h2>'+R.titulos.map(function(t){return '<p class="lede"><b>'+t[0]+'.</b> '+t[1]+'</p>'}).join(''):'<h2>Títulos</h2><p class="lede">Nenhum título nesta manhã.</p>'))+
@@ -3290,24 +3450,27 @@ var _mostrarPlacarF=mostrarPlacar;mostrarPlacar=function(){_mostrarPlacarF();
   var ac=$('#fechoCorpo .acoes:last-child')||$('#fechoCorpo .acoes');ac.insertAdjacentHTML('beforebegin',html);
   var pdn=$('#placarDeNovo');if(pdn&&EPILOGO.length){pdn.insertAdjacentHTML('beforebegin','<button type="button" id="irEpilogo">Epílogo</button>');$('#irEpilogo').onclick=pintarEpilogo}
   try{var url=cartaoFaro(R,codigo);$('#cartaoImg').src=url;$('#baixarCartao').onclick=function(){var a=document.createElement('a');a.href=url;a.download='cartao-de-faro-'+PARTIDA+'.png';document.body.appendChild(a);a.click();a.remove()}}catch(e){$('#cartaoImg').remove();$('#baixarCartao').remove()}
-  try{sessionStorage.setItem('cfi:respostas:'+PARTIDA,JSON.stringify({respostas:respostas,apostas:apostas,argumentos:argumentos,estilo:ESTILO,final:R.final,codigo:codigo}))}catch(e){}};
+  try{sessionStorage.setItem('cfi:respostas:'+PARTIDA,JSON.stringify({vistoria:vistoria,respostas:respostas,apostas:apostas,argumentos:argumentos,estilo:ESTILO,final:R.final,codigo:codigo}))}catch(e){}};
 
 /* ── No grupo: o resumo vai para a mesa; títulos comparativos e pódio ── */
+function ordemMesa(r){return Math.round(r.final*10)*10+Number(r.caderno||0)}
+function pontosMesa(v){return fmt(Math.floor(v/10)/10)}
+
 mpFimDaPartida=function(){if(mpFinalizado)return;mpFinalizado=true;var R=resumoPartida();
-  mpMeuResumo={papel:EU_PAPEL,final:R.final,primeiro:R.primeiro,argVal:R.argVal,ac5:R.ac5,coracao:R.coracao,sob:R.sob};
+  mpMeuResumo={autoria:R.autoria,caderno:Number(resumirCaderno().pontos||0),papel:EU_PAPEL,final:R.final,primeiro:R.primeiro,argVal:R.argVal,ac5:R.ac5,coracao:R.coracao,sob:R.sob};
   mpSala().atualizarEu({resumo:mpMeuResumo,etapa:8});mpPintarPlacar()};
 mpPintarPlacar=function(){var el=$('#mpPlacar');if(!el)return;var S=mpSala(),room=S.sala,hum=mpHumanos(room,S.jogadores);
   var feitos=hum.filter(function(p){return p.resumo&&p.id!==mpUid}).map(function(p){return {id:p.id,nome:p.nome||'Jogador',r:p.resumo}});
   if(mpMeuResumo)feitos.push({id:mpUid,nome:mpNomes[mpUid]||'Você',r:mpMeuResumo});
-  feitos.sort(function(a,b){return b.r.final-a.r.final});
+  feitos.sort(function(a,b){return ordemMesa(b.r)-ordemMesa(a.r)});
   var total=room&&room.oi?Object.keys(room.oi.papeis).length:feitos.length,pos=0,ant=null;
   function nomeP(x){return '<b>'+String(x.nome).replace(/[<>&]/g,'')+'</b>'+(x.id===mpUid?' (você)':'')}
-  var linhas=feitos.map(function(x,i){if(x.r.final!==ant){pos=i+1;ant=x.r.final}
-    return '<tr><td><b>'+pos+'º</b></td><td>'+nomeP(x)+'</td><td>'+(P[x.r.papel]?P[x.r.papel].n:'')+'</td><td style="text-align:right;color:'+(x.r.final>=0?'#9ff0c4':'#f0a89a')+'">'+fmt(x.r.final)+'</td></tr>'}).join('');
+  var linhas=feitos.map(function(x,i){if(ordemMesa(x.r)!==ant){pos=i+1;ant=ordemMesa(x.r)}
+    return '<tr><td><b>'+pos+'º</b></td><td>'+nomeP(x)+(x.r.autoria?' · autoria sustentada':'')+'</td><td>'+(P[x.r.papel]?P[x.r.papel].n:'')+'</td><td style="text-align:right;color:'+(x.r.final>=0?'#9ff0c4':'#f0a89a')+'">'+fmt(x.r.final)+' · '+Number(x.r.caderno||0)+'</td></tr>'}).join('');
   /* o pódio: os três primeiros valores; empate divide o degrau */
-  var notas=[];feitos.forEach(function(x){if(notas.indexOf(x.r.final)<0)notas.push(x.r.final)});notas.sort(function(a,b){return b-a});
-  function degrau(d){var v=notas[d-1];if(v===undefined)return '<div class="podio-col"></div>';var q=feitos.filter(function(x){return x.r.final===v});
-    return '<div class="podio-col"><div class="podio-nomes">'+q.map(nomeP).join('<br>')+'</div><div class="podio-bloco d'+d+'"><span>'+d+'º</span><small>'+fmt(v)+'</small></div></div>'}
+  var notas=[];feitos.forEach(function(x){if(notas.indexOf(ordemMesa(x.r))<0)notas.push(ordemMesa(x.r))});notas.sort(function(a,b){return b-a});
+  function degrau(d){var v=notas[d-1];if(v===undefined)return '<div class="podio-col"></div>';var q=feitos.filter(function(x){return ordemMesa(x.r)===v});
+    return '<div class="podio-col"><div class="podio-nomes">'+q.map(nomeP).join('<br>')+'</div><div class="podio-bloco d'+d+'"><span>'+d+'º</span><small>'+pontosMesa(v)+'</small></div></div>'}
   var podio='';
   function melhores(f,menor){var vs=feitos.map(function(x){return f(x.r)}).filter(function(v){return v!==null&&v!==undefined&&(menor||v>0)});if(!vs.length)return null;
     var alvo=menor?Math.min.apply(null,vs):Math.max.apply(null,vs);return {v:alvo,quem:feitos.filter(function(x){return f(x.r)===alvo})}}
@@ -3319,7 +3482,7 @@ mpPintarPlacar=function(){var el=$('#mpPlacar');if(!el)return;var S=mpSala(),roo
   var co=feitos.filter(function(x){return x.r.coracao});if(co.length)tit.push(['Coração',lista(co)+': acertou quem ajudou sem saber e nunca acusou '+T('{n:tecnico}')+' com certeza.']);
   var so=feitos.filter(function(x){return x.r.sob});if(so.length)tit.push(['Sob suspeita',lista(so)+': era '+T('{n:tecnico}')+', o falso culpado, e defendeu a própria inocência com um argumento válido. +2.']);
   var falta=total-feitos.length;
-  el.innerHTML='<h2>A mesa</h2>'+podio+'<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#4dba7c"><td></td><td>Jogador</td><td>Personagem</td><td style="text-align:right">pontos</td></tr>'+linhas+'</table>'+
+  el.innerHTML='<h2>A mesa</h2><p class="lede">Pontuação · caderno. O caderno só desempata.</p>'+podio+'<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#4dba7c"><td></td><td>Jogador</td><td>Personagem</td><td style="text-align:right">pontos</td></tr>'+linhas+'</table>'+
     (falta>0?'<p class="lede">Aguardando '+falta+(falta>1?' jogadores':' jogador')+' terminar a acusação.</p>':'')+
     (tit.length?'<h2>Títulos da mesa</h2>'+tit.map(function(t){return '<p class="lede"><b>'+t[0]+'.</b> '+t[1]+'</p>'}).join(''):'')};
 document.head.insertAdjacentHTML('beforeend','<style>'+
@@ -3404,7 +3567,7 @@ function telaPalavra(depois){
   var tm=[1,2,3,4,5,6,7].map(function(c){return listaMarcas(c,false)}).join('');
   $('#fechoCorpo').innerHTML='<p class="kicker">A acusação</p><h1 id="fechoTitulo">Antes das respostas finais.</h1>'+
     '<p class="lede">'+T('{operadora} abriu uma página nova na ata: cada um disse, uma vez e sem interrupção, de quem desconfiava.')+'</p>'+
-    '<h2>A palavra do seu personagem</h2><p class="lede">Na mesa, cada um lê em voz alta o próprio segredo, em primeira pessoa. Este é o seu:</p>'+
+    '<h2>A palavra do seu personagem</h2><p class="lede">Compartilhe apenas o que considerar relevante para o caso. Você pode preservar o segredo da personagem.</p>'+
     '<div class="aviso ouro" style="margin:8px 0 14px">'+T(P[EU_PAPEL].seg)+'</div>'+
     '<p class="lede">Todo mundo na agência tem um segredo, inclusive quem fez a troca. Por isso a leitura não entrega ninguém: só explica o que confundia a mesa.</p>'+
     (tm?'<details class="marcadas" open><summary style="color:var(--gold);cursor:pointer">📌 Suas falas marcadas</summary>'+tm+'</details>':'')+
@@ -3449,11 +3612,11 @@ function mpPodio(){mpFimDaPartida();
     '<div class="acoes"><button type="button" id="irMeuPlacar">Ver o seu placar</button></div>';
   $('#irMeuPlacar').onclick=mostrarPlacar;$('#fecho').scrollTop=0;mpPintarPodio()}
 function mpPintarPodio(){var el=$('#mpPodio');if(!el)return;var D=dadosPodio(),feitos=D.feitos;
-  var notas=[];feitos.forEach(function(x){if(notas.indexOf(x.r.final)<0)notas.push(x.r.final)});notas.sort(function(a,b){return b-a});
+  var notas=[];feitos.forEach(function(x){if(notas.indexOf(ordemMesa(x.r))<0)notas.push(ordemMesa(x.r))});notas.sort(function(a,b){return b-a});
   [1,2,3].forEach(function(d){var alvo=el.querySelector('[data-degrau="'+d+'"]'),v=notas[d-1];
-    var quem=v===undefined?[]:feitos.filter(function(x){return x.r.final===v});
+    var quem=v===undefined?[]:feitos.filter(function(x){return ordemMesa(x.r)===v});
     alvo.innerHTML=quem.length?quem.map(function(x){return '<b style="display:block;font:800 '+(d===1?'20':'16')+'px var(--sans);color:#ffe3a1;text-shadow:0 2px 6px #000,0 0 12px #000">'+String(x.nome).replace(/[<>&]/g,'')+(x.id===mpUid?' (você)':'')+'</b>'}).join('')+
-      '<span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:#000a;color:#efc878;font:700 13px var(--mono)">'+d+'º · '+fmt(v)+'</span>':''});
+      '<span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;background:#000a;color:#efc878;font:700 13px var(--mono)">'+d+'º · '+pontosMesa(v)+'</span>':''});
   $('#mpPodioFalta').textContent=D.falta>0?'Aguardando '+D.falta+(D.falta>1?' jogadores':' jogador')+' terminar a acusação.':''}
 var _mpPPPodio=mpPintarPlacar;mpPintarPlacar=function(){_mpPPPodio();mpPintarPodio()};
 
@@ -3467,23 +3630,30 @@ function pintarEpilogo(){
       '<p class="lede">Leve a pergunta para a mesa.</p>':'')+
     '<div class="acoes"><button type="button" id="fimJogo">Fim</button></div>';
   document.querySelectorAll('[data-valor]').forEach(function(b){b.onclick=function(){document.querySelectorAll('[data-valor]').forEach(function(x){x.classList.toggle('on',x===b)})}});
-  $('#fimJogo').onclick=function(){fecharFecho();janela('FIM','Obrigado por jogar. A partida '+PARTIDA+' terminou.'+(MP?'':' Para outra partida, toque em "Jogar de novo" no placar ou recarregue a página.'))};
+  $('#fimJogo').onclick=function(){mostrarPlacar()};
   $('#fecho').scrollTop=0}
 
 /* o fim do Cap. 8 passa pela palavra do personagem e pela revelação */
 var _executarApur=executar;executar=function(e){
   if(e[1]==='acusar'){capituloFechado[8]=true;faseFinal=2;
-    setTimeout(function(){janela('A SUA ACUSAÇÃO','Agora é a sua vez. Primeiro, a palavra do seu personagem. Depois, 1 minuto de debate em voz alta e quatro perguntas: quem é o impostor, quem ajudou sem saber, o que aconteceu com o malote e por quê. A resposta certa só aparece no fim.',function(){abrirFecho();telaPalavra(function(){abrirDebate(CAPS[8].debate,irParaPerguntas)})})},TESTE?600:2500);return}
+    setTimeout(function(){janela('A SUA ACUSAÇÃO','Agora é a sua vez. Primeiro, a palavra do seu personagem. Depois, um minuto de reflexão ou debate, a consulta aos laudos e quatro perguntas: quem é o impostor, quem ajudou sem saber, o que aconteceu com o malote e por quê. A resposta certa só aparece no fim.',function(){abrirFecho();telaPalavra(function(){abrirDebate(CAPS[8].debate,function(){folhaLaudos(irParaPerguntas)})})})},TESTE?600:2500);return}
   if(e[1]==='placar'){capituloFechado[8]=true;faseFinal=4;setTimeout(pintarRevelacao,TESTE?600:4000);return}
   _executarApur(e)};
 
 /* ── Abertura em terminal ───────────────────────────────────────────── */
 var ABERTURA='Às 7h47, o carro-forte chega com uma hora de antecedência, e ninguém lá dentro diz ter pedido.\nUma auditoria de custódia chega sem aviso.\nQuinze funções. Uma manhã.\nUm de vocês não é quem diz.';
 var abFeita=false;
-function inicioDoJogo(){if(abFeita)return;abFeita=true;var ab=$('#abertura');if(ab)ab.remove();
+function inicioDoJogo(){if(abFeita)return;abFeita=true;registrarCaso();var ab=$('#abertura');if(ab)ab.remove();
   /* mesa em grupo: acabada (ou pulada) a abertura, abre a entrada Abrir / Entrar; o prólogo começa depois do sorteio */
   if(GRUPO&&!MP){cfiCarregarSala();return}
   ['grupo','privadas','suspeitos'].forEach(function(a){document.querySelector('[data-aba="'+a+'"]').classList.add('muda')});
+  if(!GRUPO){var continuar=restaurarTrabalho();
+    if(continuar){
+     ['grupo','privadas','suspeitos','ra'].forEach(function(a){document.querySelector('[data-aba="'+a+'"]').classList.remove('muda')});
+     prologo.planta=prologo.ondeEstou=prologo.papeis=prologo.grupo=true;
+     retomarCapitulo0688(continuar);return
+    }
+  }
   irPara('ra');glow('ra',true);pintarGrupo();pintarEnvios();
   janela('PARA COMEÇAR','Toque em RA. A primeira peça do caso é a planta de evacuação da agência. Ela fica disponível o jogo todo. Abra a planta e descubra onde você está.')}
 /* 07/10: a capa primeiro; o terminal só começa a digitar no toque (o toque também libera o som do rádio) */
@@ -3557,6 +3727,72 @@ var _executarM=executar;executar=function(e){if(e[1]==='passagem')MAQ_REV.passag
    d'A Casa pelo caseId 'carro-forte-impostor'. Pela rede passam só: o sorteio,
    o início de cada capítulo, as mensagens dos humanos e o placar final. */
 var mpCapAplicado=0,mpEsperando=null,mpAvancando={},mpInicio=Date.now(),mpUid='',mpLigado=false,mpFinalizado=false,mpMeuResumo=null,mpNomes={},mpPassouPrologo=false;
+var processoEncerrado=false;
+function guardarTrabalho(){
+ if(processoEncerrado||capitulo===0||(!MP&&GRUPO))return;
+ try{sessionStorage.setItem(chaveContexto,JSON.stringify({
+  cap:capitulo,notas:notas,argumentos:argumentos,apostas:apostas,respostas:respostas,estilo:ESTILO,
+  ritmo:{t:tRot,pos:iRot,resta:resta,fase:faseFinal,fechado:!!capituloFechado[capitulo],hora:relogioJogo,
+    envios:envios,gastos:enviosNoCap,extras:enviosExtras,marcas:PECA_ENVIO,borda:maloteEnvio,
+    emAposta:fimDeCapitulo,palpite:apostaAtual(),anterior:FARO_ANT,maquete:MAQ_REV},
+  malote:maloteVistos,fragmento:fragmentoVisivel,vistos:PECA_VISTOS,flags:PECA_FLAGS,vistoria:vistoria,suspeita:suspeita,rotulo:rotulo,
+  abertas:PECAS.filter(function(p){return p.aberta&&p.id!=='maquete'}).map(function(p){return p.id}),
+  inventario:INVENTARIO.map(function(x){return {ico:x.ico,nome:x.nome,desc:x.desc}}),
+  anotacoes:marcas.map(function(m){return {cap:m.cap,id:m.id,quem:m.quem,txt:m.txt,h:m.h}})
+ }))}catch(e){}
+}
+var retomada0688=null;
+function restaurarTrabalho(){
+ var r;try{r=JSON.parse(sessionStorage.getItem(chaveContexto))}catch(e){}
+ if(!r||!r.cap||r.cap>8||r.cap<1)return 0;
+ retomada0688=r;
+ if(r.ritmo){
+  enviosExtras=r.ritmo.extras||0;PECA_ENVIO=r.ritmo.marcas||{};maloteEnvio=!!r.ritmo.borda;
+  FARO_ANT=r.ritmo.anterior||null;Object.assign(MAQ_REV,r.ritmo.maquete||{});
+ }
+ respostas=r.respostas||{};apostas=r.apostas||{};argumentos=r.argumentos||{};ESTILO=r.estilo;
+ maloteVistos=r.malote||{};fragmentoVisivel=!!r.fragmento;PECA_FLAGS=r.flags||{};PECA_VISTOS=r.vistos||{};notas=r.notas||{};suspeita=r.suspeita||{};rotulo=r.rotulo||{};
+ INVENTARIO=r.inventario||[];marcas=r.anotacoes||[];vistoria=r.vistoria||vistoria;
+ seqMsg=Math.max(seqMsg,...marcas.map(function(m){return m.id||0}));
+ (r.abertas||[]).forEach(abrirPecaCap);
+ if(PECA_FLAGS.passagem){PASSAGEM_VISIVEL=true;MAQ_REV.passagem=true}
+ return r.cap
+}
+// Não devolver orçamento, tempo ou envios já gastos ao recarregar a mesa.
+function retomarCapitulo0688(n){
+ var r=retomada0688;retomada0688=null;
+ var dados=r&&r.cap===n&&r.ritmo;
+ estiloVisto=true;comecarCapitulo(n);
+ if(!dados)return;
+ $('#janela').hidden=true;filaJanelas=[];
+ tRot=dados.t;iRot=dados.pos;resta=dados.resta;relogioJogo=dados.hora;
+ envios=dados.envios;enviosNoCap=dados.gastos;marcas=r.anotacoes||[];pintarEnvios();
+ if(n===8){
+  faseFinal=dados.fase;
+  if(faseFinal===4){capituloFechado[8]=true;pintarRevelacao();return}
+  if(faseFinal===3){ROT=C8B;return}
+ }
+ if(!dados.fechado){guardarTrabalho();return}
+ capituloFechado[n]=true;$('#tempo').classList.add('parado');
+ if(dados.emAposta&&n<8){
+  var a=dados.palpite||{};
+  apostaModo=a.modo==='personagem'?'pers':'num';votoEm=a.numero;votoPers=a.personagem;apostaConf=a.confianca;
+  fimDeCapitulo=true;irPara('suspeitos');return
+ }
+ abrirFecho();
+ if(respostas[n]){
+  filaPerg=CAPS[n].perg.slice(respostas[n].length);
+  if(filaPerg.length)proximaPerg();
+  else if(n===8&&vistoria.assinada)registrarAta();
+  else fimDasPerguntas()
+ }else if(n===8){
+  if(vistoria.anterior||vistoria.lidos.length)folhaLaudos(irParaPerguntas);
+  else telaPalavra(function(){abrirDebate(CAPS[8].debate,function(){folhaLaudos(irParaPerguntas)})})
+ }else abrirDebate(CAPS[n].debate,irParaPerguntas)
+}
+window.addEventListener('pagehide',guardarTrabalho);
+document.addEventListener('visibilitychange',function(){if(document.hidden)guardarTrabalho()});
+
 function mpSala(){return window.DragonSala||null}
 function mpHumanos(room,players){var pp=room&&room.oi&&room.oi.papeis||{};return (players||[]).filter(function(p){return pp[p.id]})}
 /* as imagens do inventário são blob: deste aparelho; vão pela rede como data: */
@@ -3572,10 +3808,12 @@ function mpRecebeMsgs(lista){lista.sort(function(a,b){return (a.ms||0)-(b.ms||0)
   /* o que chegou antes desta página abrir ficou para trás (recarga) */
   if(m.de===mpUid||(m.ms||0)<mpInicio-3000)return;
   var de=m.slot;if(!de||!HUM_SLOT[de]||de===EU)return;
-  var b={de:de,h:hora()};if(m.txt)b.txt=m.txt;if(m.anexo){b.anexo=m.anexo;if(m.img)b.img=m.img}
+  var b={de:de,h:hora(),escolhida:true};
+  if(m.txt)b.txt=textoSeguro(m.txt);
+  if(m.anexo){b.anexo=textoSeguro(m.anexo).replace(/"/g,'&quot;');if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.img||''))b.img=m.img}
   if(m.para==='grupo'){grupo.push(b);if(aba==='grupo')pintarGrupo();else glow('grupo',true);
     /* a resposta do sistema a uma frase pronta sai igual em todos os celulares */
-    if(m.txt&&m.cap===capitulo)replicaGrupo(m.txt)}
+    if(m.txt&&m.cap===capitulo&&CAPS[capitulo]?.rg?.some(function(item){return item[1]===m.txt}))replicaGrupo(m.txt)}
   else if(m.para===EU){if(!privadas[de])privadas[de]={nao:0,msgs:[]};privadas[de].msgs.push(b);privadas[de].ordem=++ordemPriv;
     if(!(aba==='privadas'&&abertaPriv===de))privadas[de].nao++;if(abertaPriv===de)pintarConv();pintarListaPriv()}
 })}
@@ -3596,7 +3834,9 @@ function mpChecar(room,players){if(!MP||!room||!room.oi)return;
   var mestre=mpSala().papel==='master',prox=n+1,alvo=prox===8?'o capítulo final':'o Capítulo '+prox;
   if(mpEsperando!==null&&mpEsperando>=n)mpFaixa(prontos>=total?(mestre?'Todos prontos. Comece '+alvo+' pelo botão Sala.':'Todos prontos. Aguardando o Mestre abrir '+alvo+'.'):'Aguardando a mesa: '+prontos+' de '+total+' prontos para '+alvo+'.'+(mestre?' Pelo botão Sala você pode começar sem esperar.':''));
   if(!mestre||n>=8)return;
-  function abrir(){if(mpAvancando[prox])return;mpAvancando[prox]=true;mpSala().acao(null);mpSala().atualizarSala({cap:{n:prox,t0Ms:Date.now()+2500}})}
+  function abrir(){if(mpAvancando[prox])return;
+   if(prontos<total&&!confirm('Ainda faltam '+(total-prontos)+' participante(s). Avançar encerra as respostas pendentes. Continuar?'))return;
+   mpAvancando[prox]=true;mpSala().acao(null);mpSala().atualizarSala({cap:{n:prox,t0Ms:Date.now()+2500}})}
   if(prontos>=total&&room.ritmo!=='conduzido'){abrir();return}
   if(prontos>0)mpSala().acao({rotulo:prox===8?'Abrir o capítulo final':'Começar o Capítulo '+prox,
     texto:prontos+' de '+total+' prontos para '+alvo+'.'+(prontos>=total?'':' Quem ainda não terminou entra direto.'),aoTocar:abrir});
@@ -3606,20 +3846,25 @@ function mpChecar(room,players){if(!MP||!room||!room.oi)return;
 function mpEncerrarLocal(){
   if(capitulo>=1&&capitulo<=7){capituloFechado[capitulo]=true;
     if(!apostas[capitulo])apostas[capitulo]={numero:votoEm,personagem:votoEm?ID_DE[votoEm]:null,confianca:apostaConf}}
-  $('#janela').hidden=true;$('#telaRA').hidden=true;fecharFolha();fecharFecho();
-  if(window.CFIMaquete&&CFIMaquete.aberta())CFIMaquete.fechar()}
+  filaJanelas=[];$('#janela').hidden=true;$('#telaRA').hidden=true;fecharFolha();fecharFecho();
+  window.MosaicoCaso?.fechar?.();if(window.CFIMaquete&&CFIMaquete.aberta())CFIMaquete.fechar()}
 function mpAplicarCap(cap){var n=cap.n;mpCapAplicado=n;mpEsperando=null;mpFaixa(null);
   setTimeout(function(){
+    if(mpCapAplicado!==n)return;
     if(capitulo===0&&!mpPassouPrologo){mpRetomar(n);return}
     mpEncerrarLocal();irPara('grupo');comecarCapitulo(n)},Math.max(0,(cap.t0Ms||0)-Date.now()))}
 /* Ainda no prólogo quando a mesa seguiu (o Mestre avançou), ou de volta depois de
    recarregar no meio da partida: entra direto no capítulo da mesa. */
-function mpRetomar(n){var ab=$('#abertura');if(ab)ab.remove();
+function mpRetomar(n){var recuperada=restaurarTrabalho();var ab=$('#abertura');if(ab)ab.remove();
   $('#janela').hidden=true;fecharFecho();
   ['grupo','privadas','suspeitos','ra'].forEach(function(a){document.querySelector('[data-aba="'+a+'"]').classList.remove('muda')});
   prologo.planta=prologo.ondeEstou=prologo.papeis=prologo.grupo=true;mpPassouPrologo=true;
-  irPara('grupo');comecarCapitulo(n);
-  janela('A MESA SEGUIU',n===1&&mpCapAplicado===1?'O Mestre abriu o Capítulo 1. O prólogo fica para outra vez; a planta continua na aba RA.':'Você voltou à mesa no meio da partida. O jogo retoma no '+(n===8?'capítulo final':'Capítulo '+n)+'. O que foi feito antes desta volta não ficou neste aparelho.')}
+  if(recuperada&&n>0&&n<8&&apostas[n]){
+    capitulo=n;capituloFechado[n]=true;mpPronto(n);return
+  }
+  if(recuperada===n){retomarCapitulo0688(n);return}
+  estiloVisto=true;irPara('grupo');comecarCapitulo(n);
+  janela('A MESA SEGUIU',recuperada?'Você retomou o capítulo da mesa. Suas provas, notas e respostas dos capítulos concluídos foram recuperadas neste aparelho.':'A mesa já começou. A planta continua na aba RA. A partir deste capítulo você poderá guardar suas provas.') }
 function mpFimDaPartida(total){if(mpFinalizado)return;mpFinalizado=true;
   mpMeuResumo={papel:EU_PAPEL,final:Math.round(total*10)/10};
   mpSala().atualizarEu({resumo:mpMeuResumo,etapa:8});mpPintarPlacar()}
@@ -3670,8 +3915,14 @@ if(GRUPO&&!MP)window.DragonSalaAntesDeIniciar=function(ctx){var ps=(ctx.players|
   if(N>12){alert('A mesa aceita até 12 jogadores.');throw new Error('Jogadores demais.')}
   var semente='S-'+ctx.code+'-'+Date.now().toString(36).toUpperCase(),r=gerador(semente+'|sala');
   function mist(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  if(Q.get('reabrir')==='1'){
+   var ret=null;try{ret=JSON.parse(sessionStorage.getItem('cfi:grupoAnterior'))}catch(e){}
+   if(!ret||!ret.hum||ret.hum.length!==N){var msg='A reabertura requer os '+(ret?ret.hum.length:'mesmos')+' participantes da ocorrência anterior. Para um elenco diferente, abra outro caso.';alert(msg);throw new Error(msg)}
+   var alocados={};mist(ps).forEach(function(pl,i){alocados[pl.id]=ret.hum[i]});
+   return {oi:{p:ret.p,partida:ret.partida,casa:ret.casa,humanos:N,papeis:alocados,formas:ret.formas,teste:TESTE}}
+  }
   var casa=casaDaFaixa(N);
-  var bolsa=JOGAVEIS.filter(function(id){return casaMin(id)<=casa}),imp=bolsa[Math.floor(r()*bolsa.length)];
+  var bolsa=JOGAVEIS.filter(function(id){return casaMin(id)<=casa}),imp=escolherAutor(bolsa,r,semente);
   var cand=JOGAVEIS.filter(function(id){return naCasaDe(casa,id)&&id!==imp});
   var aj=ajudanteDe(imp,semente),pref=[aj,imp==='tecnico'?null:'tecnico'].filter(function(id){return id&&cand.indexOf(id)>=0});
   var ordem=pref.concat(mist(cand.filter(function(id){return pref.indexOf(id)<0})));
@@ -3715,7 +3966,7 @@ if(MP){cfiCarregarSala();inicioDoJogo()}
   ['rg','rp'].forEach(function(k){if(C[k])C[k]=C[k].map(function(x){return [x[0],T(x[1])]})});
   if(C.rep){var R={};Object.keys(C.rep).forEach(function(k){var v=C.rep[k];R[T(k)]=typeof v==='string'?T(v):v});C.rep=R}
   if(C.debate)C.debate={pergunta:T(C.debate.pergunta),falas:C.debate.falas.map(function(f){return [f[0],T(f[1])]})}})})();
-window.CFIMesa={maquete:function(){abrirMaquete()},partida:PCOD,impostor:IMP,casa:CASA,papel:EU_PAPEL,numero:EU,presentes:PRESENTES,pular:function(){inicioDoJogo();prologo.planta=prologo.ondeEstou=prologo.papeis=true;abrirGrupo();$('#janelaOk').click()},
+if(TESTE)window.CFIMesa={maquete:function(){abrirMaquete()},partida:PCOD,impostor:IMP,casa:CASA,papel:EU_PAPEL,numero:EU,presentes:PRESENTES,pular:function(){inicioDoJogo();prologo.planta=prologo.ondeEstou=prologo.papeis=true;abrirGrupo();$('#janelaOk').click()},
   tempo:function(s){tRot=s},estado:function(){return {cap:capitulo,tRot:tRot,iRot:iRot,grupo:grupo.length,prologo:prologo,resta:resta,respostas:respostas,apostas:apostas,inv:INVENTARIO.length,envios:envios}},cap:function(n){estiloVisto=true;comecarCapitulo(n)},capComEstilo:function(n){comecarCapitulo(n)},papeis:function(){mostrarPapeis()},revelacao:function(){pintarRevelacao()},epilogo:function(){abrirFecho();pintarEpilogo()},palavra:function(){abrirFecho();telaPalavra(function(){})},podio:function(){abrirFecho();mpPodio()},blocos:function(){return blocosRevelacao().map(function(l){return l[0]+': '+T(l[1]).slice(0,80)})},epi:function(){return {n:EPILOGO.length,q:PERGUNTA_SEM_PONTOS,c8b:C8B.length}},fimPrologo:function(){fimDoPrologo()},fim:function(){fimDoCapitulo()},
   fecho:{dados:function(){return {respostas:respostas,apostas:apostas,argumentos:argumentos}},estilo:function(e){ESTILO=e},resumo:function(){return resumoPartida()},ler:function(c){return lerCodigoFaro(c)},escrever:function(){return escreverCodigoFaro(resumoPartida())},pistas:function(c){return pistasVistas(c).map(function(p){return p.ids.join('+')+': '+T(p.txt)})},tipo:function(id){return tipoDe(id)},escuro:function(){return escuroAtivo},placar:function(){mostrarPlacar()},rg:function(n){return CAPS[n].rg.map(function(x){return x[0]+' '+x[1]})},rot5:function(){return CAPS[5].rot.slice(0,40).map(function(e){return e[0]+e[1]}).join(' ')}}};
 if(MP&&TESTE)window.CFIMesa.mp={pronto:function(n){mpPronto(n)},estado:function(){return {papel:EU_PAPEL,eu:EU,p:PCOD,casa:CASA,partida:PARTIDA,hum:Object.keys(MP_HUM).sort().join(','),slots:JSON.stringify(SLOT_DE),cap:capitulo,ligado:mpLigado,capApl:mpCapAplicado,esp:mpEsperando,roomCap:JSON.stringify((mpSala()&&mpSala().sala||{}).cap||null),faixa:($('#mpFaixa')||{}).textContent||''}},
