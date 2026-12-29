@@ -72,6 +72,27 @@
   let rodizioSala = null;
   // A mesma pergunta pode voltar em outra manhã ou em outra rodada da sala.
   let rodadaPauta = 0;
+  const painel=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+  let filaPainel=Promise.resolve();
+  // Não reaproveitar comandos de outra pauta, nem permitir que duas abas
+  // avancem simultaneamente o mesmo fecho.
+  function conduzir(fs,db,ref,patch){
+    const rodada=rodadaPauta;
+    filaPainel=filaPainel.catch(()=>{}).then(()=>fs.runTransaction(db,async tx=>{
+      const sala=(await tx.get(ref)).data(), p=sala?.partida;
+      if(!sala?.ativa || p?.painel!==painel || Number(p.abertaEmMs)!==rodada)return;
+      const f=patch['partida.fecho'], ant=p.fecho;
+      if(ant?.fase){
+        if(!f && !Object.hasOwn(patch,'publicState.encerradaEmMs'))return;
+        if(!f && patch['publicState.encerradaEmMs']===null)return;
+        const ordem={revelacao:1,podio:2,detalhe:3};
+        if(f&&(ordem[f.fase]<ordem[ant.fase] || (f.fase===ant.fase&&(f.passo||0)<=(ant.passo||0))))return;
+      }
+      const final=f?.placar&&p.placar?{...patch,'partida.fecho':{...f,placar:Object.values(p.placar).sort((a,b)=>b.pontos-a.pontos)}}:patch;
+      tx.update(ref,{...final,'partida.revisao':(p.revisao||0)+1});
+    }));
+    return filaPainel;
+  }
   function lembrarRodizio(r) {
     if (r && typeof r === 'object') rodizioSala = r;
     return rodizioSala;
@@ -108,8 +129,13 @@
     };
 
     if (souMestre()) {
-      const snap = await fs.getDoc(ref);
-      const atual = doDoc(snap.exists() ? snap.data() : null);
+      const dados=await fs.runTransaction(db,async tx=>{
+        const d=(await tx.get(ref)).data();
+        if(!d?.ativa)throw new Error('Sala encerrada.');
+        tx.update(ref,{'partida.painel':painel});
+        return d;
+      });
+      const atual=doDoc(dados);
       /* Pergunta já congelada e isto NÃO é rodada nova → não redesenha
          (PADRAO-SALA §5 / sala-partida.js). `novaRodada` é o id que acabou;
          se a sala ainda tem exatamente esse id, a próxima precisa sair. */
@@ -144,7 +170,8 @@
       const patch = {
         'partida.pergunta': id,
         'partida.variacao': variacao,
-        'partida.abertaEmMs': Date.now(),
+        'partida.abertaEmMs': Math.max(Date.now(),rodadaPauta+1),
+        'partida.revisao': 1,
         'partida.opcoes': combinado,
         /* O fecho e a fase da rodada passada não podem sobreviver à nova:
            sem zerar, o telão abriria a partida seguinte com o pódio da
@@ -156,7 +183,12 @@
       };
       if (rodizioNovo) patch['partida.rodizio'] = rodizioNovo;
       // Em sala jamais cair em sorteios independentes se a gravação falhar.
-      await fs.updateDoc(ref, patch);
+      await fs.runTransaction(db,async tx=>{
+        const d=(await tx.get(ref)).data();
+        if(!d?.ativa||d.partida?.painel!==painel||Number(d.partida?.abertaEmMs||0)!==rodadaPauta)
+          throw new Error('A rodada mudou em outra aba.');
+        tx.update(ref,patch);
+      });
       rodadaPauta=patch['partida.abertaEmMs'];
       return { pergunta: id, opcoes: combinado, variacao };
     }
@@ -207,7 +239,7 @@
         fechadas: [...new Set([...(Array.isArray(base.fechadas) ? base.fechadas : []), id])],
       };
       lembrarRodizio(novo);
-      await fs.updateDoc(ref, { 'partida.rodizio': novo });
+      await conduzir(fs,db,ref, { 'partida.rodizio': novo });
     } catch (e) {
       console.error('MOSAICO: não consegui marcar a pergunta fechada na sala.', e);
     }
@@ -383,7 +415,7 @@
     if (!code || !souMestre()) return;
     try {
       const { fs, db } = await firebase();
-      await fs.updateDoc(fs.doc(db, COLECAO, code), {
+      await conduzir(fs,db,fs.doc(db, COLECAO, code), {
         'partida.atividade': {
           sensor, rotulo: rotulo || sensor, partida: partida || null,
           abertaEmMs: Date.now(), fimMs,
@@ -405,7 +437,7 @@
     if (!code || !souMestre()) return;
     try {
       const { fs, db } = await firebase();
-      await fs.updateDoc(fs.doc(db, COLECAO, code), {
+      await conduzir(fs,db,fs.doc(db, COLECAO, code), {
         'partida.fase': {
           nome, rotulo: rotulo || nome, partida: partida || null,
           abertaEmMs: Date.now(), fimMs: fimMs || 0,
@@ -517,7 +549,16 @@
     const ref = fs.doc(db, COLECAO, code);
     // Uma chegada durante outra gravação entra na fila. A nota e o recibo
     // são confirmados juntos, inclusive quando o Mestre reabre a página.
-    let fila=Promise.resolve();
+    // O último recibo pode ter sido gravado pouco antes de a aba fechar.
+    // Reconstituir o fecho também quando já não há pedidos na fila.
+    let fila=(async()=>{
+      const p=(await fs.getDocFromServer(ref)).data()?.partida;
+      if(!p?.placar||p.painel!==painel||Number(p.abertaEmMs)!==rodadaPauta)return;
+      const total=await quantosNaMesa();
+      if(Number(p.abertaEmMs)!==rodadaPauta)return;
+      const notas=Object.values(p.placar).sort((x,y)=>y.pontos-x.pontos);
+      aoFechar(notas,notas.length,total,p.fecho);
+    })().catch(e=>console.warn('MOSAICO: não consegui recuperar o placar.',e));
     unsubNotas = fs.onSnapshot(
       fs.query(fs.collection(db, COLECAO, code, 'acoes'), fs.orderBy('pedidoEmMs')),
       (snap) => {
@@ -530,6 +571,7 @@
               if(!a||a.atendido||a.tipo!=='placar')return;
               const sala=(await trx.get(ref)).data();
               const p=sala?.partida;
+              if(!sala?.ativa||p?.painel!==painel)return;
               trx.update(d.ref,{atendido:true,atendidoEmMs:Date.now()});
               if(!p || !sala.ativa || p.fecho?.fase || p.pergunta!==a.partida ||
                   Number(p.abertaEmMs||0)!==Number(a.rodada||0))return;
@@ -579,7 +621,7 @@
     if (!code || !souMestre()) return;
     try {
       const { fs, db } = await firebase();
-      await fs.updateDoc(fs.doc(db, COLECAO, code), patch);
+      await conduzir(fs,db,fs.doc(db, COLECAO, code), patch);
     } catch (e) {
       console.error('MOSAICO: não consegui publicar para o telão.', e);
     }

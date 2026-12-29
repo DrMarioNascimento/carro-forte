@@ -1118,7 +1118,14 @@ function entregarDecisao(){
 function entregarAMesa(){
  if(state.entregue)return;
  state.entregue=true;
- window.MosaicoPauta?.entregarNota?.(pontuar().total,state.game);
+ if(window.MosaicoPauta?.temSala?.()){
+  const rodada=window.MosaicoPauta.rodadaAtual();
+  window.MosaicoPauta.entregarNota(pontuar().total,state.game).then(ok=>{
+   if(ok || rodada!==window.MosaicoPauta.rodadaAtual())return;
+   state.entregue=false;
+   if(window.confirm('A nota ainda não chegou à mesa. Tentar o envio novamente?'))entregarAMesa();
+  });
+ }
 }
 /* Só o Mestre chega aqui, e a cada nota que entra.
 
@@ -1127,9 +1134,17 @@ function entregarAMesa(){
    sem entregar deixa a mesa inteira parada para sempre, com a tela grande na
    pergunta e ninguém sabendo o que esperar. O Mestre ganha o botão, e ele diz
    QUANTOS faltam — nunca quanto alguém fez. Contagem não é placar parcial. */
-function conduzirFecho(lista,entregues,total){
+function conduzirFecho(lista,entregues,total,fecho){
  if(state.fechoComecou)return;
  state.placar=lista;
+ if(fecho?.fase){
+  state.fechoComecou=true;
+  if(fecho.fase==='detalhe'||(fecho.fase==='podio'&&!state.telao))return;
+  state.podioMostrado=fecho.fase==='podio';
+  state.passos=fecho.passos||[];
+  state.passoFecho=fecho.passo||0;
+  agendarFecho();return;
+ }
  if(total&&entregues>=total)return iniciarFecho();
  if(!entregues)return;
  window.DragonSala?.acao({

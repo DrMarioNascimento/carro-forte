@@ -344,7 +344,7 @@
           const sala=(await trx.get(ref)).data();
           if(!sala?.ativa || sala.fase!=='jogo' || String(sala.partida?.rodada||'')!==rodada())return null;
           if(sala.mesa?.maos)return daRodada(sala.mesa)?sala.mesa:null;
-          trx.update(ref,{mesa});
+          trx.update(ref,{mesa:{...mesa,distribuidaEm:fs2.serverTimestamp()}});
           return mesa;
         });
         return atual ? montar(atual,nomes) : null;
@@ -436,7 +436,7 @@
       const fs2 = await import('https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js');
       const uid = await meuUid();
       await fs2.addDoc(fs2.collection(db, 'noite', code, 'acoes'), {
-        jogadorId: uid, tipo, ...dados, rodada:rodada(), distribuicao, pedidoEmMs: Date.now(), atendido: false,
+        jogadorId: uid, tipo, ...dados, rodada:rodada(), distribuicao, pedidoEmMs: Date.now(), recebidoEm:fs2.serverTimestamp(), atendido: false,
       });
       return true;
     } catch (e) {
@@ -456,22 +456,38 @@
     const ref = doc(db, 'noite', code);
     // A fila é serial e cada atendimento confirma o pedido e a mesa juntos.
     // Uma disputa de rede não pode duplicar uma captura ou uma assinatura.
-    let fila = Promise.resolve();
-    unsubAcoes = fs2.onSnapshot(
-      fs2.query(fs2.collection(db,'noite',code,'acoes'),fs2.orderBy('pedidoEmMs')),
-      (snap)=>{
-        for(const mudanca of snap.docChanges()){
-          const d=mudanca.doc;
-          if(mudanca.type==='removed'||d.data()?.atendido)continue;
-          fila=fila.then(()=>fs2.runTransaction(db,async trx=>{
+    const pendentes=new Map();
+    let ativo=true, processando=false, timer=0, religar=0, parar=null;
+    function aviso(texto){
+      let faixa=document.getElementById('fila-noite-status');
+      if(!faixa && texto){
+        faixa=document.createElement('div'); faixa.id='fila-noite-status';
+        faixa.setAttribute('role','status');
+        faixa.style.cssText='position:fixed;bottom:1rem;left:1rem;right:1rem;padding:.7rem;background:#421d11;color:white;z-index:9999';
+        document.body.appendChild(faixa);
+      }
+      if(faixa){faixa.hidden=!texto;faixa.textContent=texto;}
+    }
+    function ordem(a,b){
+      const t=a.data().recebidoEm,u=b.data().recebidoEm;
+      const x=t?.toMillis?.()??a.data().pedidoEmMs, y=u?.toMillis?.()??b.data().pedidoEmMs;
+      return x-y || (t?.nanoseconds||0)-(u?.nanoseconds||0) || (a.id<b.id?-1:a.id>b.id?1:0);
+    }
+    async function processar(){
+      if(!ativo||processando||timer)return;
+      processando=true;
+      try{
+        while(ativo&&pendentes.size){
+          const d=[...pendentes.values()].sort(ordem)[0];
+          await fs2.runTransaction(db,async trx=>{
             const pedido=await trx.get(d.ref);
             const a=pedido.data();
             if(!a || a.atendido)return;
             const sala=await trx.get(ref);
             const mesa=sala.data()?.mesa;
-            if(!mesa?.maos||!daRodada(mesa)||mesa.distribuidoEmMs!==distribuicao)return;
+            if(!sala.data()?.ativa || !mesa?.maos||!daRodada(mesa)||mesa.distribuidoEmMs!==distribuicao)return;
             if(String(a.rodada||'')!==rodada() || (a.distribuicao && a.distribuicao!==distribuicao)){
-              trx.update(d.ref,{atendido:true,atendidoEmMs:Date.now()});
+              trx.update(d.ref,{atendido:true,aceito:false,atendidoEmMs:Date.now()});
               return;
             }
             const aplicado=aplicar(mesa,a);
@@ -485,12 +501,37 @@
               }
               trx.update(ref,patch);
             }
-            trx.update(d.ref,{atendido:true,atendidoEmMs:Date.now()});
-          })).catch(e=>console.error('MOSAICO: pedido pendente de sincronização.',e));
+            trx.update(d.ref,{atendido:true,aceito:!!aplicado,atendidoEmMs:Date.now()});
+          });
+          pendentes.delete(d.id);
         }
-      },
-      e=>console.error('MOSAICO: perdi a fila de pedidos.',e),
-    );
+        aviso('');
+      }catch(e){
+        console.error('MOSAICO: pedido pendente de sincronização.',e);
+        if(ativo){
+          aviso('Pedido pendente. A mesa está tentando sincronizar novamente.');
+          timer=setTimeout(()=>{timer=0;processar();},2000);
+        }
+      }finally{processando=false;}
+    }
+    function escutar(){
+      timer=0;
+      if(!ativo)return;
+      parar=fs2.onSnapshot(fs2.collection(db,'noite',code,'acoes'),{includeMetadataChanges:true},snap=>{
+        if(snap.metadata.fromCache)return;
+        pendentes.clear();
+        for(const d of snap.docs){
+          if(!d.metadata.hasPendingWrites&&!d.data().atendido)pendentes.set(d.id,d);
+        }
+        processar();
+      },e=>{
+        console.error('MOSAICO: perdi a fila de pedidos.',e);
+        aviso('A conexão com os pedidos caiu. Tentando reconectar…');
+        clearTimeout(religar); religar=setTimeout(escutar,3000);
+      });
+    }
+    unsubAcoes=()=>{ativo=false;clearTimeout(timer);clearTimeout(religar);parar?.();aviso('');};
+    escutar();
   }
 
   /* Muda a mesa NO LUGAR e diz se mudou. Cada regra confere de novo o que o
@@ -500,7 +541,11 @@
   function aplicar(mesa, a) {
     const minha = mesa.maos[a.jogadorId];
     if(!Array.isArray(minha)) return false;
-    if(a.tipo!=='placar' && a.pedidoEmMs>mesa.distribuidoEmMs+1200000)return false;
+    // Em salas novas, compare somente instantes confirmados no servidor.
+    // A hora local existe para compatibilidade com as mesas antigas.
+    const inicio=mesa.distribuidaEm?.toMillis?.()??mesa.distribuidoEmMs;
+    const recebido=a.recebidoEm?.toMillis?.()??(mesa.distribuidaEm?NaN:a.pedidoEmMs);
+    if(a.tipo!=='placar' && (!Number.isFinite(recebido)||recebido<inicio||recebido>inicio+1200000))return false;
     if (a.tipo === 'comprar') {
       if (!mesa.pool || !mesa.pool.length) return false;
       /* A pilha agora é de todos, e duas pessoas podem escolher a mesma peça
