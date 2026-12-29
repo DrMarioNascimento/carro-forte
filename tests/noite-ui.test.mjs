@@ -80,6 +80,7 @@ test('A Noite · retém só os dados de quem apresentou a declaração',()=>{
 });test('A Noite · dois participantes com o mesmo nome concorrem sem duplicar uma assinatura',async()=>{
   const host=carregar(),visitante=carregar();
   const mesa={maos:{alfa:['F16','F14'],beta:['F30','F31']},pool:['F10'],distribuidoEmMs:Date.now()};
+  mesa.distribuidaEm={toMillis:()=>mesa.distribuidoEmMs};
   const fila=[],ouvir={};
   try{
     const arq=ler('a-noite/telao-publica.js');
@@ -93,7 +94,7 @@ test('A Noite · retém só os dados de quem apresentou a declaração',()=>{
         distribuir:async()=>({uid,inicio:mesa.distribuidoEmMs,mao:mesa.maos[uid],pool:mesa.pool,meuNome:'João',
           jogadores:[{uid:uid==='alfa'?'beta':'alfa',nome:'João'}]}),
         ouvirMesa:fn=>{ouvir[uid]=fn;fn(mesa,uid);},
-        pedir:async(tipo,dados)=>{fila.push({tipo,...dados,jogadorId:uid});return true},
+        pedir:async(tipo,dados)=>{fila.push({tipo,...dados,jogadorId:uid,recebidoEm:{toMillis:()=>mesa.distribuidoEmMs+100}});return true},
       };
       tocar(w,'#enterBtn');await new Promise(resolve=>setImmediate(resolve));
     }
@@ -233,6 +234,7 @@ test('Captura · contagem da tarde preservada, ratificada, retificada ou complet
 test('Captura · impasse com duas pessoas reabre o trecho, mostra a proposta anterior e credita uma única vez',async()=>{
  const host=carregar(),visitante=carregar();
  const mesa={maos:{alfa:['F16','F14'],beta:['F16','F31']},pool:[],distribuidoEmMs:Date.now()};
+ mesa.distribuidaEm={toMillis:()=>mesa.distribuidoEmMs};
  const fila=[],ouvir={};
  try{
   const arq=ler('a-noite/telao-publica.js');
@@ -243,7 +245,7 @@ test('Captura · impasse com duas pessoas reabre o trecho, mostra a proposta ant
    w.MosaicoSalaPartida={atual:'peso',mestre:w===host,ritmoAtual:60,ritmo:async()=>60,abrir:async()=>({pergunta:'peso',variacao:'v02',jogadores:2})};
    w.MosaicoTelao={distribuir:async()=>({uid,inicio:mesa.distribuidoEmMs,mao:mesa.maos[uid],pool:mesa.pool,meuNome:uid,
     jogadores:[{uid:uid==='alfa'?'beta':'alfa',nome:'Investigador'}]}),
-    ouvirMesa:fn=>{ouvir[uid]=fn;fn(mesa,uid);},pedir:async(tipo,dados)=>{fila.push({tipo,...dados,jogadorId:uid});return true}};
+    ouvirMesa:fn=>{ouvir[uid]=fn;fn(mesa,uid);},pedir:async(tipo,dados)=>{fila.push({tipo,...dados,jogadorId:uid,recebidoEm:{toMillis:()=>mesa.distribuidoEmMs+100}});return true}};
    tocar(w,'#enterBtn');await new Promise(resolve=>setImmediate(resolve));
    citar(w,0,'regional',false);citar(w,0,'video',false);
    tocar(w,'[data-action=risk]');tocar(w,'[data-field="0"]');tocar(w,'#ressalvar');

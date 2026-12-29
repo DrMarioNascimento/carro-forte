@@ -11,14 +11,22 @@ function simular(papel='',doc={}){
  w.MOSAICO_ROOM=papel?{code:'SALA',role:papel,players:[{id:'master'},{id:'guest'}]}:{local:true};
  w.DragonSala={auth:{currentUser:{uid:papel}},acao(){}};
  w.MosaicoCaso={iniciar(x){this.ultima=x},fecharPartida(){return {parecer:'Teste'}}};
+ if(papel && !Object.hasOwn(doc,'ativa'))doc.ativa=true;
  w.ponte={fs:{
    doc(){return 'sala'},
+   async runTransaction(db,fn){
+     const escritas=[];
+     const retorno=await fn({get:async()=>({exists:()=>true,data:()=>structuredClone(doc)}),
+       update:(ref,patch)=>escritas.push([ref,patch])});
+     for(const [ref,patch] of escritas)await this.updateDoc(ref,patch);
+     return retorno;
+   },
    async getDoc(){return {exists:()=>true,data:()=>doc}},
    async updateDoc(ref,patch){for(const [chave,valor]of Object.entries(patch)){const [a,b]=chave.split('.');(doc[a]??={})[b]=valor}}
  }};
  const executar=(arq)=>{const s=w.document.createElement('script');s.textContent=ler(arq).replace('if (api) return api;','return window.ponte;');w.document.body.appendChild(s)};
  for(const a of ['hipoteses-por-camada.js','a-mesa/ata-carro.js','a-mesa/fragmentos.js','a-mesa/variacoes-carro-dados.js','a-mesa/variacoes-carro.js','a-mesa/pauta-da-mesa.js'])executar(a);
- w.MosaicoPauta={...w.MosaicoPauta,abertura:fn=>fn(),ouvirPartida(){},arbitrarPlacar(){},entregarNota(){},marcarFechadaSala(){},abrirFase(){}};
+ w.MosaicoPauta={...w.MosaicoPauta,abertura:fn=>fn(),ouvirPartida(){},arbitrarPlacar(){},async entregarNota(){return true},marcarFechadaSala(){},abrirFase(){}};
  executar('a-mesa/game.js');
  return w;
 }
@@ -137,15 +145,20 @@ test('A Mesa · notas simultâneas chegam uma vez e a rodada anterior fica fora 
   const lerDoc=ref=>({exists:()=>!!dados[ref],data:()=>dados[ref]});
   const escrever=(ref,patch)=>{
    for(const [chave,valor] of Object.entries(patch)){
-    if(chave==='partida.placar')sala.partida.placar=valor;
+    if(chave.startsWith('partida.'))sala.partida[chave.slice(8)]=valor;
     else dados[ref][chave]=valor;
    }
   };
   w.MOSAICO_ROOM={code:'ABC234',role:'master'};
   w.ponte={fs:{
-   doc:()=> 'sala',getDoc:async ref=>lerDoc(ref),orderBy(){},query(){},collection(){},
+   doc:()=> 'sala',getDoc:async ref=>lerDoc(ref),getDocFromServer:async ref=>lerDoc(ref),orderBy(){},query(){},collection(){},
    onSnapshot(q,fn){escuta=fn;return ()=>{};},
-   runTransaction:async(db,fn)=>{await pausa;return fn({get:async ref=>lerDoc(ref),update:escrever});},
+   runTransaction:async(db,fn)=>{
+    // A abertura da pauta também é transacional. Pausar somente a fila
+    // de notas, depois de o mestre ter reivindicado esta rodada.
+    if(escuta)await pausa;
+    return fn({get:async ref=>lerDoc(ref),update:escrever});
+   },
    getDocs:async()=>({size:2}),
   }};
   w.eval(ler('a-mesa/pauta-da-mesa.js').replace('if (api) return api;','return window.ponte;'));
