@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <meta name="theme-color" content="#050b12" />
   <title>MOSAICO — Celular · A Manhã do Carro-Forte</title>
-  <link rel="stylesheet" href="styles.css?v=20261012-v2" />
+  <link rel="stylesheet" href="styles.css?v=20270101-mesa" />
   <link rel="stylesheet" href="pele-mesa.css?v=20261011-pele2" />
   <link rel="stylesheet" href="../carro-forte-terminal.css?v=20260901-linha-inteira" />
   <link rel="stylesheet" href="iphone-guard.css?v=20260906-pf-all" />
   <link rel="stylesheet" href="../comum/css/profundidade-1mais1.css?v=20260930-foco" />
 <script src="../assistencia-telas.js?v=assistencia-20261103"></script><meta name="author" content="Prof. Mário César Nascimento, PhD e Osana Melo Nascimento"><meta name="application-name" content="Studio Dragon Games · Universo MOSAICO"><script src="../investigar.js?v=20261217-r9"></script>
-  <script src="ata-carro.js?v=20261217-ata"></script>
+  <script src="ata-carro.js?v=20270101-mesa"></script>
   <style>
     .ata-acoes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
     .ata-acoes button,.ata-consulta summary{min-height:44px;padding:10px 16px;line-height:1.3;border:1px solid #82dcce75;border-radius:14px;color:#ddfff9;background:linear-gradient(#173f4c,#0a2432);font:inherit;cursor:pointer}
@@ -182,7 +182,7 @@
   </aside>
 
   <script src="../comum/js/qr.js"></script>
-  <script src="../hipoteses-por-camada.js?v=20261217-ata"></script>
+  <script src="../hipoteses-por-camada.js?v=20270101-mesa"></script>
 <script src="../papel-camada.js?v=20260919-ra"></script>
   <script src="../carro-forte-terminal.js?v=20260901-linha-inteira"></script>
   <script type="module" src="../firebase-room.js?v=20270101-salas"
@@ -208,14 +208,14 @@
         s.onload=()=>depois?.();
         document.body.appendChild(s);
       };
-      carregar('pauta-da-mesa.js?v=20261217-ata',()=>{
+      carregar('pauta-da-mesa.js?v=20270101-mesa',()=>{
       carregar('fragmentos.js?v=20260901-colheita1',()=>{
         /* 11/10/2026 (Tarefa 4): as 15 variações da solução, antes do game.js */
-        carregar('variacoes-carro-dados.js?v=20261012-v2',()=>carregar('variacoes-carro.js?v=20261217-ata',()=>{
+        carregar('variacoes-carro-dados.js?v=20270101-mesa',()=>carregar('variacoes-carro.js?v=20270101-mesa',()=>{
         carregar('opening-flow.js?v=20260915-audio-cta',()=>{
-          carregar('celular-para-noite.js?v=20261217-r4',()=>{
-            carregar('game.js?v=20261217-r8',()=>{
-              carregar('iphone-guard.js?v=20260901-rodizio1',()=>carregar('aprendizado-carro.js?v=20261217-ata'));
+          carregar('celular-para-noite.js?v=20270101-mesa',()=>{
+            carregar('game.js?v=20270101-mesa',()=>{
+              carregar('iphone-guard.js?v=20260901-rodizio1',()=>carregar('aprendizado-carro.js?v=20270101-mesa'));
             });
           });
         });
