@@ -12,4 +12,4 @@ window.DragonSalaAntesDeIniciar=async({room,players})=>{
   if(esperado>players.length&&!window.confirm('Há '+players.length+' de '+esperado+' participantes na sala. Iniciar agora? Quem entrar depois receberá cartas da pilha disponível.'))throw new Error('Aguardando o restante da mesa');
   return {'partida.jogadores':players.length};
 };
-const f=document.createElement('script');f.type='module';f.src='../firebase-room.js?v=20261217-r8';Object.assign(f.dataset,{retomar:'sim',project:'noite',root:'noite',case:'carro-forte',title:'A Noite · A Manhã do Carro-Forte',readyEvent:'carroforte-noite-ready',telao:'../telao.html?jogo=carro-forte-noite'});document.body.appendChild(f)})();</script></body></html>
+const f=document.createElement('script');f.type='module';f.src='../firebase-room.js?v=20270101-salas';Object.assign(f.dataset,{retomar:'sim',project:'noite',root:'noite',case:'carro-forte',title:'A Noite · A Manhã do Carro-Forte',readyEvent:'carroforte-noite-ready',telao:'../telao.html?jogo=carro-forte-noite'});document.body.appendChild(f)})();</script></body></html>
